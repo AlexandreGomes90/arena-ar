@@ -11,8 +11,16 @@ const PATENTES = ['Recruta', 'Soldado', 'Cabo', 'Sargento', 'Subtenente', 'Tenen
 // Patente em que cada arma é liberada, na ordem do arsenal: pistola, SMG, rifle, escopeta, precisão, lança-granadas
 const LIBERA = [1, 2, 1, 3, 4, 5], ARMAS = ['Pistola', 'SMG', 'Rifle', 'Escopeta', 'Precisão', 'Lança-granadas'];
 const custo = p => 120 * p * (p - 1), KEY = 'arena-carreira', PTS = {assalto: 20, invasor: 25, atirador: 35, chefe: 200};
+// Progresso guardado pode vir estragado: aproveita campo a campo o que faz sentido e descarta o resto
+function limpa(q, S) {
+  if (!q || typeof q !== 'object' || Array.isArray(q)) return S;
+  const int = (v, a, b, d) => typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, Math.round(v))) : d, est = {};
+  for (const m of MISSOES) { const e = q.est && q.est[m.id]; if (Array.isArray(e)) est[m.id] = NIVEIS.map((n, i) => int(e[i], 0, 3, 0)); }
+  return {xp: int(q.xp, 0, 1e7, 0), est, nivel: int(q.nivel, 0, NIVEIS.length - 1, 0),
+    dias: Array.isArray(q.dias) ? q.dias.filter(d => typeof d === 'string') : [], partidas: Array.isArray(q.partidas) ? q.partidas.filter(p => p && typeof p === 'object') : []};
+}
 export function createCareer({$, P, say, tone, spawn, clear, begin, exit}) {
-  let S = {xp: 0, est: {}, nivel: 0, dias: [], partidas: []}; try { const q = JSON.parse(localStorage.getItem(KEY) || 'null'); if (q && typeof q.xp === 'number') S = {...S, ...q}; } catch (e) {}
+  let S = {xp: 0, est: {}, nivel: 0, dias: [], partidas: []}; try { S = limpa(JSON.parse(localStorage.getItem(KEY) || 'null'), S); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const pat = (xp = S.xp) => { let p = 1; while (p < PATENTES.length && xp >= custo(p + 1)) p++; return p; };
   const est = (id, n) => (S.est[id] || [])[n] || 0, aberta = (i, n = S.nivel) => i === 0 || est(MISSOES[i - 1].id, n) > 0, nivelAberto = n => n === 0 || MISSOES.every(m => est(m.id, n - 1) > 0);

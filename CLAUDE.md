@@ -16,8 +16,13 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
-| `sala.js`, `conexao.html` | Conexão entre dois celulares por código de sala |
-| `olho/olho.js` | Um contra um: acha a pessoa e o celular na imagem |
+| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, e da granada |
+| `sala.js` | Conexão entre dois celulares por código de sala |
+| `conexao.html` | Página solta para testar a conexão |
+| `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
+| `testes/` | Testes automáticos: missões, câmera falsa, um contra um, progresso e telas |
+| `.claude/agents/` | Equipe: pesquisador, construtor e juiz |
+| `docs/` | Passos por fase e ideias guardadas |
 
 `window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
 
@@ -38,3 +43,17 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 ## Rodar
 
 `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000`. A câmera só abre em `localhost` ou `https`.
+
+## Testar
+
+Na primeira vez: `npm install` e `npx playwright install chromium`. Depois, `npm test`. Rode antes de cada entrega. Os testes não provam a câmera real: isso só no celular.
+
+## Equipe
+
+A conversa principal coordena: planeja, divide e decide. Os agentes gastam o mesmo limite de uso, então só entram quando compensam.
+
+1. `pesquisador`: antes de escolher biblioteca, som, modelo ou licença.
+2. `construtor`: só para passo grande, com plano aprovado. Dois ao mesmo tempo só se mexerem em arquivos diferentes, cada um em sua worktree. Enquanto o jogo estiver quase todo no `index.html`, use um por vez.
+3. `juiz`: uma vez no fim de cada passo que muda o jogo, depois de `npm test` passar. Se reprovar, corrija e repita a reprodução que ele deu; chame de novo só se o conserto mudou a abordagem. Reprovou duas vezes, pare e mostre o problema ao dono.
+
+O juiz não substitui o teste no celular. Só o dono publica.
