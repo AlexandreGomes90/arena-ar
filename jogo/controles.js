@@ -1,0 +1,291 @@
+// Toque, rodas, direcional e teclado
+import {$, clamp} from './base.js?v=15';
+import {E, P} from './estado.js?v=15';
+import {C, G, ARM, kinds} from './ajustes.js?v=15';
+import {tone} from './som.js?v=15';
+import {icon, wheel, say, paused, menus} from './interface.js?v=15';
+import {pick, reload, shoot} from './armas.js?v=15';
+import {inf, lob, use} from './granadas.js?v=15';
+
+export function gshow() {
+  if (!kinds().includes(E.gk)) E.gk = 'ex';
+  wheel(
+    $('wheel'),
+    G.filter(g => kinds().includes(g[0])).map(g => ({
+      k: g[0],
+      t: E.duel && g[0] === 'de' ? 'Isca' : g[1],
+      i: g[4],
+    })),
+  );
+  $('gren').innerHTML = icon(E.gk) + '<span></span>';
+}
+$('aim').onclick = () => {
+  menus();
+  E.aimOn = !E.aimOn;
+  $('aim').setAttribute('aria-pressed', E.aimOn);
+  tone(700, 900, 0.05, 'sine', 0.05);
+};
+const turn = (dx, dy, e) => {
+  const k = 0.0052;
+  if (E.mode === 'ar') return;
+  P.yaw -= dx * k;
+  P.pitch = clamp(P.pitch - dy * k, -1.35, 1.35);
+};
+function drag(el, on, move, off) {
+  const ids = {};
+  el.addEventListener('pointerdown', e => {
+    if (!E.run) return;
+    e.preventDefault();
+    ids[e.pointerId] = [e.clientX, e.clientY];
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (x) {}
+    on && on(e);
+  });
+  el.addEventListener('pointermove', e => {
+    const l = ids[e.pointerId];
+    if (!l) return;
+    move(e.clientX - l[0], e.clientY - l[1], e);
+    ids[e.pointerId] = [e.clientX, e.clientY];
+  });
+  for (const n of ['pointerup', 'pointercancel'])
+    el.addEventListener(n, e => {
+      if (!ids[e.pointerId]) return;
+      delete ids[e.pointerId];
+      off && off(e, n === 'pointercancel');
+    });
+}
+// Toque na tela: atira; com granada na mão, segurar mira e soltar lança
+const tch = {},
+  stretch = dy => {
+    if (E.mode === 'ar') E.extra = clamp(E.extra - dy * 0.03, -C.alcance, C.alcance);
+  };
+export function hold(k) {
+  if (P.dead) return;
+  if (!inf() && P.stock[k] < 1) {
+    say('Acabou nesta vida');
+    return;
+  }
+  E.nade = k;
+  E.aim = null;
+  E.extra = 0;
+  tone(420, 640, 0.09, 'sine', 0.09);
+  say(k === 'mi' ? 'Segure a tela para posicionar e solte' : 'Segure a tela para mirar e solte', 1.8);
+}
+drag(
+  $('view'),
+  e => {
+    const t = (tch[e.pointerId] = {m: 0, at: performance.now()});
+    if (menus() || P.dead) {
+      t.skip = 1;
+      return;
+    }
+    if (E.aim && !E.nade) {
+      t.skip = 1;
+      return;
+    }
+    if (E.nade) {
+      if (!E.aim) {
+        E.aim = E.nade;
+        E.extra = 0;
+        t.throw = 1;
+      }
+      return;
+    }
+    if (E.mode === 'ar') {
+      t.fire = 1;
+      E.firing = P.trig = true;
+      shoot();
+    } else
+      t.w = setTimeout(() => {
+        if (t.m < 9 && !E.nade) {
+          t.fire = 1;
+          E.firing = P.trig = true;
+          shoot();
+        }
+      }, 150);
+  },
+  (dx, dy, e) => {
+    const t = tch[e.pointerId];
+    if (t) t.m += Math.abs(dx) + Math.abs(dy);
+    if (t && t.throw) stretch(dy);
+    turn(dx, dy, e);
+  },
+  (e, lost) => {
+    const t = tch[e.pointerId];
+    delete tch[e.pointerId];
+    if (!t || t.skip) return;
+    clearTimeout(t.w);
+    if (t.throw) {
+      if (E.aim && !lost && use(E.aim)) E.nade = null;
+      E.aim = null;
+      return;
+    }
+    if (t.fire) {
+      E.firing = false;
+      return;
+    }
+    if (!lost && t.m < 9 && performance.now() - t.at < 260) {
+      P.trig = true;
+      shoot();
+    }
+  },
+);
+// Rodas: tocar e escolher, ou segurar o botão e deslizar na direção do item
+function wheelUI(btn, el, keys, choose, tap) {
+  const mark = k => el.querySelectorAll('svg>g').forEach(g => g.classList.toggle('on', g.dataset.g === k)),
+    dir = (x, y, min) => {
+      const K = keys();
+      return Math.hypot(x, y) < min
+        ? null
+        : K[Math.round(((Math.atan2(x, -y) / Math.PI / 2 + 1) % 1) * K.length) % K.length];
+    };
+  let o = null,
+    k = null,
+    to = 0;
+  const open = () => {
+    if (!o) return;
+    o.open = true;
+    menus();
+    el.hidden = false;
+    mark((k = null));
+  };
+  drag(
+    btn,
+    e => {
+      clearTimeout(to);
+      const was = !el.hidden;
+      menus();
+      o = P.dead || was ? null : {x: e.clientX, y: e.clientY};
+      if (o) to = setTimeout(open, 260);
+    },
+    (a, b, e) => {
+      if (!o) return;
+      const x = e.clientX - o.x,
+        y = e.clientY - o.y;
+      if (!o.open && Math.hypot(x, y) > 24) {
+        clearTimeout(to);
+        open();
+      }
+      if (o.open) mark((k = dir(x, y, 26)));
+    },
+    (e, lost) => {
+      clearTimeout(to);
+      const q = o;
+      o = null;
+      if (!q) return;
+      if (lost) {
+        el.hidden = true;
+        return;
+      }
+      if (!q.open) return tap();
+      if (k !== null) {
+        el.hidden = true;
+        choose(k);
+      }
+      k = null;
+    },
+  );
+  const at = e => {
+    const r = el.getBoundingClientRect();
+    return dir(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2, r.width * 0.17);
+  };
+  let q = null;
+  drag(
+    el,
+    e => mark((q = at(e))),
+    (a, b, e) => mark((q = at(e))),
+    (e, l) => {
+      el.hidden = true;
+      if (q !== null && !l) choose(q);
+    },
+  );
+}
+wheelUI(
+  $('gren'),
+  $('wheel'),
+  kinds,
+  k => {
+    E.gk = k;
+    $('gren').innerHTML = icon(k) + '<span></span>';
+    tone(420, 640, 0.09, 'sine', 0.09);
+  },
+  () => lob(E.gk),
+);
+wheelUI(
+  $('wep'),
+  $('arms'),
+  () => ARM.map((a, i) => String(i)),
+  k => pick(+k),
+  reload,
+);
+function cancelAim() {
+  E.aim = null;
+}
+{
+  const s = $('stick');
+  s.style.pointerEvents = 'auto';
+  s.style.touchAction = 'none';
+  const at = e => {
+    const r = s.getBoundingClientRect();
+    let x = (e.clientX - r.left - r.width / 2) / 46,
+      y = (e.clientY - r.top - r.height / 2) / 46;
+    const l = Math.hypot(x, y);
+    if (l > 1) {
+      x /= l;
+      y /= l;
+    }
+    E.mv = l < 0.15 ? {x: 0, y: 0} : {x, y};
+    $('knob').style.transform = `translate(${x * 40}px,${y * 40}px)`;
+  };
+  drag(
+    s,
+    at,
+    (a, b, e) => at(e),
+    () => {
+      E.mv = {x: 0, y: 0};
+      $('knob').style.transform = '';
+    },
+  );
+}
+const keys = {};
+const kb = () => (E.mv = {x: (keys.d ? 1 : 0) - (keys.a ? 1 : 0), y: (keys.s ? 1 : 0) - (keys.w ? 1 : 0)});
+addEventListener('keydown', e => {
+  if (!E.run || paused() || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if ('wasd'.includes(k)) {
+    keys[k] = 1;
+    kb();
+  } else if (k === ' ') {
+    e.preventDefault();
+    E.firing = P.trig = true;
+    shoot();
+  } else if ('12345'.includes(k) && !P.dead) {
+    E.extra = 0;
+    E.aim = G[k - 1][0];
+  } else if (k === 'r') reload();
+  else if (k === 'q') pick(E.prev2);
+});
+addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (keys[k]) {
+    keys[k] = 0;
+    kb();
+  }
+  if (k === ' ') E.firing = false;
+  if ('12345'.includes(k) && E.aim === G[k - 1][0]) {
+    use(E.aim);
+    cancelAim();
+  }
+});
+export const drop = () => {
+  for (const k in keys) keys[k] = 0;
+  E.mv = {x: 0, y: 0};
+  E.firing = false;
+  cancelAim();
+  menus();
+  $('knob').style.transform = '';
+};
+addEventListener('blur', drop);
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('gesturestart', e => e.preventDefault());

@@ -1,0 +1,54 @@
+// Dano no inimigo e no jogador
+import {$} from './base.js?v=15';
+import {P, E} from './estado.js?v=15';
+import {S} from './ajustes.js?v=15';
+import {tone} from './som.js?v=15';
+import {say, stow, menus} from './interface.js?v=15';
+import {jolt} from './efeitos.js?v=15';
+import {send} from './rede.js?v=15';
+
+export function hurtBot(b, d, src, quiet, cab) {
+  if (b.net) {
+    if (d > 0 && !b.down && b.held !== false && performance.now() - b.at < 2500 && b.at) {
+      send({t: 'h', d, b: src === 'tiro' ? 0 : 1});
+      if (src !== 'tiro') S[src].efeito++;
+    }
+    return;
+  }
+  if (b.dead || d <= 0) return;
+  if (b.escudo) d *= 0.15;
+  b.hp -= d;
+  b.vis = E.time;
+  b.g.flinch(Math.min(1, d / 45) * (b.tipo === 'chefe' ? 0.35 : 1));
+  if (src !== 'tiro' && !quiet) S[src].efeito++;
+  if (b.hp <= 0) {
+    b.dead = 3;
+    b.hp = 0;
+    b.mira = 0;
+    P.kills++;
+    if (src !== 'tiro') S[src].abate++;
+    E.car.on ? E.car.kill(b, cab) : say(b.n + ' eliminado');
+    tone(300, 900, 0.2, 'triangle', 0.15);
+  }
+}
+export function hurtMe(d, de) {
+  if (de && d > 0 && !P.dead) {
+    const a = Math.atan2(de.x - P.p.x, -(de.z - P.p.z)) + P.yaw;
+    P.dir = [a, 1.1];
+  }
+  if (P.dead || P.safe > 0 || d <= 0) return;
+  if (navigator.vibrate) navigator.vibrate(50);
+  P.hp -= d;
+  P.last = E.time;
+  jolt(0.35 + d / 160);
+  $('hurt').style.opacity = 0.75;
+  if (P.hp <= 0) {
+    P.hp = 0;
+    P.dead = 2.5;
+    P.deaths++;
+    stow();
+    menus();
+    say('Você caiu. Voltando em instantes', 2.3);
+    if (E.car.on) E.car.down();
+  }
+}

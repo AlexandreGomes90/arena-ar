@@ -1,0 +1,321 @@
+// Liga os botões do começo e inicia o jogo
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {$, LINK} from './base.js?v=15';
+import {E, smokes, P, things, bots, xr} from './estado.js?v=15';
+import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=15';
+import {cam, L, B} from './cena.js?v=15';
+import {fp} from './carga.js?v=15';
+import {ac, sound} from './som.js?v=15';
+import {fly} from './colisao.js?v=15';
+import {say} from './interface.js?v=15';
+import {parts, jolt, blast} from './efeitos.js?v=15';
+import {thumbs, wheelArms} from './modelos.js?v=15';
+import {locais, vai, ambiente} from './lugares.js?v=15';
+import {net} from './rede.js?v=15';
+import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=15';
+import './dano.js?v=15';
+import {pick, shoot} from './armas.js?v=15';
+import {luz, campo, readEnv} from './ambiente.js?v=15';
+import {boom, target, launch, use} from './granadas.js?v=15';
+import {wake, call, ai} from './inimigos.js?v=15';
+import {size, ritmo, startXR} from './camera.js?v=15';
+import {gshow, hold, drop} from './controles.js?v=15';
+import './painel.js?v=15';
+import {setDuel, sala, enter} from './duelo.js?v=15';
+import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=15';
+import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=15';
+import {step, hud, draw, frame} from './quadro.js?v=15';
+
+// As outras armas chegam em segundo plano; depois, as miniaturas passam a ser delas
+(async () => {
+  for (const a of ARM) await fp.load(a.id);
+  while (!window.arenaOk) await new Promise(q => setTimeout(q, 60));
+  for (const b of ai) if (TIPO[b.tipo].arma !== b.g.weapon) b.g.arm(TIPO[b.tipo].arma);
+  const Q = new T.WebGLRenderer({antialias: true, alpha: true});
+  Q.setSize(208, 80);
+  Q.toneMapping = T.ACESFilmicToneMapping;
+  const e = new T.PMREMGenerator(Q).fromScene(new RoomEnvironment(), 0.04).texture;
+  ARM.forEach((a, i) => (thumbs[i] = fp.thumb(Q, a.id, e)));
+  Q.dispose();
+  Q.forceContextLoss();
+  wheelArms();
+  $('wep').querySelector('img').src = thumbs[E.cur];
+})().catch(e => console.warn(e));
+size();
+gshow();
+pick(E.cur);
+const warn = (t, link) => {
+  $('warn').hidden = !t;
+  $('warnt').textContent = t || '';
+  $('link').hidden = !link;
+};
+const NOAPP =
+  'A câmera ou o sensor de movimento não foi liberado. Abra este endereço direto no Safari (ou no Chrome, no Android), não dentro de outro aplicativo, e aceite os pedidos. ' +
+  LINK;
+$('link').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(LINK);
+    $('link').textContent = 'Endereço copiado';
+  } catch (e) {
+    $('link').textContent = 'Copie o endereço acima';
+  }
+};
+let perms = null,
+  asked = false;
+const st = {};
+const readState = async () => {
+  if (!perms) return;
+  for (const k of ['camera', 'motion'])
+    try {
+      st[k] = await perms.state(k);
+    } catch (e) {}
+  if (st.camera === 'unavailable' || st.motion === 'unavailable') warn(NOAPP, true);
+};
+if (window.claude && claude.use)
+  claude
+    .use('permissions')
+    .then(p => {
+      perms = p;
+      return readState();
+    })
+    .catch(() => {});
+$('tip').hidden = !/iPhone|iPod/.test(navigator.userAgent) || navigator.standalone === true;
+$('go').disabled = false;
+$('go').onclick = async () => {
+  full();
+  sound();
+  if (!E.duel) await vai(alvoLocal());
+  setMode('sala');
+  ambiente(true);
+  E.cal = null;
+  $('hud').classList.remove('cal');
+  $('cal').hidden = true;
+  $('start').hidden = true;
+  $('hud').hidden = false;
+  E.run = true;
+  net.ready = true;
+  place();
+  if (!E.car.on) say('Toque na tela para atirar', 2.4);
+};
+$('ar').textContent = 'Jogar com a câmera';
+$('ar').disabled = false;
+$('ar').onclick = async () => {
+  // No iPhone, o pedido de movimento precisa sair direto do toque
+  const granted = k => st[k] === 'granted';
+  let mo = null;
+  const direct = !perms || asked || (granted('camera') && granted('motion'));
+  if (direct) {
+    const D = [window.DeviceOrientationEvent, window.DeviceMotionEvent].find(x => x && x.requestPermission);
+    try {
+      mo = D ? D.requestPermission().catch(() => 'negado') : Promise.resolve('granted');
+    } catch (e) {
+      mo = Promise.resolve('negado');
+    }
+  }
+  full();
+  sound();
+  warn('');
+  $('ar').disabled = true;
+  $('ar').textContent = 'Abrindo a câmera';
+  const back = (t, l) => {
+    stopCam();
+    $('ar').disabled = false;
+    $('ar').textContent = 'Jogar com a câmera';
+    warn(t, l);
+  };
+  if (!direct) {
+    let ok = true;
+    try {
+      const q = await perms.request(['camera', 'motion']);
+      if (q === false) ok = false;
+    } catch (e) {
+      ok = false;
+    }
+    asked = true;
+    await readState();
+    if (st.camera === 'unavailable' || st.motion === 'unavailable') return back(NOAPP, true);
+    return back(
+      ok
+        ? 'Permissão respondida. Toque de novo em Jogar com a câmera.'
+        : 'Libere câmera e movimento quando a página pedir e toque de novo.',
+    );
+  }
+  await mo; // recusado ou não, quem decide é a chegada dos eventos logo abaixo
+  const xe = E.duel ? 'duelo' : await startXR();
+  if (!xe) {
+    $('ar').disabled = false;
+    $('ar').textContent = 'Jogar com a câmera';
+    $('start').hidden = true;
+    $('hud').hidden = false;
+    E.run = true;
+    E.duel ? begin() : scan();
+    return;
+  }
+
+  xr.err = xe;
+  $('ar').textContent = 'Abrindo a câmera';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return back(NOAPP, true);
+  try {
+    E.stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: {ideal: 'environment'},
+        width: {ideal: E.duel ? 1920 : 1280},
+        height: {ideal: E.duel ? 1080 : 720},
+      },
+    });
+  } catch (e) {
+    return back(e.name === 'NotFoundError' ? 'Este aparelho não tem câmera disponível.' : NOAPP, true);
+  }
+  const v = $('video');
+  v.srcObject = E.stream;
+  v.hidden = false;
+  try {
+    await v.play();
+  } catch (e) {}
+  ori.e = null;
+  E.fresh = true;
+  for (let i = 0; i < 15 && !ori.e; i++) await new Promise(q => setTimeout(q, 100));
+  if (!ori.e)
+    return back(
+      'A câmera abriu, mas o sensor de movimento não respondeu. Feche a aba, abra de novo e aceite o pedido de movimento. ' +
+        NOAPP,
+      true,
+    );
+  $('ar').disabled = false;
+  $('ar').textContent = 'Jogar com a câmera';
+  setMode('ar');
+  $('start').hidden = true;
+  $('hud').hidden = false;
+  E.run = true;
+  if (E.duel) return begin();
+  measure();
+  calUI('O rastreio de posição não abriu (' + xr.err + '). Dá para jogar parado, só girando.');
+};
+$('vb').onclick = () => {
+  E.car.want = false;
+  setDuel(false);
+  previa();
+};
+$('vc').onclick = () => {
+  E.car.want = true;
+  setDuel(false);
+  E.car.menu();
+  previa();
+};
+E.car.muda = previa;
+menuLoc();
+setDuel(false);
+if (!/^#\d{6}$/.test(location.hash)) previa();
+$('vp').onclick = () => E.duel || setDuel(true);
+if (/^#\d{6}$/.test(location.hash)) {
+  setDuel(true);
+  enter(location.hash.slice(1), false);
+  history.replaceState(null, '', LINK);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) drop();
+  else {
+    ac && ac.resume();
+    if (E.stream)
+      $('video')
+        .play()
+        .catch(() => {});
+  }
+});
+window.arena = {
+  get lugar() {
+    return E.lugar;
+  },
+  vai,
+  locais,
+  ritmo,
+  mover(x, y) {
+    E.mv = {x, y};
+  },
+  car: E.car,
+  campo,
+  luz,
+  wake,
+  call,
+  TIPO,
+  ai,
+  get duel() {
+    return E.duel;
+  },
+  jolt,
+  blast,
+  get zoom() {
+    return E.zoom;
+  },
+  set aimOn(v) {
+    E.aimOn = v;
+  },
+  fp,
+  inHand,
+  sala,
+  olho,
+  found,
+  begin,
+  boxHit,
+  net,
+  launch,
+  target,
+  fly,
+  setMode,
+  setDuel,
+  get foe() {
+    return E.foe;
+  },
+  get aimNow() {
+    return E.aim;
+  },
+  hold,
+  get nade() {
+    return E.nade;
+  },
+  xr,
+  mags,
+  ARM,
+  pick,
+  G,
+  get cur() {
+    return E.cur;
+  },
+  readEnv,
+  startXRgame,
+  boom,
+  parts,
+  L,
+  B,
+  cam,
+  ori,
+  get cal() {
+    return E.cal;
+  },
+  get WP() {
+    return E.WP;
+  },
+  P,
+  S,
+  bots,
+  things,
+  smokes,
+  step,
+  draw,
+  hud,
+  use,
+  shoot,
+  get C() {
+    return C;
+  },
+  set(k, v) {
+    C[k] = v;
+  },
+  aim(k) {
+    E.aim = k;
+  },
+};
+window.arenaOk = 1;
+requestAnimationFrame(frame);

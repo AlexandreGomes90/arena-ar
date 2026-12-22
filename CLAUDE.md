@@ -8,7 +8,8 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 
 | Arquivo | O que faz |
 | --- | --- |
-| `index.html` | Telas, cena, tiro, granadas, inimigos, câmera, um contra um |
+| `index.html` | Só a página: telas, estilos e a chamada de `jogo/entrada.js` |
+| `jogo/` | O jogo, um assunto por arquivo. Ver a seção Módulos |
 | `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
 | `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
@@ -26,6 +27,23 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 
 `window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
 
+## Módulos
+
+Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
+
+- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `som`, `colisao`, `interface`.
+- Combate: `efeitos`, `dano`, `armas`, `granadas`, `inimigos`.
+- Lugar: `modelos`, `lugares` (sem câmera), `ambiente` e `camera` (rastreio), `calibracao`.
+- Um contra um: `rede`, `reconhecimento`, `duelo`.
+- Telas e laço: `controles`, `painel`, `fluxo`, `quadro`, `inicio`, `entrada`.
+
+Regras:
+
+- O que muda na partida e é escrito por mais de um arquivo fica em `E`, no `estado.js`.
+- Se um arquivo da base precisa chamar outro do topo, use `liga`, no `estado.js`. Nunca importe em círculo.
+- Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 16`.
+
 ## Regras
 
 - Funciona no Safari do iPhone e no Chrome do Android. Toda mudança precisa servir aos dois.
@@ -38,7 +56,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 - Recurso de terceiros só com licença que permita uso comercial, registrado em `fp/CREDITOS.md`.
 - O modo câmera contra inimigos usa o XR Engine da 8th Wall, com licença que restringe produto pago. Não crie cobrança que dependa dele.
 - `git push` no `main` coloca o jogo no ar: só quando o dono pedir para publicar.
-- Ao publicar, suba o número em todos os `?v=` do `index.html`, do `cenario.js` e dos módulos.
+- Cada versão nova troca o número em todos os `?v=`, com `node ferramentas/versao.js N`.
 
 ## Rodar
 
@@ -53,7 +71,7 @@ Na primeira vez: `npm install` e `npx playwright install chromium`. Depois, `npm
 A conversa principal coordena: planeja, divide e decide. Os agentes gastam o mesmo limite de uso, então só entram quando compensam.
 
 1. `pesquisador`: antes de escolher biblioteca, som, modelo ou licença.
-2. `construtor`: só para passo grande, com plano aprovado. Dois ao mesmo tempo só se mexerem em arquivos diferentes, cada um em sua worktree. Enquanto o jogo estiver quase todo no `index.html`, use um por vez.
+2. `construtor`: só para passo grande, com plano aprovado. Dois ao mesmo tempo só se mexerem em arquivos diferentes, cada um em sua worktree. Arquivos da base (`estado`, `ajustes`, `cena`) contam como de todos: um por vez.
 3. `juiz`: uma vez no fim de cada passo que muda o jogo, depois de `npm test` passar. Se reprovar, corrija e repita a reprodução que ele deu; chame de novo só se o conserto mudou a abordagem. Reprovou duas vezes, pare e mostre o problema ao dono.
 
 O juiz não substitui o teste no celular. Só o dono publica.

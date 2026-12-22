@@ -5,7 +5,7 @@ const aqui = path.dirname(fileURLToPath(import.meta.url)), mod = path.join(aqui,
 export {expect};
 
 // Bibliotecas de fora vêm de node_modules e o rastreio é falso: o teste não depende da internet
-export async function prepara(ctx, erros, {semente = 1, guardado = {}} = {}) {
+export async function prepara(ctx, erros, {semente = 1, guardado = {}, parado = false} = {}) {
   await ctx.route(u => u.hostname !== '127.0.0.1', async r => {
     const u = r.request().url(), m = u.match(/npm\/(three|mqtt)@[\d.]+\/([^?]+)/);
     if (u.includes('@8thwall/engine-binary')) return r.fulfill({path: path.join(aqui, 'xr8-falso.js'), contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}});
@@ -13,13 +13,14 @@ export async function prepara(ctx, erros, {semente = 1, guardado = {}} = {}) {
     if (/fonts\.(googleapis|gstatic)\.com/.test(u)) return r.fulfill({body: '', contentType: 'text/css'});
     erros.push('pedido inesperado para fora: ' + u); return r.abort();
   });
-  await ctx.addInitScript(([s, g]) => {
+  await ctx.addInitScript(([s, g, q]) => {
+    if (q) window.arenaStop = 1; // só anda quando o teste manda
     // Sorteio com semente: a mesma partida se repete igual em qualquer computador
     let a = s; window.semear = n => { a = n; };
     Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     window.SALA_URLS = ['ws://127.0.0.1:8765/mqtt']; window.SALA_ICE = [];
     if (!sessionStorage.getItem('teste')) { sessionStorage.setItem('teste', 1); for (const k in g) localStorage.setItem(k, g[k]); }
-  }, [semente, guardado]);
+  }, [semente, guardado, parado]);
 }
 export function vigia(pagina, erros) {
   pagina.on('pageerror', e => erros.push('erro: ' + (e.stack || e.message).slice(0, 400)));

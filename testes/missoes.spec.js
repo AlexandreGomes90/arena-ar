@@ -16,7 +16,7 @@ function partida({missao, nivel, atira, semente}) {
         for (const b of A.bots) { if (b.off || b.dead || b.fora) continue; const d = {x: b.p.x - P.p.x, y: 1.2 - P.p.y, z: b.p.z - P.p.z}, m = Math.hypot(d.x, d.z) + (b.escudo ? 50 : 0); if (m < md && !A.B.some(q => dentro(P.p, d, q))) { md = m; alvo = d; } }
         if (alvo) { P.yaw = Math.atan2(-alvo.x, -alvo.z); P.pitch = Math.atan2(alvo.y, Math.hypot(alvo.x, alvo.z)); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld(); P.trig = true; A.shoot(); }
       }
-      A.step(1 / 40);
+      A.cam.parent.updateMatrixWorld(true), A.step(1 / 40);
     }
     const p = c.S.partidas.at(-1), novo = c.S.partidas.length - antes; A.mover(0, 0); c.stop();
     return {fim: novo === 1, venceu: !!(p && p.ok), segundos: Math.round(t), precisao: p && p.p};
@@ -24,8 +24,9 @@ function partida({missao, nivel, atira, semente}) {
 }
 const NOMES = ['Primeiro contato', 'Cerco', 'Titã'], NIVEIS = ['Recruta', 'Soldado', 'Veterano'];
 for (let m = 0; m < 3; m++) test(`${NOMES[m]}: quem acerta vence, quem fica parado perde`, async ({jogo}) => {
-  const p = await jogo({guardado: {'arena-carreira': LIBERADO}});
-  await p.evaluate(() => { window.arenaStop = 1; });
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: true});
+  // As armas dos inimigos chegam em segundo plano: espera todas, para a partida sair sempre igual
+  await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
   for (let n = 0; n < 3; n++) for (const semente of [11, 22, 33]) {
     const parado = await p.evaluate(partida, {missao: m, nivel: n, atira: false, semente});
     expect.soft(parado, `parado, ${NIVEIS[n]}, semente ${semente}`).toMatchObject({fim: true, venceu: false});

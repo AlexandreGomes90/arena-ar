@@ -28,7 +28,7 @@ function joga(semente) {
     const t = i / 40; A.P.hp = 100;
     F.olhar(t / 12 * giro, Math.sin(t / 4) * .6, Math.sin(t / 5) * .5); F.quadro();
     A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true);
-    A.step(1 / 40);
+    A.cam.parent.updateMatrixWorld(true), A.step(1 / 40);
     for (const b of A.bots) { if (b.off || b.dead || !b.g.visible) continue; r.vistos++; r.pior = Math.min(r.pior, b.p.z);
       if (b.p.z < -1.75) { r.parede++; r.onde = r.onde || [+t.toFixed(1), +b.p.x.toFixed(2), +b.p.z.toFixed(2)]; }
       const d = Math.hypot(b.p.x - A.P.p.x, b.p.z - A.P.p.z); r.menor = Math.min(r.menor, d); if (d < 1.85) r.perto++; }
@@ -51,13 +51,13 @@ for (const soChao of [false, true]) for (const largura of [1.2, 2, 2.4, 2.8]) te
 });
 test('Só parede lisa em volta: ninguém aparece e o jogo avisa', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
-  const r = await p.evaluate(() => { const A = window.arena; window.lugarFalso = {pontos: []}; A.xr.pts.clear(); A.campo.reset(); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 400; i++) { A.step(1 / 40); if (A.bots.some(b => !b.off)) v++; } return {v, msg: document.getElementById('msg').textContent}; });
+  const r = await p.evaluate(() => { const A = window.arena; window.lugarFalso = {pontos: []}; A.xr.pts.clear(); A.campo.reset(); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 400; i++) { A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); if (A.bots.some(b => !b.off)) v++; } return {v, msg: document.getElementById('msg').textContent}; });
   expect(r.v).toBe(0); expect(r.msg).toContain('Sem espaço livre à vista');
 });
 test('Rastreio perdido: ninguém nasce e o jogo volta quando ele volta', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
   const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click();
-    const vis = s => { let v = 0; for (let i = 0; i < s * 40; i++) { A.P.hp = 100; A.step(1 / 40); if (A.bots.some(b => b.g.visible && !b.off && !b.dead)) v++; } return v; };
+    const vis = s => { let v = 0; for (let i = 0; i < s * 40; i++) { A.P.hp = 100; A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); if (A.bots.some(b => b.g.visible && !b.off && !b.dead)) v++; } return v; };
     F.status = 'LIMITED'; F.quadro(); const fraco = vis(5); F.status = 'NORMAL'; F.quadro(); return {fraco, normal: vis(8)}; });
   expect(r.fraco).toBe(0); expect(r.normal).toBeGreaterThan(40);
 });
@@ -79,10 +79,10 @@ function comodo({w, d, mov, p, vidro}) {
 }
 // Joga 25 segundos no cômodo e mede onde os inimigos nascem e lutam
 function mede() {
-  const A = window.arena, F = window.xrFalso, r = {tipo: '', segundos: 0, perto: 99, longe: 0, juntos: 0, nasceu: [], chegou: []}; A.car.sel = 1;
+  const A = window.arena, F = window.xrFalso, r = {tipo: '', segundos: 0, perto: 99, longe: 0, juntos: 0, nasceu: []}; A.car.sel = 1; window.semear(7);
   for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); r.tipo = A.campo.perfil.tipo; r.alcance = A.campo.perfil.alcance;
   const antes = new Set();
-  for (let i = 0; i < 1600; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t / 4) * .2, Math.sin(t / 5) * .2); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40);
+  for (let i = 0; i < 1600; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t / 4) * .2, Math.sin(t / 5) * .2); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.cam.parent.updateMatrixWorld(true), A.step(1 / 40);
     const v = A.bots.filter(b => !b.off && !b.dead && b.g.visible); if (v.length) r.segundos += 1 / 40; r.juntos = Math.max(r.juntos, v.length);
     for (const b of v) { const d = Math.hypot(b.p.x - A.P.p.x, b.p.z - A.P.p.z); r.perto = Math.min(r.perto, d); r.longe = Math.max(r.longe, d); r.fundo = Math.min(r.fundo ?? 9, b.p.z); if (!antes.has(b)) { antes.add(b); r.nasceu.push(+d.toFixed(1)); } }
     if (i % 100 === 99) for (const b of A.bots) if (!b.off) { b.off = true; b.dead = 1; b.g.visible = false; antes.delete(b); }
@@ -119,7 +119,7 @@ test('Inimigo não pisca quando a mão treme', async ({jogo}) => {
   for (const semente of [1, 2, 3, 4]) {
     await p.evaluate(() => document.getElementById('redo').click());
     const r = await p.evaluate(semente => { window.semear(semente); const A = window.arena, F = window.xrFalso; A.car.sel = 0; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click();
-      let some = 0, fora = 0; const via = new Map(); for (let i = 0; i < 2400; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t * 1.7) * .1, Math.cos(t * 1.3) * .1); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); for (const b of A.bots) { const v = !b.off && !b.dead && b.g.visible; if (!b.off && !b.dead && !v) { fora++; if (via.get(b)) some++; } via.set(b, v); } }
+      let some = 0, fora = 0; const via = new Map(); for (let i = 0; i < 2400; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t * 1.7) * .1, Math.cos(t * 1.3) * .1); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); for (const b of A.bots) { const v = !b.off && !b.dead && b.g.visible; if (!b.off && !b.dead && !v) { fora++; if (via.get(b)) some++; } via.set(b, v); } }
       A.car.stop(); return {some, segundosFora: fora / 40}; }, semente);
     console.log('piscadas', semente, JSON.stringify(r)); expect.soft(r.some, 'sumiços em 60 segundos').toBeLessThanOrEqual(2); expect.soft(r.segundosFora).toBeLessThan(3);
   }
@@ -127,7 +127,7 @@ test('Inimigo não pisca quando a mão treme', async ({jogo}) => {
 test('Chefe em quarto pequeno: no máximo um reforço por vez', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, COMODOS[0][1]); await p.evaluate(() => document.getElementById('redo').click());
   const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; A.car.sel = 2; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let max = 0, chefe = false;
-    for (let i = 0; i < 1200; i++) { A.P.hp = 100; if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); const c = A.bots.find(b => b.tipo === 'chefe'); if (!c.off) { chefe = true; if (i > 300) c.hp = Math.min(c.hp, c.max * .5); if (i > 600) c.hp = Math.min(c.hp, c.max * .3); } max = Math.max(max, A.bots.filter(b => !b.off && !b.dead).length); }
+    for (let i = 0; i < 1200; i++) { A.P.hp = 100; if (i % 36 === 0) A.readEnv(true); A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); const c = A.bots.find(b => b.tipo === 'chefe'); if (!c.off) { chefe = true; if (i > 300) c.hp = Math.min(c.hp, c.max * .5); if (i > 600) c.hp = Math.min(c.hp, c.max * .3); } max = Math.max(max, A.bots.filter(b => !b.off && !b.dead).length); }
     A.car.stop(); return {max, chefe}; });
   expect(r).toEqual({max: 2, chefe: true});
 });

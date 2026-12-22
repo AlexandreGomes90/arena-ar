@@ -1,0 +1,176 @@
+// Trocar, recarregar e atirar
+import * as T from 'three';
+import {$, V} from './base.js?v=15';
+import {E, P, things, bots} from './estado.js?v=15';
+import {ARM, mags} from './ajustes.js?v=15';
+import {scene, cam, mat} from './cena.js?v=15';
+import {fp} from './carga.js?v=15';
+import {tone} from './som.js?v=15';
+import {rayBox, wallDist, inSmoke} from './colisao.js?v=15';
+import {say, stow} from './interface.js?v=15';
+import {line, bang, spark, jolt} from './efeitos.js?v=15';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=15';
+import {casca, furo} from './lugares.js?v=15';
+import {send, tell} from './rede.js?v=15';
+import {boxHit} from './reconhecimento.js?v=15';
+import {hurtBot} from './dano.js?v=15';
+
+export function pick(i) {
+  if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
+  if (E.nade) stow();
+  if (i !== E.cur) E.prev2 = E.cur;
+  E.cur = i;
+  P.rel = 0;
+  P.cool = 0.35;
+  fp.show(ARM[i].id);
+  views.forEach((v, k) => (v.visible = k === i));
+  $('wep').querySelector('img').src = thumbs[i];
+  $('wep').querySelector('span').textContent = ARM[i].n;
+  $('wep').setAttribute('aria-label', ARM[i].n + '. Toque recarrega, segurar troca');
+  tone(500, 300, 0.08, 'square', 0.04);
+}
+export function reload() {
+  const w = ARM[E.cur];
+  if (!P.rel && mags[E.cur] < w.m) {
+    P.rel = w.r;
+    fp.reload(w.r);
+    setTimeout(() => P.rel && tone(1800, 600, 0.05, '', 0.18, 0, true), w.r * 280);
+    setTimeout(() => P.rel && tone(2600, 500, 0.06, '', 0.25, 0, true), w.r * 690);
+  }
+}
+const muzzleAt = () => {
+  const m = fp.muzzle(V());
+  return m
+    ? V(m.x, m.y, 0.5).unproject(cam).sub(P.p).normalize().multiplyScalar(0.7).add(P.p)
+    : P.p.clone().addScaledVector(cam.getWorldDirection(V()), 0.5);
+};
+const ALC = 32;
+export function shoot() {
+  const w = ARM[E.cur];
+  if (P.dead || P.rel || P.cool > 0 || E.aim || (!w.a && !P.trig)) return;
+  P.trig = false;
+  if (!mags[E.cur]) return reload();
+  P.cool = w.c;
+  P.safe = 0;
+  mags[E.cur]--;
+  gun.kick = 1;
+  muzzle.material.opacity = 1;
+  muzzle.material.rotation = Math.random() * 6;
+  const d = cam.getWorldDirection(V()),
+    o = P.p.clone(),
+    from = muzzleAt();
+  fp.fire();
+  jolt(w.d > 50 || w.p > 1 || w.gl ? 0.3 : 0.09);
+  bang(E.cur, 1, 0);
+  if (w.gl) {
+    const g = new T.Mesh(
+      new T.SphereGeometry(0.05, 14, 10),
+      mat(0xff5a3c, {emissive: 0xff5a3c, emissiveIntensity: 0.5}),
+    );
+    scene.add(g);
+    {
+      const n = {
+        k: 'ex',
+        p: o.clone().addScaledVector(d, 0.35),
+        v: d
+          .clone()
+          .multiplyScalar(13)
+          .add(V(0, 1, 0)),
+        g,
+        t: 0,
+        impact: 1,
+      };
+      things.push(n);
+      tell(n);
+    }
+    if (!mags[E.cur]) reload();
+    return;
+  }
+
+  const zs = 1 - 0.6 * fp.ads,
+    got = new Map(),
+    ends = [];
+  let blocked = false;
+  for (let i = 0; i < w.p; i++) {
+    const q = d
+      .clone()
+      .add(
+        V(
+          (Math.random() - 0.5) * 2 * w.s * zs,
+          (Math.random() - 0.5) * 2 * w.s * zs,
+          (Math.random() - 0.5) * 2 * w.s * zs,
+        ),
+      )
+      .normalize();
+    let far = Math.min(wallDist(o, q, ALC), casca(o, q), ALC),
+      who = null,
+      head = false;
+    for (const b of bots)
+      if (!b.dead && !b.fora) {
+        if (b.net) {
+          const u = boxHit(o, q, b);
+          if (u && u[0] < far) {
+            far = u[0];
+            who = b;
+            head = u[1];
+          }
+          continue;
+        }
+        const x = b.p.x,
+          z = b.p.z,
+          K = b.hk || 1,
+          W = 0.27,
+          t = rayBox(o, q, [x - W, 0, z - W, x + W, 1.5 * K, z + W], ALC),
+          h = rayBox(o, q, [x - 0.15, 1.5 * K, z - 0.15, x + 0.15, 1.82 * K, z + 0.15], ALC),
+          u = Math.min(t, h);
+        if (u < far) {
+          far = u;
+          who = b;
+          head = h < t;
+        }
+      }
+    for (const m of things)
+      if (m.k === 'mi') {
+        const r = 0.16,
+          p = m.p,
+          t = rayBox(o, q, [p.x - r, p.y - 0.05, p.z - r, p.x + r, p.y + 0.18, p.z + r], ALC);
+        if (t < far) {
+          far = t;
+          who = m;
+        }
+      }
+    const end = o.clone().addScaledVector(q, far);
+    line(from, end, 0xffe2b0, 0.05, 0.004);
+    ends.push(end);
+    if (!who) {
+      if (far < ALC) {
+        spark(end, 4, 0xffd9a0);
+        if (E.lugar && E.mode === 'sala') furo(end, q);
+      }
+      continue;
+    }
+    if (inSmoke(o, end)) {
+      blocked = true;
+      continue;
+    }
+    if (who.k) {
+      who.boom = true;
+      continue;
+    }
+    spark(end, 5, 0xff7a4a);
+    {
+      const q = got.get(who) || [0, 0];
+      got.set(who, [q[0] + w.d * (head ? 2 : 1), q[1] || head]);
+    }
+  }
+  if (!E.duel && E.car.on) E.car.shot(1, got.size ? 1 : 0);
+  if (E.duel) send({t: 's', w: E.cur});
+  if (blocked && !got.size) say('A fumaça bloqueou o tiro', 0.8);
+  if (got.size) {
+    $('cross').className = 'hit';
+    setTimeout(() => ($('cross').className = ''), 90);
+    tone(900, 1300, 0.05, 'square', 0.05);
+    got.forEach(([v, h], b) => hurtBot(b, v, 'tiro', 0, h));
+  }
+  if (!mags[E.cur]) reload();
+}
