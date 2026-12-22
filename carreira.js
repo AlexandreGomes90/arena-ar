@@ -19,7 +19,7 @@ function limpa(q, S) {
   return {xp: int(q.xp, 0, 1e7, 0), est, nivel: int(q.nivel, 0, NIVEIS.length - 1, 0),
     dias: Array.isArray(q.dias) ? q.dias.filter(d => typeof d === 'string') : [], partidas: Array.isArray(q.partidas) ? q.partidas.filter(p => p && typeof p === 'object') : []};
 }
-export function createCareer({$, P, say, tone, spawn, clear, begin, exit}) {
+export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, begin, exit}) {
   let S = {xp: 0, est: {}, nivel: 0, dias: [], partidas: []}; try { S = limpa(JSON.parse(localStorage.getItem(KEY) || 'null'), S); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const pat = (xp = S.xp) => { let p = 1; while (p < PATENTES.length && xp >= custo(p + 1)) p++; return p; };
@@ -38,10 +38,11 @@ export function createCareer({$, P, say, tone, spawn, clear, begin, exit}) {
   c.shot = (n, ok) => { if (J) { J.tiros += n; J.certos += ok; } };
   c.kill = (b, cab) => { if (!J || c.fim) return; J.k++; const x = Math.round((PTS[b.tipo] + (cab ? 10 : 0)) * c.nivel.xp); J.xp += x; if (cab) J.cab++; say((cab ? 'Tiro na cabeça' : b.n + ' eliminado') + '  +' + x + ' XP', 1.3); if (b.tipo === 'chefe') return fim(true); if (c.m.tipo === 'abates' && J.k >= c.m.meta) fim(true); };
   c.down = () => { if (!J || c.fim) return; if (P.deaths >= 2) { say('Você caiu', 1); fim(false); } else say('Última chance. A próxima queda encerra a missão', 2.6); };
-  // Entrada dos inimigos: poucos por vez, espaçados, e mais apertado conforme a missão avança
+  // Entrada dos inimigos: poucos por vez, espaçados, e mais apertado conforme a missão avança. O ambiente limita quantos cabem.
+  // Se o reforço do chefe não achar lugar em 8 segundos, desiste, para o escudo não ficar preso
   c.step = (dt, vivos) => { if (!J || c.fim) return; J.t += dt; const m = c.m; if (m.tipo === 'tempo' && J.t >= m.meta) return fim(true); J.wait -= dt;
-    if (m.tipo === 'chefe') { if (!J.chefe) { if (J.wait <= 0) { J.chefe = spawn('chefe'); if (J.chefe) { J.wait = 5; tone(90, 50, 1.2, 'sawtooth', .12); } } return; } const b = J.chefe, f = b.hp / b.max; $('bossb').style.transform = `scaleX(${Math.max(0, f)})`; if (J.fase < 2 && f < (J.fase ? .34 : .67)) { J.fase++; J.wait = 0; J.ref = 2; say('Reforços chegando', 1.8); } b.escudo = J.ref > 0 || vivos > 1; $('boss').classList.toggle('esc', b.escudo && J.fase > 0); b.escudo = b.escudo && J.fase > 0; if (J.ref > 0 && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) { J.ref--; J.wait = 1; } return; }
-    const faltam = m.tipo === 'abates' ? m.meta - J.k : 99, max = Math.min(faltam, m.tipo === 'tempo' ? (J.t < 20 ? 1 : J.t < 60 ? 2 : m.max - (S.nivel ? 0 : 1)) : J.k < 2 && J.t < 25 ? 1 : m.max); if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = 1.4; };
+    if (m.tipo === 'chefe') { if (!J.chefe) { if (J.wait <= 0) { J.chefe = spawn('chefe'); if (J.chefe) { J.wait = 5; tone(90, 50, 1.2, 'sawtooth', .12); } } return; } const b = J.chefe, f = b.hp / b.max; $('bossb').style.transform = `scaleX(${Math.max(0, f)})`; if (J.fase < 2 && f < (J.fase ? .34 : .67)) { J.fase++; J.wait = 0; J.ref = 2; say('Reforços chegando', 1.8); } b.escudo = J.ref > 0 || vivos > 1; $('boss').classList.toggle('esc', b.escudo && J.fase > 0); b.escudo = b.escudo && J.fase > 0; if (J.ref > 0 && J.wait < -8) J.ref = 0; if (J.ref > 0 && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) { J.ref--; J.wait = 1; } return; }
+    const faltam = m.tipo === 'abates' ? m.meta - J.k : 99, max = Math.min(faltam, limite(), m.tipo === 'tempo' ? (J.t < 20 ? 1 : J.t < 60 ? 2 : m.max - (S.nivel ? 0 : 1)) : J.k < 2 && J.t < 25 ? 1 : m.max); if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = 1.4; };
   c.hud = () => { if (!J) return ''; const m = c.m; if (m.tipo === 'tempo') { const s = Math.max(0, Math.ceil(m.meta - J.t)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; } return m.tipo === 'chefe' ? 'Titã' : `${J.k} de ${m.meta}`; };
   function fim(ok) { c.fim = true; clear(); const m = c.m, pr = J.tiros ? J.certos / J.tiros : 0, e = ok ? 1 + (pr >= .4 ? 1 : 0) + (P.deaths === 0 ? 1 : 0) : 0, antes = pat(), velho = est(m.id, S.nivel), novas = Math.max(0, e - velho), g = ok ? J.xp + Math.round(80 * c.nivel.xp) + novas * 40 : Math.round(J.xp / 2);
     S.xp += g; if (e > velho) { S.est[m.id] = S.est[m.id] || []; S.est[m.id][S.nivel] = e; } S.partidas = [...S.partidas, {d: new Date().toISOString().slice(0, 16), m: m.id, n: S.nivel, ok, e, s: Math.round(J.t), p: Math.round(pr * 100)}].slice(-100); save();

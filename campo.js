@@ -1,19 +1,19 @@
 // Espaço livre em volta do jogador. Em vez de montar móveis com pontos soltos, mede em cada direção
 // até onde dá para andar. O inimigo só aparece antes do primeiro obstáculo, então nunca precisa ser cortado.
 const N = 24, W = Math.PI * 2 / N, TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-// Distância do inimigo: a ideal o mostra inteiro na tela; a mínima só vale quando o lugar é apertado
-export const IDEAL = 3, PERTO = 2.4;
+// Distância mínima do inimigo quando não há leitura do lugar. Com leitura, quem decide é o perfil do ambiente
+export const PERTO = 2.4, LONGE = 10;
 const VAO = 3;
 export function createField() {
   const free = new Float32Array(N), seen = new Uint8Array(N); let cx = 0, cz = 0, fresh = true;
   const f = {
-    N, free, seen, known: 0, reset() { free.fill(0); seen.fill(0); fresh = true; f.known = 0; },
+    N, free, seen, known: 0, perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0}, reset() { free.fill(0); seen.fill(0); fresh = true; f.known = 0; },
     // pts: pontos {x,y,z} com o chão em y=0
     update(pts, x, z) {
       cx = x; cz = z; const s = Array.from({length: N}, () => []);
       for (const p of pts) { if (p.y < .25 || p.y > 2.1) continue; const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz); if (d < .4 || d > 30) continue; s[Math.floor(((Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2)) / W) % N].push([d, dx, dz]); }
       // O obstáculo é o primeiro grupo de pontos, não a média: através do vidro a câmera enxerga a sala de dentro, e a moldura fica antes
-      const borda = Array(N).fill(null), fundo = new Float32Array(N), raw = s.map((a, k) => { if (a.length < 4) return 0; a.sort((p, q) => p[0] - q[0]); let i = 0; while (i + 3 < a.length && a[i + 3][0] - a[i][0] >= .45) i++; if (i + 3 >= a.length) i = a.length >> 2; borda[k] = a[i]; let e = i; while (e + 1 < a.length && a[e + 1][0] - a[e][0] < .6) e++; fundo[k] = a[e][0]; return clamp(a[i][0] - .3, 0, 7); });
+      const borda = Array(N).fill(null), fundo = new Float32Array(N), raw = s.map((a, k) => { if (a.length < 4) return 0; a.sort((p, q) => p[0] - q[0]); let i = 0; while (i + 3 < a.length && a[i + 3][0] - a[i][0] >= .45) i++; if (i + 3 >= a.length) i = a.length >> 2; borda[k] = a[i]; let e = i; while (e + 1 < a.length && a[e + 1][0] - a[e][0] < .6) e++; fundo[k] = a[e][0]; return clamp(a[i][0] - .3, 0, LONGE); });
       // Porta de vidro: a câmera só marca as molduras e enxerga a sala de dentro. Vão de até 3 m entre dois obstáculos fecha na linha reta entre eles
       // Só é moldura se o que vem logo depois dela, para dentro do vão, estiver bem mais longe. Em parede contínua a distância cresce aos poucos
       const moldura = (k, passo, fim) => { for (let q = (k + passo + N) % N; q !== fim; q = (q + passo + N) % N) if (borda[q]) return borda[q][0] - fundo[k] > .8; return false; };
@@ -27,12 +27,26 @@ export function createField() {
         // Vão estreito entre duas molduras conta como fechado
         if (a && b && v) v = Math.min(v, Math.max(a, b) + .5);
         free[i] = fresh || !free[i] || !v ? v : v < free[i] ? free[i] + (v - free[i]) * .7 : free[i] + (v - free[i]) * .3; }
-      fresh = false;
+      fresh = false; medir();
     },
     // Espaço livre na direção do ponto, considerando a largura do corpo
     at(x, z) { const d = Math.hypot(x - cx, z - cz) || .01, a = Math.atan2(x - cx, -(z - cz)) + TAU, h = Math.atan(.3 / d);
       let v = Infinity; for (let i = Math.floor((a - h) / W); i <= Math.floor((a + h) / W); i++) v = Math.min(v, free[i % N]); return v; },
-    // Lugares onde um inimigo cabe inteiro, em coordenadas do mundo. Sem lugar, a lista volta vazia
-    places() { for (const min of [IDEAL, PERTO]) { const o = []; for (let i = 0; i < N; i++) { const r = Math.min(free[i], free[(i + 1) % N], free[(i - 1 + N) % N]), a = (i + .5) * W; if (r < min) continue; for (const d of r > min + 1.2 ? [r, (r + min) / 2, min] : [r]) o.push([cx + Math.sin(a) * d, cz - Math.cos(a) * d]); } if (o.length) return o; } return []; }
-  }; return f;
+    // Lugares onde um inimigo cabe inteiro, em coordenadas do mundo, do mais perto ao mais longe. Sem lugar, a lista volta vazia
+    places() { const o = [], p = f.perfil.perto; for (let k = 0; k < 2 * N; k++) { const r = cabe[k]; if (r < p) continue; const n = Math.ceil((r - p) / 1.3), a = k * W / 2; for (let i = 0; i <= n; i++) { const d = n ? p + (r - p) * i / n : r; o.push([cx + Math.sin(a) * d, cz - Math.cos(a) * d]); } } return o; }
+  };
+  // Perfil do ambiente: até onde um corpo inteiro cabe em 48 direções decide distância mínima, distância máxima e quantos inimigos por vez
+  const cabe = new Float32Array(2 * N);
+  function medir() {
+    // Primeiro, só direções com folga dos dois lados. Um ponto visto pela porta de outro lugar da sala pode sobrar atrás da parede, e a folga evita cair nele
+    const terceiro = () => [...cabe].sort((a, b) => b - a)[2];
+    for (let k = 0; k < 2 * N; k++) { const i = k >> 1, r = Math.min(free[i], free[(i + 1) % N], free[(i - 1 + N) % N]); cabe[k] = k % 2 ? r : 0; }
+    // Lugar pequeno não tem essa folga: vale o corpo caber, e sempre perto
+    if (terceiro() < 2.4) for (let k = 0; k < 2 * N; k++) { const s = Math.sin(k * W / 2), c = -Math.cos(k * W / 2); let d = Math.min(3.2, Math.max(free[(k >> 1) % N], free[((k >> 1) + N - 1) % N])); while (d >= 1.4 && f.at(cx + s * d, cz + c * d) < d) d -= .1; cabe[k] = d < 1.4 ? 0 : d; }
+    // O terceiro maior valor, para um ponto solto não fazer um quarto parecer quintal
+    const alcance = terceiro(), amplos = cabe.filter(d => d >= (f.perfil.tipo === 'aberto' ? 4.4 : 5)).length, perto = clamp(alcance * .68, 1.7, 2.8);
+    const tipo = alcance < perto ? 'fechado' : amplos >= 4 ? 'aberto' : alcance < 3.3 ? 'pequeno' : 'médio';
+    f.perfil = {tipo, alcance, perto, limite: {fechado: 0, pequeno: 1, médio: 2, aberto: 3}[tipo]};
+  }
+  return f;
 }

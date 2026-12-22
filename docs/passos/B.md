@@ -10,7 +10,7 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - Resumo local de partidas e dias jogados.
 
 ## Falta
-- B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido na versão 12; falta confirmar no celular, em lugar escuro e perto de vidro.
+- B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido nas versões 12 e 13, e a chegada passou a depender do ambiente na 14; falta confirmar no celular, em lugar escuro e perto de vidro.
 - B2: sons gravados. Marcas de tiro já existem nos locais prontos (conferir o resto).
 - B3: recarga ativa, itens de campo, granadeiro.
 - B4: capítulo 2.
@@ -22,4 +22,4 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - A carreira vem antes do um contra um.
 - O inimigo aparece inteiro e só em espaço livre.
 - Direção sem leitura da câmera conta como fechada: em parede lisa não aparece inimigo.
-- No modo câmera, o inimigo nasce a 3 m, ou a 2,4 m em lugar apertado. Preço: quarto de 3x3 m e varanda de 2 m de largura ficam quase sempre sem inimigos, e o centro de uma sala de 4x5 m mobiliada também. O jogo avisa para ir a um canto. Decidir se vale baixar a distância mínima.
+- O ambiente decide a chegada. Lugar pequeno: um inimigo por vez, de 1,7 a 3,2 m, vindo do ponto mais fundo. Médio: até dois. Área aberta: até três, de 2,8 a 10 m, ora perto, ora longe. Cada tipo ocupa sua parte do espaço: invasor perto, assalto no meio, atirador no fundo.

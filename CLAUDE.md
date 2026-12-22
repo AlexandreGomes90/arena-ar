@@ -10,7 +10,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | --- | --- |
 | `index.html` | Telas, cena, tiro, granadas, inimigos, câmera, um contra um |
 | `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
-| `campo.js` | Modo câmera: até onde há espaço livre em cada direção |
+| `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
@@ -57,3 +57,11 @@ A conversa principal coordena: planeja, divide e decide. Os agentes gastam o mes
 3. `juiz`: uma vez no fim de cada passo que muda o jogo, depois de `npm test` passar. Se reprovar, corrija e repita a reprodução que ele deu; chame de novo só se o conserto mudou a abordagem. Reprovou duas vezes, pare e mostre o problema ao dono.
 
 O juiz não substitui o teste no celular. Só o dono publica.
+
+## Ritmo e versões
+
+- Quem desenvolve testa cada passo com `npm test`. O dono testa no celular a cada três passos, tudo junto. Não pare para pedir teste no meio.
+- O trabalho se acumula no ramo `proxima`. O `main` fica na última versão publicada.
+- Cada passo pronto sobe o número da versão e ganha uma marca no Git (`v14`, `v15`). Nenhuma marca é apagada, para sempre dar para voltar.
+- `docs/passos/teste.md` diz o que o dono precisa conferir no próximo teste. Cada passo acrescenta suas linhas.
+- Reprovou no celular: corrija em `proxima`, com versão nova. Só publique quando o dono pedir.

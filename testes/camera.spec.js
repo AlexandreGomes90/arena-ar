@@ -10,7 +10,7 @@ function monta(largura) {
   for (let x = -.8; x <= .8; x += .2) for (const y of [.3, .5, .8]) pt(x, y, -3.6);
   for (let g = 95; g <= 265; g += 2) for (const y of [.4, 1, 1.6]) { const r = g * Math.PI / 180; pt(Math.sin(r) * 6, y, -Math.cos(r) * 6); }
   for (let x = -5; x <= 5; x += .5) for (let z = -1.5; z <= 5; z += .5) pt(x, 0, z);
-  window.lugarFalso = {pontos};
+  window.lugarFalso = {pontos, paredes: [[-9, -2.02, -largura / 2, -2.02], [largura / 2, -2.02, 9, -2.02]]};
 }
 async function entra(p, largura) {
   await p.evaluate(() => { window.arenaStop = 1; }); await p.evaluate(monta, largura);
@@ -67,15 +67,43 @@ test('Varanda com pilares a cada 3,5 m: o jogo continua com inimigos', async ({j
   for (const semente of [1, 2, 3]) { const r = await p.evaluate(joga, semente); console.log('pilares', semente, JSON.stringify(r)); expect.soft(r.vistos).toBeGreaterThan(300); expect.soft(r.parede).toBe(0); await p.evaluate(() => document.getElementById('redo').click()); }
 });
 // Cômodo comum: a proteção contra vidro não pode deixar o jogo sem inimigos
-function comodo({w, d, mov, p}) {
+function comodo({w, d, mov, p, vidro}) {
   window.semear(99); const pontos = [], R = Math.random, g = () => (R() + R() + R() - 1.5) * .05;
   const seg = (x0, z0, x1, z1, h, dens) => { for (let i = Math.round(Math.hypot(x1 - x0, z1 - z0) * dens); i--;) { const t = R(); pontos.push({id: pontos.length + 1, position: {x: x0 + (x1 - x0) * t + g() - p[0], y: .1 + (h - .1) * R(), z: z0 + (z1 - z0) * t + g() - p[1]}}); } };
   const caixa = (x, z, a, b, h, dens) => { seg(x, z, x + a, z, h, dens); seg(x + a, z, x + a, z + b, h, dens); seg(x, z + b, x + a, z + b, h, dens); seg(x, z, x, z + b, h, dens); };
-  caixa(0, 0, w, d, 2.5, 20); for (const m of mov) caixa(...m, 30); window.lugarFalso = {pontos};
+  caixa(0, 0, w, d, 2.5, 20); for (const m of mov) caixa(...m, 30);
+  // Porta de vidro de 1 m na parede do fundo (lisa), com outra sala atrás
+  const paredes = []; if (vidro) { for (let i = pontos.length; i--;) if (Math.abs(pontos[i].position.z + p[1]) < .16) pontos.splice(i, 1); const X = x => x - p[0], Z = -p[1]; paredes.push([X(-2), Z - .02, X(1), Z - .02], [X(2), Z - .02, X(w + 2), Z - .02]);
+    for (const x of [1, 2]) for (let y = .1; y < 2.1; y += .1) for (const e of [0, .04]) pontos.push({id: 1e5 + pontos.length, position: {x: X(x + e), y, z: Z}}); for (let x = -1; x < w + 1; x += .1) for (const y of [.4, .9, 1.4, 1.9]) pontos.push({id: 2e5 + pontos.length, position: {x: X(x), y, z: Z - 3}}); }
+  window.lugarFalso = {pontos, paredes};
 }
-for (const [nome, c] of Object.entries({'sala 3x5 vazia': {w: 3, d: 5, mov: [], p: [1.5, 1]}, 'canto da sala 4x5 com sofá e rack': {w: 4, d: 5, mov: [[.8, 4.1, 2.2, .9, .8], [1, 0, 1.8, .4, .6]], p: [.9, 3.2]}, 'garagem 6x6': {w: 6, d: 6, mov: [], p: [3, 3]}}))
-  test(`Há inimigos em ${nome}`, async ({jogo}) => {
-    const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, c); await p.evaluate(() => document.getElementById('redo').click());
-    const s = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 1000; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t / 4) * .3, Math.sin(t / 5) * .3); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); if (A.bots.some(b => !b.off && !b.dead && b.g.visible)) v++; } return v / 40; });
-    console.log(nome, 'segundos com inimigo em 25:', s); expect(s).toBeGreaterThan(12);
-  });
+// Joga 25 segundos no cômodo e mede onde os inimigos nascem e lutam
+function mede() {
+  const A = window.arena, F = window.xrFalso, r = {tipo: '', segundos: 0, perto: 99, longe: 0, juntos: 0, nasceu: [], chegou: []}; A.car.sel = 1;
+  for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); r.tipo = A.campo.perfil.tipo; r.alcance = A.campo.perfil.alcance;
+  const antes = new Set();
+  for (let i = 0; i < 1600; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t / 4) * .2, Math.sin(t / 5) * .2); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40);
+    const v = A.bots.filter(b => !b.off && !b.dead && b.g.visible); if (v.length) r.segundos += 1 / 40; r.juntos = Math.max(r.juntos, v.length);
+    for (const b of v) { const d = Math.hypot(b.p.x - A.P.p.x, b.p.z - A.P.p.z); r.perto = Math.min(r.perto, d); r.longe = Math.max(r.longe, d); r.fundo = Math.min(r.fundo ?? 9, b.p.z); if (!antes.has(b)) { antes.add(b); r.nasceu.push(+d.toFixed(1)); } }
+    if (i % 100 === 99) for (const b of A.bots) if (!b.off) { b.off = true; b.dead = 1; b.g.visible = false; antes.delete(b); }
+    if (A.car.fim) { A.car.stop(); A.startXRgame(); } }
+  A.car.stop(); return r;
+}
+const COMODOS = [
+  ['quarto 3x3', {w: 3, d: 3, mov: [], p: [1, 1]}, 'pequeno'], ['varanda fechada 2x6', {w: 2, d: 6, mov: [], p: [1, 2]}, /pequeno|médio/],
+  ['centro da sala 4x5 com sofá e rack', {w: 4, d: 5, mov: [[.8, 4.1, 2.2, .9, .8], [1, 0, 1.8, .4, .6]], p: [2, 2.3]}, 'pequeno'], ['sala 5x6', {w: 5, d: 6, mov: [], p: [2, 2]}, 'médio'],
+  ['quarto 3x4 com porta de vidro', {w: 3, d: 4, mov: [], p: [1.2, 1.4], vidro: true}, /pequeno|médio/], ['sala 5x6 com porta de vidro', {w: 5, d: 6, mov: [], p: [2.5, 2], vidro: true}, /pequeno|médio/],
+  ['quintal 12x15', {w: 12, d: 15, mov: [], p: [6, 7]}, 'aberto'], ['campo 25x25', {w: 25, d: 25, mov: [], p: [12, 12]}, 'aberto']];
+for (const [nome, c, tipo] of COMODOS) test(`Ambiente: ${nome}`, async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, c); await p.evaluate(() => document.getElementById('redo').click());
+  const r = await p.evaluate(mede); console.log(nome, JSON.stringify(r));
+  expect(r.tipo).toMatch(tipo); expect(r.segundos, 'segundos com inimigo em 40').toBeGreaterThan(nome === 'quarto 3x3' ? 12 : 20); if (c.vidro) expect(r.fundo, 'atrás do vidro').toBeGreaterThan(-c.p[1] + .1); expect(r.perto, 'ninguém colado').toBeGreaterThan(1.35);
+  if (tipo === 'pequeno') expect(r.juntos).toBe(1);
+  if (tipo === 'aberto') { expect(Math.min(...r.nasceu), 'alguém perto').toBeLessThan(4.5); expect(Math.max(...r.nasceu), 'alguém longe').toBeGreaterThan(6); }
+});
+test('Corredor de 1,2 m: a tela avisa que não cabe inimigo', async ({jogo}) => {
+  const p = await jogo(); await entra(p, 2); await p.evaluate(comodo, {w: 1.2, d: 1.8, mov: [], p: [.6, .9]}); await p.evaluate(() => document.getElementById('redo').click());
+  await p.waitForTimeout(400); // o jogo lê a luz da imagem no máximo a cada 0,3 s
+  await p.evaluate(() => { const F = window.xrFalso; window.arenaStop = 0; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } window.arena.readEnv(true); });
+  await expect(p.locator('#calp')).toContainText('não cabe inimigo');
+});
