@@ -335,7 +335,7 @@ function preview(){pin.visible=false;if(cal==='ler'||cal==='par'){spot.visible=d
  spot.position.set(end.x,Math.max(.02,end.y-.04),end.z);spot.scale.setScalar(C[RAIO[aim]]);pin.visible=true;pin.position.copy(spot.position)}
 // Um contra um: um toque lança. Com o rival reconhecido, a granada vai nele; senão, vai para onde a mira aponta
 const GWAIT={ex:5,fl:6,fu:12,de:8};
-function toss(k){if(P.dead||P.gcool>0)return;const see=foe&&!foe.dead,now=performance.now();
+function toss(k){if(P.dead||P.gcool>0)return;const now=performance.now(),see=foe&&foe.at&&now-foe.at<1000&&!foe.down&&now>(foe.smoke||0);
  if(k==='fu'){send({t:'u'});say('Fumaça: o rival não consegue mirar em você',2);tone(2600,500,1.2,'',.14,0,true)}
  else if(k==='de'){send({t:'k'});say('Isca: o rival ouve tiros falsos',2);tone(500,900,.15,'triangle',.08)}
  else{if(k==='fl'&&!see){say('Aponte para o rival e lance');return}
