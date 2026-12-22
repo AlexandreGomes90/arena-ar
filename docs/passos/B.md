@@ -10,7 +10,7 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - Resumo local de partidas e dias jogados.
 
 ## Falta
-- B1: testar a versão 11 em celular real e corrigir.
+- B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido na versão 12; falta confirmar no celular, em lugar escuro e perto de vidro.
 - B2: sons gravados. Marcas de tiro já existem nos locais prontos (conferir o resto).
 - B3: recarga ativa, itens de campo, granadeiro.
 - B4: capítulo 2.
@@ -21,3 +21,5 @@ Meta: 30% das pessoas voltam no dia seguinte.
 ## Decisões
 - A carreira vem antes do um contra um.
 - O inimigo aparece inteiro e só em espaço livre.
+- Direção sem leitura da câmera conta como fechada: em parede lisa não aparece inimigo.
+- No modo câmera, o inimigo nasce a 3 m, ou a 2,4 m em lugar apertado.
