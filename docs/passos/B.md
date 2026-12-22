@@ -22,4 +22,4 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - A carreira vem antes do um contra um.
 - O inimigo aparece inteiro e só em espaço livre.
 - Direção sem leitura da câmera conta como fechada: em parede lisa não aparece inimigo.
-- No modo câmera, o inimigo nasce a 3 m, ou a 2,4 m em lugar apertado.
+- No modo câmera, o inimigo nasce a 3 m, ou a 2,4 m em lugar apertado. Preço: quarto de 3x3 m e varanda de 2 m de largura ficam quase sempre sem inimigos, e o centro de uma sala de 4x5 m mobiliada também. O jogo avisa para ir a um canto. Decidir se vale baixar a distância mínima.

@@ -66,3 +66,16 @@ test('Varanda com pilares a cada 3,5 m: o jogo continua com inimigos', async ({j
   await p.evaluate(() => { const L = window.lugarFalso.pontos; for (const x of [-5.25, -1.75, 1.75, 5.25]) for (let y = .1; y < 2.4; y += .1) for (const e of [0, .15, .3]) L.push({id: L.length + 1, position: {x: x + e, y, z: 1.8}}); });
   for (const semente of [1, 2, 3]) { const r = await p.evaluate(joga, semente); console.log('pilares', semente, JSON.stringify(r)); expect.soft(r.vistos).toBeGreaterThan(300); expect.soft(r.parede).toBe(0); await p.evaluate(() => document.getElementById('redo').click()); }
 });
+// Cômodo comum: a proteção contra vidro não pode deixar o jogo sem inimigos
+function comodo({w, d, mov, p}) {
+  window.semear(99); const pontos = [], R = Math.random, g = () => (R() + R() + R() - 1.5) * .05;
+  const seg = (x0, z0, x1, z1, h, dens) => { for (let i = Math.round(Math.hypot(x1 - x0, z1 - z0) * dens); i--;) { const t = R(); pontos.push({id: pontos.length + 1, position: {x: x0 + (x1 - x0) * t + g() - p[0], y: .1 + (h - .1) * R(), z: z0 + (z1 - z0) * t + g() - p[1]}}); } };
+  const caixa = (x, z, a, b, h, dens) => { seg(x, z, x + a, z, h, dens); seg(x + a, z, x + a, z + b, h, dens); seg(x, z + b, x + a, z + b, h, dens); seg(x, z, x, z + b, h, dens); };
+  caixa(0, 0, w, d, 2.5, 20); for (const m of mov) caixa(...m, 30); window.lugarFalso = {pontos};
+}
+for (const [nome, c] of Object.entries({'sala 3x5 vazia': {w: 3, d: 5, mov: [], p: [1.5, 1]}, 'canto da sala 4x5 com sofá e rack': {w: 4, d: 5, mov: [[.8, 4.1, 2.2, .9, .8], [1, 0, 1.8, .4, .6]], p: [.9, 3.2]}, 'garagem 6x6': {w: 6, d: 6, mov: [], p: [3, 3]}}))
+  test(`Há inimigos em ${nome}`, async ({jogo}) => {
+    const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, c); await p.evaluate(() => document.getElementById('redo').click());
+    const s = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 1000; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t / 4) * .3, Math.sin(t / 5) * .3); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); if (A.bots.some(b => !b.off && !b.dead && b.g.visible)) v++; } return v / 40; });
+    console.log(nome, 'segundos com inimigo em 25:', s); expect(s).toBeGreaterThan(12);
+  });

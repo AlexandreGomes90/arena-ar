@@ -15,5 +15,6 @@ Meta: testes automáticos passando.
 
 ## Decisões
 - JavaScript puro, sem ferramenta de build. `package.json` serve só para os testes.
-- Vão de até 3 m entre dois obstáculos conta como fechado, porque a câmera não distingue vidro de passagem.
+- Vão de até 3 m entre duas molduras conta como fechado, porque a câmera não distingue vidro de passagem. Porta de vidro mais larga ainda deixa passar.
+- Equipe em `.claude/agents/`: pesquisador, construtor e juiz. O juiz reprovou a primeira correção do vidro, que deixava salas comuns sem inimigos.
 - Publicação pelo GitHub Pages a partir do `main`.

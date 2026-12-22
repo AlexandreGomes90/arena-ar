@@ -387,7 +387,7 @@ function entry(b){const t=TIPO[b.tipo],f=V(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),
 function wake(b,at){const t=TIPO[b.tipo],w=at||entry(b);if(!w){if(xr.on)aviso();return null}b.fora=false;b.ruim=0;const D=car.on?car.nivel:DUEL0;Object.assign(b,{off:false,dead:0,max:t.hp*(b.tipo==='chefe'?1:D.hp),blind:0,see:0,cool:1+Math.random(),lure:null,go:null,gt:0,born:.5,mira:0,rest:0,escudo:false,vis:-9,esc:0});b.hp=b.max;b.p.set(w[0],0,w[1]);b.v.set(0,0,0);b.yaw=Math.atan2(-(P.p.x-w[0]),-(P.p.z-w[1]));b.g.rotation.x=0;b.g.position.copy(b.p);b.g.rotation.y=b.yaw;b.g.fade(0);b.g.lit=-1;for(let i=0;i<5;i++)part(V(b.p.x,.2+i*.3,b.p.z).add(rnd(.4)),V(0,.25,0),0xffffff,.55,.8+Math.random()*.4,{sprite:1,map:smokeT[i%2],g:-.1,grow:.8,op:.5});tone(420,160,.22,'triangle',.06,panTo(b.p));return b}
 const rest=b=>{b.off=true;b.dead=1;b.g.visible=false;b.el.style.display='none'};
 const call=tipo=>{if(xr.on&&xr.st==='LIMITED')return null;const b=ai.find(o=>o.tipo===tipo&&o.off)||(tipo!=='chefe'&&ai.find(o=>o.tipo!=='chefe'&&o.off));return b?wake(b):null};
-const aviso=()=>{if(time-(aviso.t??-9)<6)return;aviso.t=time;say('Sem espaço livre à vista. Aponte para uma área aberta',2.5)};
+const aviso=()=>{if(time-(aviso.t??-9)<6)return;aviso.t=time;say('Sem espaço livre aqui. Vá para um canto ou para uma área aberta',3)};
 const DUEL0={hit:.3,dano:1,react:1.1,hp:1,vel:1};
 // Abrigo: depois de atirar, o inimigo pode se esconder e voltar. Caminho bloqueado por peça vale menos
 function cob(b,w){const v=clear(V(w[0],1.5,w[1]),P.p),anda=clear(V(b.p.x,.45,b.p.z),V(w[0],.45,w[1]));return(b.esc>0?(v?3.2:-1.6):(v?0:1.3))+(anda?0:2.4)}
