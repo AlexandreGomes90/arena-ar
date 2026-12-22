@@ -16,8 +16,11 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
-| `sala.js`, `conexao.html` | Conexão entre dois celulares por código de sala |
-| `olho/olho.js` | Um contra um: acha a pessoa e o celular na imagem |
+| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, e da granada |
+| `sala.js` | Conexão entre dois celulares por código de sala |
+| `conexao.html` | Página solta para testar a conexão |
+| `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
+| `docs/` | Passos por fase e ideias guardadas |
 
 `window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
 
