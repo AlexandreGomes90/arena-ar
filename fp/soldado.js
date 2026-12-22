@@ -23,7 +23,7 @@ export function soldierKit(gltf, fp) {
     const rest = () => legs.forEach(([b, q, p]) => { b.quaternion.copy(q); b.position.copy(p); }), chestQ = chest.quaternion.clone(), headB = bone('Head'), headQ = headB.quaternion.clone(), ax = new T.Quaternion(), XX = V(1, 0, 0);
     walk.play(); run.play(); walk.setEffectiveWeight(0); run.setEffectiveWeight(0);
     const flash = new T.Sprite(new T.SpriteMaterial({map: glow, transparent: true, depthWrite: false, toneMapped: false, ...ADD})); flash.visible = false; let fl = 0, muz = V(0, .05, -.6);
-    const sh = new T.Mesh(blobG, new T.MeshBasicMaterial({map: blob, transparent: true, depthWrite: false, toneMapped: false})); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; sh.scale.set(1.05 * k, .85 * k, 1); sh.visible = !ghost; g.add(sh);
+    const sh = new T.Mesh(blobG, new T.MeshBasicMaterial({map: blob, transparent: true, depthWrite: false, toneMapped: false})); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; sh.renderOrder = 2; sh.scale.set(1.05 * k, .85 * k, 1); sh.visible = !ghost; g.add(sh);
     // Empunha a arma: mãos na posição certa de cada modelo, tudo preso ao tronco
     g.arm = async id => { const w = await fp.load(id).then(() => fp.W[id]), v = VIEW[id]; rest(); chest.quaternion.copy(chestQ); const keep = [g.position.clone(), g.rotation.clone(), g.scale.clone(), g.parent, body.scale.x]; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); body.scale.setScalar(1); if (keep[3]) keep[3].remove(g);
       if (gun.parent !== body) body.attach(gun); gun.clear(); gun.position.set(...HOLD[id]); gun.rotation.set(0, .04, 0); gun.scale.setScalar(1);

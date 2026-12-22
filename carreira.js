@@ -4,9 +4,9 @@ export const NIVEIS = [
   {n: 'Soldado', hit: .42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5},
   {n: 'Veterano', hit: .54, dano: 1.25, react: .7, hp: 1.25, vel: 1.15, xp: 2.2}];
 export const MISSOES = [
-  {id: 'c1m1', n: 'Primeiro contato', d: 'Elimine 8 inimigos', tipo: 'abates', meta: 8, max: 2, fila: ['assalto', 'assalto', 'invasor']},
-  {id: 'c1m2', n: 'Cerco', d: 'Resista por 90 segundos', tipo: 'tempo', meta: 90, max: 3, fila: ['invasor', 'assalto', 'invasor', 'atirador']},
-  {id: 'c1m3', n: 'Titã', d: 'Derrube o comandante', tipo: 'chefe', meta: 1, max: 2, fila: ['assalto', 'atirador', 'invasor']}];
+  {id: 'c1m1', local: 'galpao', n: 'Primeiro contato', d: 'Elimine 8 inimigos', tipo: 'abates', meta: 8, max: 2, fila: ['assalto', 'assalto', 'invasor']},
+  {id: 'c1m2', local: 'rua', n: 'Cerco', d: 'Resista por 90 segundos', tipo: 'tempo', meta: 90, max: 3, fila: ['invasor', 'assalto', 'invasor', 'atirador']},
+  {id: 'c1m3', local: 'garagem', n: 'Titã', d: 'Derrube o comandante', tipo: 'chefe', meta: 1, max: 2, fila: ['assalto', 'atirador', 'invasor']}];
 const PATENTES = ['Recruta', 'Soldado', 'Cabo', 'Sargento', 'Subtenente', 'Tenente', 'Capitão', 'Major', 'Coronel', 'General'];
 // Patente em que cada arma é liberada, na ordem do arsenal: pistola, SMG, rifle, escopeta, precisão, lança-granadas
 const LIBERA = [1, 2, 1, 3, 4, 5], ARMAS = ['Pistola', 'SMG', 'Rifle', 'Escopeta', 'Precisão', 'Lança-granadas'];
@@ -22,17 +22,18 @@ export function createCareer({$, P, say, tone, spawn, clear, begin, exit}) {
   c.menu = () => { const p = pat(), a = custo(p), b = custo(p + 1), top = p >= PATENTES.length; if (!nivelAberto(S.nivel)) S.nivel = 0; if (!aberta(c.sel)) c.sel = 0;
     $('car').innerHTML = `<div class="pt"><b>${PATENTES[p - 1]}</b><span>${top ? S.xp + ' XP' : S.xp - a + ' de ' + (b - a) + ' XP'}</span></div><div class="bar"><i style="width:${top ? 100 : Math.round((S.xp - a) / (b - a) * 100)}%"></i></div><div class="niv">${NIVEIS.map((n, i) => `<button data-n="${i}" aria-pressed="${i === S.nivel}" ${nivelAberto(i) ? '' : 'disabled'}>${n.n}</button>`).join('')}</div>` +
       MISSOES.map((m, i) => `<button class="mi" data-m="${i}" aria-pressed="${i === c.sel}" ${aberta(i) ? '' : 'disabled'}><b>${m.n}</b><span>${aberta(i) ? m.d : 'Conclua a anterior'}</span>${estrelas(est(m.id, S.nivel))}</button>`).join(''); };
-  $('car').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.n) { S.nivel = +b.dataset.n; save(); } else c.sel = +b.dataset.m; c.menu(); });
+  $('car').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.n) { S.nivel = +b.dataset.n; save(); } else c.sel = +b.dataset.m; c.menu(); if (c.muda) c.muda(); });
+  c.local = () => MISSOES[c.sel].local;
   // ---- partida
   c.start = () => { const m = MISSOES[c.sel]; Object.assign(c, {on: true, fim: false, m}); J = {t: 0, k: 0, xp: 0, tiros: 0, certos: 0, cab: 0, n: 0, wait: 1.6, fase: 0, chefe: null, ini: Date.now()}; $('fim').hidden = true; $('boss').hidden = m.tipo !== 'chefe'; const d = new Date().toLocaleDateString('sv'); if (!S.dias.includes(d)) S.dias = [...S.dias, d].slice(-60); save(); say(m.n + '. ' + m.d, 3); };
   c.stop = () => { c.on = false; c.fim = false; J = null; $('fim').hidden = true; $('boss').hidden = true; };
   c.shot = (n, ok) => { if (J) { J.tiros += n; J.certos += ok; } };
   c.kill = (b, cab) => { if (!J || c.fim) return; J.k++; const x = Math.round((PTS[b.tipo] + (cab ? 10 : 0)) * c.nivel.xp); J.xp += x; if (cab) J.cab++; say((cab ? 'Tiro na cabeça' : b.n + ' eliminado') + '  +' + x + ' XP', 1.3); if (b.tipo === 'chefe') return fim(true); if (c.m.tipo === 'abates' && J.k >= c.m.meta) fim(true); };
-  c.down = () => { if (!J || c.fim) return; if (P.deaths >= 2) fim(false); else say('Última chance. A próxima queda encerra a missão', 2.6); };
+  c.down = () => { if (!J || c.fim) return; if (P.deaths >= 2) { say('Você caiu', 1); fim(false); } else say('Última chance. A próxima queda encerra a missão', 2.6); };
   // Entrada dos inimigos: poucos por vez, espaçados, e mais apertado conforme a missão avança
   c.step = (dt, vivos) => { if (!J || c.fim) return; J.t += dt; const m = c.m; if (m.tipo === 'tempo' && J.t >= m.meta) return fim(true); J.wait -= dt;
     if (m.tipo === 'chefe') { if (!J.chefe) { if (J.wait <= 0) { J.chefe = spawn('chefe'); if (J.chefe) { J.wait = 5; tone(90, 50, 1.2, 'sawtooth', .12); } } return; } const b = J.chefe, f = b.hp / b.max; $('bossb').style.transform = `scaleX(${Math.max(0, f)})`; if (J.fase < 2 && f < (J.fase ? .34 : .67)) { J.fase++; J.wait = 0; J.ref = 2; say('Reforços chegando', 1.8); } b.escudo = J.ref > 0 || vivos > 1; $('boss').classList.toggle('esc', b.escudo && J.fase > 0); b.escudo = b.escudo && J.fase > 0; if (J.ref > 0 && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) { J.ref--; J.wait = 1; } return; }
-    const faltam = m.tipo === 'abates' ? m.meta - J.k : 99, max = Math.min(faltam, m.tipo === 'tempo' ? (J.t < 20 ? 1 : J.t < 50 ? 2 : m.max) : J.k < 2 ? 1 : m.max); if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = 1.4; };
+    const faltam = m.tipo === 'abates' ? m.meta - J.k : 99, max = Math.min(faltam, m.tipo === 'tempo' ? (J.t < 20 ? 1 : J.t < 60 ? 2 : m.max - (S.nivel ? 0 : 1)) : J.k < 2 && J.t < 25 ? 1 : m.max); if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = 1.4; };
   c.hud = () => { if (!J) return ''; const m = c.m; if (m.tipo === 'tempo') { const s = Math.max(0, Math.ceil(m.meta - J.t)); return `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; } return m.tipo === 'chefe' ? 'Titã' : `${J.k} de ${m.meta}`; };
   function fim(ok) { c.fim = true; clear(); const m = c.m, pr = J.tiros ? J.certos / J.tiros : 0, e = ok ? 1 + (pr >= .4 ? 1 : 0) + (P.deaths === 0 ? 1 : 0) : 0, antes = pat(), velho = est(m.id, S.nivel), novas = Math.max(0, e - velho), g = ok ? J.xp + Math.round(80 * c.nivel.xp) + novas * 40 : Math.round(J.xp / 2);
     S.xp += g; if (e > velho) { S.est[m.id] = S.est[m.id] || []; S.est[m.id][S.nivel] = e; } S.partidas = [...S.partidas, {d: new Date().toISOString().slice(0, 16), m: m.id, n: S.nivel, ok, e, s: Math.round(J.t), p: Math.round(pr * 100)}].slice(-100); save();

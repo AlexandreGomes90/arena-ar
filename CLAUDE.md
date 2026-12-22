@@ -1,0 +1,40 @@
+# Arena AR
+
+Jogo de tiro no navegador do celular, em JavaScript puro com three.js 0.160. Três modos: carreira, treino livre e um contra um. A carreira e o treino rodam com a câmera (inimigos no lugar real) ou sem câmera (locais de combate prontos).
+
+No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o que estiver no `main`.
+
+## Mapa
+
+| Arquivo | O que faz |
+| --- | --- |
+| `index.html` | Telas, cena, tiro, granadas, inimigos, câmera, um contra um |
+| `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
+| `campo.js` | Modo câmera: até onde há espaço livre em cada direção |
+| `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
+| `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
+| `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
+| `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
+| `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
+| `sala.js`, `conexao.html` | Conexão entre dois celulares por código de sala |
+| `olho/olho.js` | Um contra um: acha a pessoa e o celular na imagem |
+
+`window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
+
+## Regras
+
+- Funciona no Safari do iPhone e no Chrome do Android. Toda mudança precisa servir aos dois.
+- A imagem da câmera nunca sai do aparelho. Nenhum código envia imagem, vídeo ou áudio.
+- Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
+- Inimigo aparece inteiro e só em espaço livre, nunca atrás de parede ou vidro.
+- Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
+- Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera.
+- Textos em português do Brasil, simples e curtos.
+- Recurso de terceiros só com licença que permita uso comercial, registrado em `fp/CREDITOS.md`.
+- O modo câmera contra inimigos usa o XR Engine da 8th Wall, com licença que restringe produto pago. Não crie cobrança que dependa dele.
+- `git push` no `main` coloca o jogo no ar: só quando o dono pedir para publicar.
+- Ao publicar, suba o número em todos os `?v=` do `index.html`, do `cenario.js` e dos módulos.
+
+## Rodar
+
+`python3 -m http.server 8000` na raiz e abrir `http://localhost:8000`. A câmera só abre em `localhost` ou `https`.
