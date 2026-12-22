@@ -1,0 +1,2 @@
+yolox_nano.onnx: YOLOX, Copyright (c) 2021 Megvii Inc., Apache License 2.0. https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE
+ort*: ONNX Runtime Web, Copyright (c) Microsoft Corporation, MIT License. https://github.com/microsoft/onnxruntime/blob/main/LICENSE
