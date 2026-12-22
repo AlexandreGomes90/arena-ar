@@ -25,16 +25,29 @@ async function people(px, w, h) {
     all.push([Math.max(0, (cx - bw) / W), Math.max(0, (cy - bh) / H), Math.min(1, (cx + bw) / W), Math.min(1, (cy + bh) / H), sc]); }
   return all;
 }
-const iou = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0; const i = w * h; return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i); };
-onmessage = async ({data: {px, w, h, id}}) => {
-  const t0 = performance.now(), none = () => { box = null; miss = 0; postMessage({id, ms: Math.round(performance.now() - t0)}); };
+// Só vale como rival quem está com o celular: confere a pessoa e o aparelho num recorte ampliado da parte de cima do corpo
+let phoneAt = 0, hint = 0, gone = 0, detMs = 60;
+async function check(hi) {
+  const r = Math.min(S / hi.w, S / hi.h), W = Math.round(hi.w * r), H = Math.round(hi.h * r), a = new Float32Array(3 * S * S).fill(114); sample(hi.px, hi.w, hi.h, [0, 0, 1, 1], W, H, S, a, [2, 1, 0], 1);
+  const d = (await det.run({[det.inputNames[0]]: new ort.Tensor('float32', a, [1, 3, S, S])}))[det.outputNames[0]].data; let person = 0, phone = 0;
+  for (let i = 0; i < grid.length; i++) { const k = i * 85, o = d[k + 4]; if (o < .1) continue; person = Math.max(person, o * d[k + 5]); const c = o * d[k + 72]; if (c <= phone) continue;
+    // Tamanho e altura plausíveis para um celular na mão, em relação à largura da pessoa (o recorte tem 1,5 vez essa largura)
+    const [gx, gy, st] = grid[i], cy = (d[k + 1] + gy) * st / H, pw = Math.exp(d[k + 2]) * st / (W / 1.5), ph = Math.exp(d[k + 3]) * st / (W / 1.5); if (cy < .72 && pw > .1 && pw < .8 && ph > .1 && ph < .8) phone = c; }
+  return {person, phone};
+}
+const upper = b => { const w = b[2] - b[0], h = b[3] - b[1]; return [Math.max(0, b[0] - w * .25), Math.max(0, b[1] - h * .1), Math.min(1, b[2] + w * .25), b[1] + h * .75]; };
+onmessage = async ({data: {px, w, h, id, hi, ar}}) => {
+  const t0 = performance.now(), reply = (o, tr) => postMessage({id, ms: Math.round(performance.now() - t0), ...o}, tr || []), none = () => { if (box) gone = t0; box = null; miss = 0; reply({}); };
   if (!seg) return none();
   try {
-    // Procura na imagem toda quando perdeu a pessoa e, de tempos em tempos, confirma que ainda é uma pessoa
-    if (!box || t0 - lastDet > 450) {
-      lastDet = t0; let best = null; for (const b of await people(px, w, h)) { const near = box ? iou(b, box) : 0, k = b[4] + near + Math.min(.3, (b[3] - b[1]) * .3); if (b[4] >= (near > .2 ? .32 : .45) && (!best || k > best.k)) best = {k, b}; }
-      if (best) { miss = 0; if (!box || iou(best.b, box) < .55) box = best.b.slice(0, 4); } else if (!box || ++miss > 2) return none();
+    if (!box) {
+      let best = null; for (const b of await people(px, w, h)) { const k = b[4] + Math.min(.3, (b[3] - b[1]) * .3); if (b[4] >= .42 && (!best || k > best.k)) best = {k, b}; }
+      detMs = performance.now() - t0; if (!best) return none(); if (t0 - gone > 1500) phoneAt = hint = 0; box = best.b.slice(0, 4); miss = 0; lastDet = 0;
+    } else if (hi) {
+      const r = await check(hi); lastDet = performance.now(); detMs = lastDet - t0; if (r.phone >= .32 || (r.phone >= .18 && (lastDet - hint < 1800 || lastDet - phoneAt < 6000))) phoneAt = lastDet; if (r.phone >= .18) hint = lastDet; if (r.person >= .35 || r.phone >= .18) miss = 0; else if (++miss > 2) return none();
     }
+    const now = performance.now(), armed = phoneAt && now - phoneAt < 6000, fresh = phoneAt && now - phoneAt < 2500, gap = fresh ? Math.max(700, detMs * 6) : Math.max(120, detMs), limit = b => { const u = upper(b), bw = (b[2] - b[0]) * w * 1.6 / h; u[3] = Math.min(1, Math.min(u[3], b[1] + bw)); return u; }, ask = now - lastDet > gap ? limit(box) : null;
+    if (!armed) return reply({cand: 1, want: limit(box)});
     const bw = box[2] - box[0], bh = box[3] - box[1], r = [Math.max(0, box[0] - bw * .28), Math.max(0, box[1] - bh * .14), Math.min(1, box[2] + bw * .28), Math.min(1, box[3] + bh * .14)], a = new Float32Array(3 * Z * Z);
     sample(px, w, h, r, Z, Z, Z, a, [0, 1, 2], 1 / 255);
     const m = (await seg.run({[seg.inputNames[0]]: new ort.Tensor('float32', a, [1, 3, Z, Z])}))[seg.outputNames[0]].data, out = new Uint8Array(M * M), cols = new Uint16Array(M), rows = new Uint16Array(M); let area = 0;
@@ -43,6 +56,6 @@ onmessage = async ({data: {px, w, h, id}}) => {
     const first = q => q.findIndex(n => n > 3), last = q => M - 1 - [...q].reverse().findIndex(n => n > 3), x0 = first(cols), x1 = last(cols) + 1, y0 = first(rows), y1 = last(rows) + 1, X = r[2] - r[0], Y = r[3] - r[1];
     if (x0 < 0 || y0 < 0) return none();
     box = [r[0] + x0 / M * X, r[1] + y0 / M * Y, r[0] + x1 / M * X, r[1] + y1 / M * Y];
-    postMessage({id, crop: r, box, mask: out, ms: Math.round(performance.now() - t0)}, [out.buffer]);
-  } catch (e) { box = null; postMessage({id, err: String(e && e.message || e).slice(0, 120)}); }
+    reply({crop: r, box, mask: out, want: ask}, [out.buffer]);
+  } catch (e) { box = null; reply({err: String(e && e.message || e).slice(0, 120)}); }
 };
