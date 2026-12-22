@@ -13,7 +13,7 @@ export function createPlaces(R, quality) {
   const L = new T.TextureLoader(), cache = {}, url = f => 'locais/' + f; let now = null;
   const tex = (f, srgb, rep = true, an = 4) => cache[f] || (cache[f] = L.loadAsync(url(f)).then(t => { if (srgb) t.colorSpace = T.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = an; return t; }));
   async function load(nome) {
-    const [buf, luz, dir, sinais] = await Promise.all([fetch(url(nome + '.bin?v=12')).then(r => { if (!r.ok) throw Error('local ' + nome); return r.arrayBuffer(); }), L.loadAsync(url(nome + '-luz.jpg?v=12')), L.loadAsync(url(nome + '-dir.jpg?v=12')), tex('sinais.png?v=12', true, false)]);
+    const [buf, luz, dir, sinais] = await Promise.all([fetch(url(nome + '.bin?v=13')).then(r => { if (!r.ok) throw Error('local ' + nome); return r.arrayBuffer(); }), L.loadAsync(url(nome + '-luz.jpg?v=13')), L.loadAsync(url(nome + '-dir.jpg?v=13')), tex('sinais.png?v=13', true, false)]);
     const n = new Uint32Array(buf, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), base = 4 + n, g = new T.Group(), gls = new T.Group(), uEsp = {value: h.espelho ? 2.2 : 1.1}; g.add(gls);
     luz.colorSpace = T.SRGBColorSpace; luz.channel = 1; for (const t of [luz, dir]) { t.generateMipmaps = false; t.minFilter = T.LinearFilter; }
     const mats = [];
@@ -21,7 +21,7 @@ export function createPlaces(R, quality) {
       const geo = new T.BufferGeometry(), A = (o, C, s, k) => new T.BufferAttribute(new C(buf, base + o, q.n * s), s === 4 && k ? 4 : s, !!k);
       geo.setAttribute('position', A(q.p, Float32Array, 3)); geo.setAttribute('normal', A(q.nm, Int8Array, 4, 1)); geo.setAttribute('uv', A(q.uv, Float32Array, 2)); geo.setAttribute('uv1', A(q.l, Float32Array, 2)); geo.setAttribute('color', A(q.c, Uint8Array, 4, 1)); geo.setIndex(new T.BufferAttribute(new Uint16Array(buf, base + q.ix, q.i), 1));
       let m; if (q.m === 'luz') m = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.5, 1.5, 1.5)});
-      else if (q.m === 'neon') m = new T.MeshBasicMaterial({map: await tex('neon.jpg?v=12', true, false), blending: T.AdditiveBlending, transparent: true, depthWrite: false, color: new T.Color(1.35, 1.35, 1.35)});
+      else if (q.m === 'neon') m = new T.MeshBasicMaterial({map: await tex('neon.jpg?v=13', true, false), blending: T.AdditiveBlending, transparent: true, depthWrite: false, color: new T.Color(1.35, 1.35, 1.35)});
       else { const s = q.m === 'sinais', i = s ? null : M[q.m], [map, nm] = s ? [sinais, null] : await Promise.all([tex('t/' + i[0] + '.jpg', true), tex('t/' + i[0] + '-n.jpg', false)]);
         m = new T.MeshStandardMaterial({map, normalMap: nm, vertexColors: true, lightMap: luz, lightMapIntensity: h.luzMax * Math.PI, roughness: s ? .7 : i[1], metalness: s ? 0 : i[2], envMapIntensity: 1}); m.color.setScalar(s ? 1.6 : i[3] * 1.6); if (nm) m.normalScale.setScalar(i[4]); if (s) { m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -2; } if (q.m === 'fachada') { m.emissiveMap = await tex('t/janelas.jpg', true); m.emissive = new T.Color(1, 1, 1); m.emissiveIntensity = 1.1; } mats.push(m); m.nome = q.m;
         m.onBeforeCompile = sh => { sh.uniforms.tDir = {value: dir}; sh.uniforms.uEsp = uEsp; let f = sh.fragmentShader.replace('#include <lights_fragment_begin>', noLights).replace('#include <lights_fragment_maps>', '#if defined( RE_IndirectDiffuse )\n#ifndef USE_ENVMAP\n#define getIBLRadiance( a, b, c ) vec3( 0.0 )\n#endif\n' + maps + '\n#endif');

@@ -137,13 +137,13 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
   <p id="cred">Personagens: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT, adaptados. Granada: <a href="https://quaternius.com">Quaternius</a>, CC0. Texturas dos locais: <a href="https://ambientcg.com">ambientCG</a>, CC0. Armas: Service Pistol e Bolt Action Rifle, de Mateusz Sadek (<a href="https://polyhaven.com">Poly Haven</a>), CC0; AKM, de LonesomeDucky, CC0; Vector e Mossberg 500, de Rajil Jose Macatangay, CC0; <a href="https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd">RPG-7</a>, de Tactical_Gamer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adaptado. Braços do jogador: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT. Rastreio da câmera: XR Engine, © 2026 Niantic Spatial, Inc., usado sob o <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, fornecido sem garantias. Reconhecimento, feito só neste aparelho: <a href="https://github.com/Megvii-BaseDetection/YOLOX">YOLOX</a> e <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, Apache 2.0, e <a href="https://onnxruntime.ai">ONNX Runtime</a>, MIT. Conexão: <a href="https://github.com/mqttjs/MQTT.js">MQTT.js</a>, MIT.</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="sala.js?v=12"></script>
+<script src="sala.js?v=13"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createFP,ADD} from './fp/fp.js';import {soldierKit} from './fp/soldado.js?v=12';import {createField,PERTO} from './campo.js?v=12';import {createCareer} from './carreira.js?v=12';import {createPlaces} from './cenario.js?v=12';
+import {createFP,ADD} from './fp/fp.js';import {soldierKit} from './fp/soldado.js?v=13';import {createField,PERTO} from './campo.js?v=13';import {createCareer} from './carreira.js?v=13';import {createPlaces} from './cenario.js?v=13';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=i=>document.getElementById(i);
 // ---------- Ajustes ----------
@@ -157,7 +157,7 @@ const FORM=[
  ['Câmera',['leitura','Mostrar até onde os inimigos podem ir'],['altura','Altura do celular até o chão',.8,1.9,.05,' m'],['lente','Abertura da lente, só sem rastreio',45,95,1,'°']],
  ['Geral',['alcance','Alcance máximo do arremesso',4,16,.5,' m'],['andar','Velocidade ao andar',.5,3,.1,' m/s'],['infinito','Equipamento infinito'],['revidam','Adversários atiram de volta'],['escuro','Flash escuro em vez de branco']]];
 let C={...DEF};
-try{const s=JSON.parse(localStorage.getItem('arena-ajustes')||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])C[k]=s[k]}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('arena-ajustes')||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])C[k]=s[k];for(const[,...r]of FORM)for(const[k,,a,b]of r)if(a!==undefined)C[k]=Math.max(a,Math.min(b,C[k]));if(!['galpao','rua','garagem'].includes(C.local))C.local=DEF.local}catch(e){}
 const fmt=(v,u)=>String(v).replace('.',',')+u;
 const G=[ // id, nome, por vida, cor, ícone
  ['ex','Explosiva',2,0xff5a3c,'<path d="M13 7h6v4h-6zM19 7l6 3-1 3"/><circle cx="16" cy="19" r="8"/>'],
@@ -676,7 +676,7 @@ function stepFoe(b,dt){const now=performance.now();b.st='';if(now<(net.fake||0)&
  const on=b.vis&&b.held!==false&&now-b.at<700&&!b.down&&now>(b.smoke||0);b.dead=on?0:1;b.g.visible=on}
 // ---------- Reconhecimento do rival pela imagem ----------
 const olho={w:null,ok:false,err:'',busy:0,at:0,n:0,ms:0,cv:document.createElement('canvas'),snap:null};
-function openEye(){if(olho.w)return;try{olho.w=new Worker('olho/olho.js?v=12');olho.w.onerror=e=>{olho.err=String(e.message||'falha ao carregar').slice(0,80)};olho.w.onmessage=({data:d})=>{if(d.ready){olho.ok=true;return}if(d.err&&!olho.ok){olho.err=d.err;return}olho.busy=0;olho.ms=olho.ms?olho.ms*.8+(d.ms||0)*.2:d.ms||0;olho.want=d.want||null;if(d.id===olho.n&&olho.snap)found(d,olho.snap)}}catch(e){olho.err=String(e.message||e).slice(0,80)}}
+function openEye(){if(olho.w)return;try{olho.w=new Worker('olho/olho.js?v=13');olho.w.onerror=e=>{olho.err=String(e.message||'falha ao carregar').slice(0,80)};olho.w.onmessage=({data:d})=>{if(d.ready){olho.ok=true;return}if(d.err&&!olho.ok){olho.err=d.err;return}olho.busy=0;olho.ms=olho.ms?olho.ms*.8+(d.ms||0)*.2:d.ms||0;olho.want=d.want||null;if(d.id===olho.n&&olho.snap)found(d,olho.snap)}}catch(e){olho.err=String(e.message||e).slice(0,80)}}
 function glance(t){if(!olho.ok||(olho.busy&&t-olho.at<3000)||t-olho.at<60)return;const v=$('video'),vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;const k=Math.max(innerWidth/vw,innerHeight/vh),sw=innerWidth/k,sh=innerHeight/k,r=640/Math.max(sw,sh),w=Math.round(sw*r),h=Math.round(sh*r),c=olho.cv;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
  const g=c.getContext('2d');g.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);const px=g.getImageData(0,0,w,h).data;
  {let a=0,b=0,c=0,n=0;for(let i=0;i<px.length;i+=164){a+=px[i];b+=px[i+1];c+=px[i+2];n++}fp.ambient(a/n/255,b/n/255,c/n/255)}

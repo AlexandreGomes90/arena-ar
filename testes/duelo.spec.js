@@ -1,0 +1,58 @@
+// Um contra um: duas páginas, sala por código, servidor MQTT local. O rival visto pela câmera é um retângulo desenhado pelo teste
+import {test, expect} from './apoio.js';
+
+async function camera(p) {
+  // Sensor de movimento falso: celular em pé, com o tremor de quem segura na mão
+  await p.evaluate(() => { let k = 0; window.treme = .6; window.sensor = setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', {alpha: 0, beta: 90 + Math.sin(k++) * window.treme, gamma: 0})), 60); });
+  await expect(p.locator('#ar')).toBeEnabled(); await p.locator('#ar').click(); await expect(p.locator('#hud')).toBeVisible();
+}
+// Coloca o rival no centro da imagem por um tempo, como faria o reconhecimento
+const mostra = p => p.evaluate(() => { clearInterval(window.alvo); const f = () => { const A = window.arena, C = A.cam; C.updateMatrixWorld(); const m = C.projectionMatrix.clone(); A.found({box: [.35, .1, .65, .95], crop: [.35, .1, .65, .95], mask: new Uint8Array(16384).fill(255)}, {p: C.position.clone(), q: C.quaternion.clone(), i: m.clone().invert(), m}); }; f(); window.alvo = setInterval(f, 40); });
+const vida = p => p.evaluate(() => Math.round(window.arena.P.hp));
+// Atira só depois de liberar a proteção de granada e a recarga
+const tiro = p => p.evaluate(() => { const A = window.arena; A.pick(2); A.P.cool = 0; A.P.rel = 0; A.P.trig = true; A.shoot(); });
+const granada = async (p, nome) => { await p.evaluate(() => { window.arena.P.gcool = 0; }); await p.locator('#gren').hover(); await p.mouse.down(); await expect(p.locator('#wheel')).toBeVisible(); await p.mouse.up(); await escolhe(p, nome); await p.evaluate(() => { window.arena.P.gcool = 0; }); await p.locator('#gren').click(); };
+async function escolhe(p, k) { const b = await p.evaluate(k => { const t = document.querySelector(`#wheel g[data-g="${k}"] text, #wheel g[data-g="${k}"]`).getBoundingClientRect(); return [t.x + t.width / 2, t.y + t.height / 2]; }, k); await p.mouse.click(b[0], b[1]); await expect(p.locator('#wheel')).toBeHidden(); }
+
+test('Sala por código, tiro de 20, granada, clarão, fumaça e isca', async ({jogo}) => {
+  const a = await jogo({semente: 5}), b = await jogo({semente: 6});
+  for (const p of [a, b]) { await p.route('**/olho/olho.js*', r => r.fulfill({body: '', contentType: 'text/javascript'})); await p.locator('#vp').click(); }
+  await a.locator('#mk').click(); await expect(a.locator('#lob')).toContainText(/Sala \d{6}/);
+  const codigo = (await a.locator('#lob').textContent()).match(/\d{6}/)[0];
+  await b.locator('#cod').fill(codigo); await b.locator('#in').click();
+  for (const p of [a, b]) await expect(p.locator('#lob')).toContainText('Conectados');
+  await camera(a); await camera(b);
+  for (const p of [a, b]) await p.waitForFunction(() => window.arena.net.foe);
+  await mostra(a); await mostra(b);
+
+  expect(await vida(b)).toBe(100); await tiro(a);
+  await expect.poll(() => vida(b)).toBe(80);
+  await expect.poll(() => a.evaluate(() => window.arena.foe.hp)).toBe(80);
+  await tiro(b); await expect.poll(() => vida(a)).toBe(80);
+
+  // Celular largado na mesa não é alvo
+  await b.evaluate(() => { window.treme = 0; }); await a.waitForFunction(() => window.arena.foe.held === false); await tiro(a); await a.waitForTimeout(600); expect(await vida(b), 'celular parado não leva tiro').toBeGreaterThanOrEqual(80);
+  await b.evaluate(() => { window.treme = .6; }); await a.waitForFunction(() => window.arena.foe.held === true && !window.arena.foe.dead);
+
+  await b.evaluate(() => { window.arena.P.hp = 100; }); await granada(a, 'ex'); await expect.poll(() => vida(b)).toBeLessThan(60);
+  await granada(a, 'fl'); await b.waitForFunction(() => window.arena.P.blind > 0);
+  await granada(a, 'de'); await b.waitForFunction(() => window.arena.net.fake > performance.now());
+
+  await b.evaluate(() => { window.arena.P.hp = 100; }); await a.evaluate(() => { window.arena.P.hp = 100; });
+  await granada(a, 'fu'); await b.waitForFunction(() => window.arena.foe.smoke > performance.now());
+  await b.waitForFunction(() => window.arena.foe.dead); await tiro(b); await b.waitForTimeout(600);
+  expect(await vida(a), 'a fumaça protege de tiro').toBe(100);
+
+  await a.evaluate(() => { document.getElementById('open').click(); document.getElementById('exit').click(); });
+  await b.waitForFunction(() => !window.arena.net.foe);
+});
+test('Terceiro celular não entra em sala ocupada, e sair do um contra um devolve a carreira', async ({jogo}) => {
+  const [a, b, c] = [await jogo({semente: 7}), await jogo({semente: 8}), await jogo({semente: 9})];
+  for (const p of [a, b, c]) { await p.route('**/olho/olho.js*', r => r.fulfill({body: '', contentType: 'text/javascript'})); await p.locator('#vp').click(); }
+  await a.locator('#mk').click(); await expect(a.locator('#lob')).toContainText(/Sala \d{6}/);
+  const codigo = (await a.locator('#lob').textContent()).match(/\d{6}/)[0];
+  await b.locator('#cod').fill(codigo); await b.locator('#in').click(); await expect(b.locator('#lob')).toContainText('Conectados');
+  await c.locator('#cod').fill(codigo); await c.locator('#in').click(); await expect(c.locator('#lob')).toContainText('já tem dois jogadores');
+  await a.locator('#vc').click(); await expect(a.locator('#car')).toBeVisible();
+  expect(await a.evaluate(() => [window.arena.duel, window.arena.bots.length])).toEqual([false, 4]);
+});

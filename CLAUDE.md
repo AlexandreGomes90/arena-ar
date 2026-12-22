@@ -20,6 +20,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `sala.js` | Conexão entre dois celulares por código de sala |
 | `conexao.html` | Página solta para testar a conexão |
 | `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
+| `testes/` | Testes automáticos: missões, câmera falsa, um contra um, progresso e telas |
 | `docs/` | Passos por fase e ideias guardadas |
 
 `window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
@@ -41,3 +42,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 ## Rodar
 
 `python3 -m http.server 8000` na raiz e abrir `http://localhost:8000`. A câmera só abre em `localhost` ou `https`.
+
+## Testar
+
+Na primeira vez: `npm install` e `npx playwright install chromium`. Depois, `npm test`. Rode antes de cada entrega. Os testes não provam a câmera real: isso só no celular.
