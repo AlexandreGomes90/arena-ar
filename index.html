@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #ammo{position:absolute;right:148px;bottom:14px;width:60px;height:56px;border-radius:14px;background:#0b2928b3;font:700 25px/1 "Barlow Semi Condensed",sans-serif;touch-action:manipulation}#ammo small{display:block;font:600 13px/1.1 "Barlow",sans-serif;margin-top:2px}
 #belt{position:absolute;right:14px;bottom:78px;display:flex;gap:5px}#belt button{position:relative;width:58px;height:58px;padding:3px 0 0;border-radius:14px;background:#0b2928b3;border:2px solid #fff5;font:600 13px/1 "Barlow Semi Condensed",sans-serif;text-align:center}#belt svg{display:block;width:30px;height:30px;margin:0 auto 2px;pointer-events:none}#belt button.on{background:var(--sun);color:#1b1300;border-color:var(--sun)}#belt button.off{opacity:.4}
 #nope{position:absolute;left:14px;top:96px;min-width:104px;height:52px;border-radius:14px;background:var(--hot);color:#1b0500;font-weight:600}
-#fix{position:absolute;left:14px;bottom:14px;width:150px;min-height:56px;padding:6px 10px;border-radius:14px;background:#0b2928b3;font-weight:600;font-size:15px;line-height:1.2;touch-action:manipulation}\n#sala{margin-bottom:10px}#sala .ln{display:flex;gap:6px}#sala button{min-height:46px;padding:0 14px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#sala #inv{width:100%;background:var(--sun);color:#1b1300}#sala input{flex:1;width:80px;min-height:46px;border:2px solid #fff6e666;border-radius:12px;background:var(--deep2);color:var(--ink);font:600 18px "Barlow",sans-serif;text-align:center;-webkit-user-select:text;user-select:text}
+#fix{position:absolute;left:14px;bottom:14px;width:150px;min-height:56px;padding:6px 10px;border-radius:14px;background:#0b2928b3;font-weight:600;font-size:15px;line-height:1.2;touch-action:manipulation}\n#sala{margin-bottom:10px}#sala .ln{display:flex;gap:6px}#sala button{min-height:46px;padding:0 14px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#sala #inv{flex:1;background:var(--sun);color:#1b1300}#sala input{flex:1;width:80px;min-height:46px;border:2px solid #fff6e666;border-radius:12px;background:var(--deep2);color:var(--ink);font:600 18px "Barlow",sans-serif;text-align:center;-webkit-user-select:text;user-select:text}
 #seg{display:flex;gap:6px;background:#0b2928b3;border-radius:14px;padding:5px;margin:12px 0 10px}#seg button{flex:1;min-height:46px;border-radius:10px;font-weight:600;line-height:1.15;touch-action:manipulation}#seg button[aria-pressed=true]{background:var(--ink);color:#1b1300}
 .wheel{position:absolute;left:50%;top:50%;width:min(276px,94vh);height:min(276px,94vh);transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;z-index:3}
 .wheel>svg{width:100%;height:100%;display:block}.wheel path.s{fill:#0b2928e0;stroke:#fff6e640;stroke-width:1.5}.wheel g{color:var(--ink);cursor:pointer}.wheel g.on{color:#1b1300}.wheel g.on path.s{fill:var(--sun)}.wheel g.off{opacity:.45}
@@ -103,7 +103,7 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <section id="start"><div>
   <div><h1>Arena AR</h1>
   <p id="intro">Três adversários, seis armas e cinco granadas. Com a câmera, eles aparecem no ambiente em que você está.</p>
-  <div id="seg"><button id="vb" aria-pressed="true">Contra bots</button><button id="vp" aria-pressed="false">Um contra um</button></div><div id="sala" hidden><div class="ln"><button id="mk">Criar sala</button><input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código da sala"><button id="in">Entrar</button></div><button id="inv" hidden>Copiar convite</button></div><p id="lob" role="status" hidden></p></div>
+  <div id="seg"><button id="vb" aria-pressed="true">Contra bots</button><button id="vp" aria-pressed="false">Um contra um</button></div><div id="sala" hidden><div class="ln"><button id="mk">Criar sala</button><input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código da sala"><button id="in">Entrar</button></div><div class="ln"><button id="inv" hidden>Copiar convite</button><button id="sai" hidden>Sair da sala</button></div></div><p id="lob" role="status" hidden></p></div>
   <div><ul>
     <li>Toque na tela para atirar. Segure para rajada.</li>
     <li>Segure o botão da granada, aponte para onde ela deve cair e solte.</li>
@@ -121,9 +121,10 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
   <h3>Resultado até agora</h3><p id="stats"></p>
   <div class="two"><button id="copy">Copiar valores e resultado</button><button id="reset">Voltar aos valores iniciais</button><button id="redo">Ler o ambiente de novo</button><button id="again" hidden>Alinhar os celulares de novo</button><button id="exit">Sair para o início</button></div>
   <textarea id="out" readonly aria-label="Valores para copiar"></textarea>
-  <p id="cred">Personagens e armas: <a href="https://quaternius.com">Quaternius</a>, CC0. Rastreio da câmera: XR Engine, © 2026 Niantic Spatial, Inc., usado sob o <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, fornecido sem garantias. Conexão: <a href="https://peerjs.com">PeerJS</a>, MIT.</p>
+  <p id="cred">Personagens e armas: <a href="https://quaternius.com">Quaternius</a>, CC0. Rastreio da câmera: XR Engine, © 2026 Niantic Spatial, Inc., usado sob o <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, fornecido sem garantias. Conexão: <a href="https://github.com/mqttjs/MQTT.js">MQTT.js</a>, MIT.</p>
 </div></section>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="sala.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
 <script type="module">
@@ -562,8 +563,8 @@ function hear(e){if(!e||typeof e!=='object')return;
  else if(e.t==='n'){const p=frS(e.p),v=frS(e.v,1);if(!run||!p||!v||!RAIO[e.k])return;const g=e.k==='mi'?mineBody():nadeBody(e.k);g.position.copy(p);scene.add(g);things.push({k:e.k,p,v,g,t:0,id:e.i,rem:1});if(foe&&e.gl)foe.loud=1.6}
  else if(e.t==='x'){const p=frS(e.p),o=things.find(o=>o.id===e.id&&!!o.rem===!e.o);if(p&&o)o.pop=p}
  else if(e.t==='c'&&e.c&&typeof e.c==='object'){for(const[,...rows]of FORM)for(const[k,,a,b]of rows){const v=e.c[k];if(LOCAL.includes(k)||typeof v!==typeof DEF[k])continue;C[k]=typeof v==='number'?num(v,a,b)??C[k]:v}if(!$('panel').hidden)form()}}
-const lobby=()=>{const o=net.others||[];$('sala').hidden=$('lob').hidden=!duel;$('sala').firstElementChild.hidden=!!sala.code;$('inv').hidden=!sala.host||!sala.up||!!o.length;
- $('lob').textContent=sala.msg||(!sala.code?'Um cria a sala e o outro entra com o código.':!o.length?(sala.host&&!sala.up?'Criando a sala.':sala.host?'Sala '+sala.code+'. Esperando o outro celular.':'Entrando na sala '+sala.code+'.'):'Conectados. '+(o[0].presence.m==='ar'?'Ele já entrou. Toque em Jogar com a câmera.':'Nos dois, toquem em Jogar com a câmera.'))};
+const lobby=()=>{const o=net.others||[];$('sala').hidden=$('lob').hidden=!duel;$('sala').firstElementChild.hidden=!!sala.code;$('sai').hidden=!sala.code;$('inv').hidden=!sala.host||!sala.up||!!o.length;
+ const espera=Date.now()-sala.at;$('lob').textContent=sala.msg||(!sala.code?'Um cria a sala e o outro entra com o código.':!sala.up&&!o.length?(espera>12000?'Ainda procurando o servidor. Confira a internet deste celular.':'Conectando ao servidor.'):!o.length?(sala.host?'Sala '+sala.code+'. Esperando o outro celular.':sala.full?'A sala '+sala.code+' já tem dois jogadores.':'Procurando a sala '+sala.code+'.'+(espera>8000?' Confira o código e deixe o jogo aberto na tela do outro celular.':'')):'Conectados'+(sala.direct?'':' pela internet')+'. '+(o[0].presence.m==='ar'?'Ele já entrou. Toque em Jogar com a câmera.':'Nos dois, toquem em Jogar com a câmera.'))};
 function onPeers({peers}){const me=peers.find(p=>p.sameTab);net.me=me&&me.peer;if(!duel||!me)return;
  const all=net.others=peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.du===1);
  const mine=run&&net.ready?mode:'',ok=all.filter(p=>p.presence.m===mine&&(!p.presence.f||p.presence.f===net.me));
@@ -585,28 +586,19 @@ function setDuel(on){duel=on;$('vb').setAttribute('aria-pressed',!on);$('vp').se
  bots.forEach(b=>{b.g.visible=false;b.el.style.display='none'});if(on&&!foe){const el=document.createElement('div');el.className='tag';el.innerHTML='<i><b></b></i><span></span>';$('tags').append(el);foe={net:1,n:'Rival',g:frameRig(),p:V(),yaw:0,hp:100,dead:1,el,st:''};foe.g.visible=false}
  bots.splice(0,9,...(on?[foe]:ai));net.foe=null;net.out=[];if(!on){leave();place()}lobby();
 }
-// Sala por código: os celulares falam direto um com o outro (WebRTC); o servidor do PeerJS só apresenta os dois
-const sala={code:'',host:false,msg:'',peer:null,conn:null,mine:{},other:null,at:0},PRE='arena-ar-br-';
+// Sala por código: a conexão em si fica em sala.js
+const sala={code:'',host:false,msg:'',up:false,link:null,mine:{},other:null,full:false,at:0,direct:false};
 const upd=()=>{const me={peer:sala.host?'a':'b',sameTab:true,kind:'viewer',presence:sala.mine};onPeers({peers:sala.other?[me,{peer:sala.host?'b':'a',sameTab:false,kind:'viewer',presence:sala.other}]:[me]});lobby()};
-function wire(c){sala.conn=c;c.on('open',()=>{sala.at=Date.now();sala.msg='';clearTimeout(sala.to);c.send(sala.mine)});
- c.on('data',d=>{if(sala.conn!==c||!d||typeof d!=='object')return;sala.at=Date.now();sala.other=d;upd()});
- const end=()=>{if(sala.conn!==c)return;sala.conn=null;sala.other=null;upd();if(!sala.host)leave('A conexão caiu ou a sala já tem dois jogadores. Tente o código de novo.')};c.on('close',end);c.on('error',end)}
-function leave(m){clearTimeout(sala.to);const p=sala.peer;Object.assign(sala,{code:'',up:false,host:false,peer:null,conn:null,other:null,msg:m||''});net.room=null;if(p)p.destroy();if(net.foe||(net.others||[]).length)onPeers({peers:[{peer:'a',sameTab:true,kind:'viewer',presence:{}}]});if(m&&run&&duel)say(m,4);lobby()}
-function enter(code,host){leave();if(!window.Peer)return leave('A conexão não carregou. Recarregue a página.');Object.assign(sala,{code,host,mine:{du:1}});
- const o=window.PEER_OPTS||{},p=sala.peer=host?new Peer(PRE+code,o):new Peer(o),live=()=>sala.peer===p;
- net.room={presence:async q=>{for(const k in q)q[k]===null?delete sala.mine[k]:sala.mine[k]=q[k];const c=sala.conn;if(c&&c.open){if(!c.dataChannel||c.dataChannel.bufferedAmount<2e4)c.send(sala.mine);if(sala.other&&Date.now()-sala.at>8000)c.close()}}};
- p.on('open',()=>{if(!live())return;sala.up=true;if(!host&&!sala.conn)wire(p.connect(PRE+code,{reliable:true,serialization:'json'}));lobby()});
- if(host)p.on('connection',c=>{if(!live())return c.close();if(sala.conn&&sala.conn.open&&Date.now()-sala.at<4000)return c.on('open',()=>c.close());const old=sala.conn;wire(c);if(old)old.close()});
- p.on('disconnected',()=>{if(live()&&!p.destroyed&&!document.hidden)setTimeout(()=>{if(live()&&p.disconnected&&!p.destroyed)p.reconnect()},1500)});
- p.on('error',e=>{if(!live())return;const t=e&&e.type;if(t==='unavailable-id'&&host&&!sala.conn)return enter(novo(),true);if(sala.conn&&sala.conn.open)return;
-  if(t==='peer-unavailable')leave('Sala '+code+' não encontrada. Confira o código e deixe a página aberta no outro celular.');else if(!host||!sala.up||t!=='network')leave('Não foi possível conectar. Confira a internet dos dois celulares e tente de novo.')});
- if(!host)sala.to=setTimeout(()=>{if(live()&&!sala.other)leave('A sala não respondeu. Ponham os dois celulares no mesmo Wi-Fi e tentem de novo.')},20000);lobby()}
+function leave(m){const l=sala.link;Object.assign(sala,{code:'',up:false,host:false,link:null,other:null,full:false,direct:false,msg:m||''});net.room=null;if(l)l.close();if(net.foe||(net.others||[]).length)onPeers({peers:[{peer:'a',sameTab:true,kind:'viewer',presence:{}}]});lobby()}
+function enter(code,host){leave();if(!window.mqtt||!window.Sala||!crypto.subtle)return leave('A conexão não carregou. Recarregue a página.');Object.assign(sala,{code,host,mine:{du:1},at:Date.now()});
+ net.room={presence:async q=>{for(const k in q)q[k]===null?delete sala.mine[k]:sala.mine[k]=q[k];if(sala.link)sala.link.send(sala.mine)}};
+ const l=sala.link=Sala({code,host,onState:d=>{if(sala.link!==l&&sala.link)return;sala.other=d;upd()},onStatus:x=>{if(sala.code!==code)return;if(x.error)return leave('A conexão não abriu neste navegador. Use o Safari ou o Chrome.');sala.up=x.online;sala.full=x.full;sala.direct=x.direct;lobby()}});lobby()}
 const novo=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
+$('sai').onclick=()=>leave();
 $('mk').onclick=()=>enter(novo(),true);
 $('in').onclick=()=>{const c=$('cod').value.replace(/\D/g,'');$('cod').blur();if(c.length!==6){sala.msg='O código tem 6 números.';return lobby()}enter(c,false)};
 $('cod').addEventListener('keydown',e=>{if(e.key==='Enter')$('in').click()});
 $('inv').onclick=async()=>{const u=LINK+'#'+sala.code;try{await navigator.clipboard.writeText(u);$('inv').textContent='Convite copiado'}catch(e){$('inv').textContent=u}setTimeout(()=>$('inv').textContent='Copiar convite',4000)};
-document.addEventListener('visibilitychange',()=>{const p=sala.peer;if(!document.hidden&&p&&p.disconnected&&!p.destroyed)p.reconnect()});
 // Correção rápida: com a mira na pessoa real, gira o mapa em torno de quem corrige até a moldura cair sobre ela
 function fixAim(){if(!base||!net.foe||!foe.to)return say('O rival ainda não entrou');const s=P.p.clone().sub(base.p).applyAxisAngle(YY,-base.yaw),d=P.yaw-Math.atan2(P.p.x-foe.to.x,P.p.z-foe.to.z);
  base.yaw+=d;const y=base.p.y;base.p=P.p.clone().sub(s.applyAxisAngle(YY,base.yaw));base.p.y=y;const f=foe.to.clone().sub(P.p).applyAxisAngle(YY,d).add(P.p);foe.to=f;foe.p.set(f.x,0,f.z);tone(500,800,.1,'sine',.1);say('Direção corrigida')}
