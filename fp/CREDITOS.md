@@ -11,6 +11,8 @@ Os arquivos GLB vieram do projeto [mini-cry](https://github.com/vvanghelue/mini-
 
 ## Microsoft Rocketbox: MIT License
 
+Também vêm do Microsoft Rocketbox os inimigos (m2/soldado.glb): avatar Military_Male_04 e animações de andar e correr, com farda recolorida, rosto coberto e insígnias removidas.
+
 Copyright (c) 2020 Microsoft
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

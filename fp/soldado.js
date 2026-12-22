@@ -1,0 +1,47 @@
+// Inimigos: soldado realista (Microsoft Rocketbox, MIT) segurando as mesmas armas do jogador.
+import * as T from 'three';
+import {clone} from 'three/addons/utils/SkeletonUtils.js';
+import {makeArms, VIEW, ADD} from './fp.js';
+const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// Como cada arma fica no corpo: posição da empunhadura e do ombro
+const HOLD = {Pistol_2: [.03, 1.42, -.42], SMG_2: [.1, 1.39, -.25], AR_3: [.105, 1.4, -.2], AR_1: [.105, 1.39, -.2], Sniper_1: [.105, 1.4, -.2], Grenade_1: [.13, 1.42, -.2]};
+export function soldierKit(gltf, fp) {
+  // O avanço do passo sai da animação: quem move o inimigo é o jogo
+  for (const c of gltf.animations) for (const t of c.tracks) if (t.name.endsWith('.position')) for (let i = 0; i < t.values.length; i += 3) { t.values[i] = 0; t.values[i + 2] = 0; }
+  const clip = n => gltf.animations.find(a => a.name === n), blob = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.85)'); r.addColorStop(.45, 'rgba(0,0,0,.45)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })(), blobG = new T.PlaneGeometry(1, 1), glow = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.translate(32, 32); for (let i = 0; i < 9; i++) { g.rotate(.7); const q = g.createLinearGradient(0, 0, 30, 0); q.addColorStop(0, 'rgba(255,220,150,.8)'); q.addColorStop(1, 'rgba(255,110,20,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(0, -4); g.lineTo(18 + Math.random() * 13, 0); g.lineTo(0, 4); g.fill(); } const r = g.createRadialGradient(0, 0, 0, 0, 0, 18); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = r; g.fillRect(-32, -32, 64, 64); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  // cor: farda, colete e capacete; k: tamanho do corpo
+  return function make({cor = [0x8a9070, 0x5c6150, 0x5c6150], arma = 'AR_3', k = 1, ghost = null, luz = 0xff7a3c} = {}) {
+    const g = new T.Group(); g.rotation.order = 'YXZ'; const mats = [], rig = {scene: clone(gltf.scene)}, A = makeArms(rig), body = A.root; g.add(body);
+    rig.scene.traverse(o => { if (!o.isMesh) return; o.castShadow = !ghost; o.receiveShadow = false; if (ghost) { o.material = ghost; return; }
+      const m = o.material = o.material.clone(), n = m.name; m.color.set(/head/.test(n) ? cor[3] || cor[1] : /body/.test(n) ? cor[0] : /helmet/.test(n) ? cor[2] : cor[1]); m.roughness = /helmet/.test(n) ? .7 : .92; m.envMapIntensity = .75; if (/head/.test(n)) m.normalScale.setScalar(.55); mats.push([m, m.color.clone(), .75]); });
+    const bone = n => rig.scene.getObjectByName(n), chest = bone('Chest'), gun = new T.Group(); body.add(gun);
+    // Óculos com a cor do tipo de inimigo: cobre o rosto e ajuda a achar o alvo no escuro
+    if (!ghost) { const hb = bone('Head'), G = new T.Group(), eye = (o => V().addVectors(bone('Bip01_REye').getWorldPosition(V()), bone('Bip01_LEye').getWorldPosition(o)).multiplyScalar(.5))(V()); rig.scene.updateMatrixWorld(true);
+      const lens = new T.Mesh(new T.CylinderGeometry(.092, .088, .052, 20, 1, false, Math.PI - 1.02, 2.04), new T.MeshStandardMaterial({color: 0x101214, roughness: .12, metalness: .5, emissive: luz, emissiveIntensity: .7})), rim = new T.Mesh(new T.CylinderGeometry(.0905, .0865, .07, 20, 1, false, Math.PI - 1.1, 2.2), new T.MeshStandardMaterial({color: 0x17191a, roughness: .8})); G.add(rim, lens); G.position.copy(eye).add(V(0, .002, .036)); body.add(G); G.updateMatrixWorld(true); hb.attach(G); mats.push([rim.material, rim.material.color.clone(), 1]); g.lens = lens.material; }
+    body.scale.setScalar(k); const mix = new T.AnimationMixer(rig.scene), walk = mix.clipAction(clip('walk')), run = mix.clipAction(clip('run')); let wW = 0, wR = 0, t = Math.random() * 9, hit = 0, kick = 0, pitch = 0;
+    const legs = ['ThighL', 'CalfL', 'FootL', 'ThighR', 'CalfR', 'FootR', 'Spine0', 'Spine1', 'Hips'].map(n => { const b = bone(n); return b && [b, b.quaternion.clone(), b.position.clone()]; }).filter(Boolean);
+    const rest = () => legs.forEach(([b, q, p]) => { b.quaternion.copy(q); b.position.copy(p); }), chestQ = chest.quaternion.clone(), headB = bone('Head'), headQ = headB.quaternion.clone(), ax = new T.Quaternion(), XX = V(1, 0, 0);
+    walk.play(); run.play(); walk.setEffectiveWeight(0); run.setEffectiveWeight(0);
+    const flash = new T.Sprite(new T.SpriteMaterial({map: glow, transparent: true, depthWrite: false, toneMapped: false, ...ADD})); flash.visible = false; let fl = 0, muz = V(0, .05, -.6);
+    const sh = new T.Mesh(blobG, new T.MeshBasicMaterial({map: blob, transparent: true, depthWrite: false, toneMapped: false})); sh.rotation.x = -Math.PI / 2; sh.position.y = .012; sh.scale.set(1.05 * k, .85 * k, 1); sh.visible = !ghost; g.add(sh);
+    // Empunha a arma: mãos na posição certa de cada modelo, tudo preso ao tronco
+    g.arm = async id => { const w = await fp.load(id).then(() => fp.W[id]), v = VIEW[id]; rest(); chest.quaternion.copy(chestQ); const keep = [g.position.clone(), g.rotation.clone(), g.scale.clone(), g.parent, body.scale.x]; g.position.set(0, 0, 0); g.rotation.set(0, 0, 0); g.scale.setScalar(1); body.scale.setScalar(1); if (keep[3]) keep[3].remove(g);
+      if (gun.parent !== body) body.attach(gun); gun.clear(); gun.position.set(...HOLD[id]); gun.rotation.set(0, .04, 0); gun.scale.setScalar(1);
+      const m = w.g.clone(true); m.visible = true; m.traverse(o => { if (!o.isMesh) return; o.frustumCulled = false; o.castShadow = !ghost; if (ghost) { o.material = ghost; return; } const c = o.material = o.material.clone(); mats.push([c, c.color.clone(), 1]); }); gun.add(m, flash); muz = w.mz.clone(); flash.position.copy(muz).add(V(0, 0, -.06)); g.updateMatrixWorld(true);
+      const H = p => gun.localToWorld(V(...p)), D = d => V(...d).applyQuaternion(gun.getWorldQuaternion(new T.Quaternion())), at = s => A.S[s].U.getWorldPosition(V());
+      A.pose('R', at('R'), H(v.R.p), D(v.R.d), D(v.R.n), v.R.c, v.R.t, V(.9, -1, .25)); A.pose('L', at('L'), H(v.L.p), D(v.L.d), D(v.L.n), v.L.c, v.L.t, V(-.7, -1, .1));
+      chest.attach(gun); body.scale.setScalar(keep[4]); g.position.copy(keep[0]); g.rotation.copy(keep[1]); g.scale.copy(keep[2]); if (keep[3]) keep[3].add(g); g.weapon = id; g.lit = -1; return g; };
+    g.muzzle = o => gun.localToWorld(o.copy(muz)); g.fire = () => { fl = .06; kick = 1; flash.material.rotation = Math.random() * 6; flash.scale.setScalar(.3 + Math.random() * .16); }; g.flinch = v => { hit = Math.max(hit, v); };
+    // Luz medida na câmera, no ponto da imagem em que o inimigo aparece
+    g.light = (l, c) => { if (Math.abs(l - (g.lit || 0)) < .015) return; g.lit = l; for (const [m, b, e] of mats) { m.color.copy(b).multiplyScalar(l); if (c) m.color.multiply(c); m.envMapIntensity = e * l; } sh.material.opacity = clamp(.35 + l * .5, .35, .85); };
+    g.fade = v => { for (const [m] of mats) { m.transparent = v < 1; m.opacity = v; m.depthWrite = v > .5; } sh.material.opacity = .7 * v; sh.scale.set(1.05 * k, .85 * k, 1); };
+    // speed em m/s; dead de 0 a 1 é a queda; low é agachar
+    g.step = (dt, speed, {dead = 0, aim = 0, low = 0} = {}) => { t += dt; const go = dead ? 0 : speed, f = 1 - Math.exp(-dt * 9), r = clamp((go - 1.5) / .7, 0, 1), w = clamp(go / .35, 0, 1); wW += (w * (1 - r) - wW) * f; wR += (w * r - wR) * f; walk.setEffectiveWeight(wW); run.setEffectiveWeight(wR); walk.setEffectiveTimeScale(clamp(go / (1.35 * k), .5, 1.6)); run.setEffectiveTimeScale(clamp(go / (2.6 * k), .6, 1.4)); rest(); mix.update(dt);
+      const idle = 1 - Math.min(1, wW + wR); hit = Math.max(0, hit - dt * 4); kick *= Math.exp(-dt * 16); pitch += (aim - pitch) * f; const tw = (b, x, y = 0, z = 0) => { b.quaternion.multiply(ax.setFromEuler(new T.Euler(x, y, z))); };
+      const w0 = (b, axis, a) => { const p = b.parent.getWorldQuaternion(new T.Quaternion()), G = body.getWorldQuaternion(new T.Quaternion()), n = axis.clone().applyQuaternion(G).applyQuaternion(p.invert()); b.quaternion.premultiply(ax.setFromAxisAngle(n, a)); };
+      chest.quaternion.copy(chestQ); headB.quaternion.copy(headQ); w0(bone('Spine0'), XX, Math.sin(t * 1.7) * .012 * idle - low * .25 + dead * .3); w0(chest, XX, pitch + kick * .05 + hit * .22 - .04); if (hit) w0(chest, V(0, 1, 0), hit * .18);
+      const kn = Math.max(low, idle * .12, dead * .3); if (kn > .01) for (const s of ['L', 'R']) { const q = kn * (s === 'L' ? 1 : .75); w0(bone('Thigh' + s), XX, q * .85); w0(bone('Calf' + s), XX, -q * 1.5); w0(bone('Foot' + s), XX, q * .65); } if (kn > .01) { const h = bone('Hips'); h.position.y -= kn * .2; }
+      fl = Math.max(0, fl - dt); flash.visible = fl > 0; };
+    if (ghost) sh.visible = false; return g;
+  };
+}
