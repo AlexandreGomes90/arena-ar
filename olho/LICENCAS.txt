@@ -1,2 +1,3 @@
 yolox_nano.onnx: YOLOX, Copyright (c) 2021 Megvii Inc., Apache License 2.0. https://github.com/Megvii-BaseDetection/YOLOX/blob/main/LICENSE
+corpo.onnx: MediaPipe Selfie Segmentation, Copyright The MediaPipe Authors (Google), Apache License 2.0. Convertido de TFLite para ONNX, sem mudar os pesos. https://github.com/google-ai-edge/mediapipe/blob/master/LICENSE
 ort*: ONNX Runtime Web, Copyright (c) Microsoft Corporation, MIT License. https://github.com/microsoft/onnxruntime/blob/main/LICENSE
