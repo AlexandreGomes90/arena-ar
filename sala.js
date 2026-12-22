@@ -1,7 +1,7 @@
 // Conexão da sala. Caminho garantido: servidores públicos MQTT por WebSocket (funciona em Wi-Fi e dados móveis).
 // Quando dá, um canal direto WebRTC assume, porque atrasa menos. Tudo vai cifrado com uma chave derivada do código.
 window.Sala = function ({code, host, onState, onStatus}) {
-  const URLS = window.SALA_URLS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+  const URLS = window.SALA_URLS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io'];
   const ICE = window.SALA_ICE || [{urls: 'stun:stun.l.google.com:19302'}];
   const sid = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
   const enc = new TextEncoder(), dec = new TextDecoder();
@@ -9,7 +9,7 @@ window.Sala = function ({code, host, onState, onStatus}) {
   let pc = null, dc = null, call = 0, tried = 0, viaDirect = 0;
   const me = host ? 'h' : 'g', other = host ? 'g' : 'h';
   const online = () => clients.some(c => c.connected), direct = () => !!dc && dc.readyState === 'open';
-  const status = () => { if (!closed) onStatus({online: online(), foe: !!foe, direct: direct() && Date.now() - viaDirect < 3000, full: !!fullSince && Date.now() - fullSince > 6000}); };
+  const status = () => { if (!closed) onStatus({online: online(), foe: !!foe, direct: direct() && Date.now() - viaDirect < 3000, servers: clients.filter(c => c.connected).map(c => c.nome), full: !!fullSince && Date.now() - fullSince > 6000}); };
 
   async function setup() {
     const raw = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']);
@@ -21,11 +21,12 @@ window.Sala = function ({code, host, onState, onStatus}) {
   function open() {
     clients.forEach(c => c.end(true));
     clients = URLS.map(u => {
-      const c = mqtt.connect(u, {clientId: 'arena' + crypto.getRandomValues(new Uint32Array(2)).join(''), keepalive: 15, reconnectPeriod: 1500, connectTimeout: 8000, clean: true, queueQoSZero: false});
+      const m = u.match(/^(wss?:\/\/)(\w+):(\w+)@(.+)$/);
+      const c = mqtt.connect(m ? m[1] + m[4] : u, {...(m ? {username: m[2], password: m[3]} : {}), clientId: 'arena' + crypto.getRandomValues(new Uint32Array(2)).join(''), keepalive: 15, reconnectPeriod: 1500, connectTimeout: 8000, clean: true, queueQoSZero: false});
       c.on('connect', () => { if (closed) return; c.subscribe(topic + other, {qos: 0}); status(); });
       c.on('message', (t, m) => receive(m));
       c.on('close', status);
-      c.on('error', () => {});
+      c.on('error', () => {}); c.nome = new URL(u).hostname;
       return c;
     });
   }
