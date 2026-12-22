@@ -391,7 +391,7 @@ function entry(b){const t=TIPO[b.tipo],alvo=chegada(t),colado=xr.on?campo.perfil
 function wake(b,at){const t=TIPO[b.tipo],w=at||entry(b);if(!w){if(xr.on)aviso();return null}b.fora=false;b.ruim=0;const D=car.on?car.nivel:DUEL0;Object.assign(b,{off:false,dead:0,max:t.hp*(b.tipo==='chefe'?1:D.hp),blind:0,see:0,cool:1+Math.random(),lure:null,go:null,gt:0,born:.5,mira:0,rest:0,escudo:false,vis:-9,esc:0});b.hp=b.max;b.p.set(w[0],0,w[1]);b.v.set(0,0,0);b.yaw=Math.atan2(-(P.p.x-w[0]),-(P.p.z-w[1]));b.g.rotation.x=0;b.g.position.copy(b.p);b.g.rotation.y=b.yaw;b.g.fade(0);b.g.lit=-1;for(let i=0;i<5;i++)part(V(b.p.x,.2+i*.3,b.p.z).add(rnd(.4)),V(0,.25,0),0xffffff,.55,.8+Math.random()*.4,{sprite:1,map:smokeT[i%2],g:-.1,grow:.8,op:.5});tone(420,160,.22,'triangle',.06,panTo(b.p));return b}
 const rest=b=>{b.off=true;b.dead=1;b.g.visible=false;b.el.style.display='none'};
 const call=tipo=>{if(xr.on&&xr.st==='LIMITED')return null;const b=ai.find(o=>o.tipo===tipo&&o.off)||(tipo!=='chefe'&&ai.find(o=>o.tipo!=='chefe'&&o.off));return b?wake(b):null};
-const aviso=()=>{if(time-(aviso.t??-9)<6)return;aviso.t=time;say('Sem espaço livre aqui. Vá para um canto ou para uma área aberta',3)};
+const aviso=()=>{if(time-(aviso.t??-9)<6)return;aviso.t=time;say(campo.perfil.lido?'Sem espaço livre aqui. Vá para um canto ou para uma área aberta':'Sem espaço livre à vista. Aponte para o chão e para os objetos em volta',3)};
 const DUEL0={hit:.3,dano:1,react:1.1,hp:1,vel:1};
 // Abrigo: depois de atirar, o inimigo pode se esconder e voltar. Caminho bloqueado por peça vale menos
 function cob(b,w){const v=clear(V(w[0],1.5,w[1]),P.p),anda=clear(V(b.p.x,.45,b.p.z),V(w[0],.45,w[1]));return(b.esc>0?(v?3.2:-1.6):(v?0:1.3))+(anda?0:2.4)}
@@ -420,7 +420,9 @@ function stepBots(dt){if(duel){for(const b of bots)stepFoe(b,dt);return}
  {const X=b.p.x-P.p.x,Z=b.p.z-P.p.z,m=Math.hypot(X,Z)||.01,nr=xr.on?campo.perfil.perto:mode==='ar'?PERTO:1.4;if(m<nr){const q=Math.min(nr-m,dt*2.4);b.p.x+=X/m*q;b.p.z+=Z/m*q}
   for(const o of bots)if(o!==b&&!o.dead){const X=b.p.x-o.p.x,Z=b.p.z-o.p.z,D=Math.hypot(X,Z)||.01;if(D<.85){b.p.x+=(X/D||1)*(.85-D)*.2;b.p.z+=Z/D*(.85-D)*.2}}
   // Na câmera, inimigo dentro da parede ou colado no jogador some na hora e volta em um lugar livre
-  if(xr.on){const perde=lost?(b.cego=(b.cego||0)+dt):(b.cego=0),mau=q=>{const m=Math.hypot(q.x-P.p.x,q.z-P.p.z);return m<Math.min(campo.perfil.perto,2.2)-.3||m>campo.at(q.x,q.z)+.15};
+  if(xr.on){const perde=lost?(b.cego=(b.cego||0)+dt):(b.cego=0),mau=q=>{const m=Math.hypot(q.x-P.p.x,q.z-P.p.z);return m<Math.min(campo.perfil.perto,2.2)-.3||m>campo.at(q.x,q.z,.15)+.45};
+   // A leitura oscila alguns centímetros: passou pouco do limite, ele recua andando em vez de sumir
+   const X=b.p.x-P.p.x,Z=b.p.z-P.p.z,m=Math.hypot(X,Z)||.01,ex=Math.min(m-campo.at(b.p.x,b.p.z),m-Math.min(campo.perfil.perto,2.2)+.2);if(ex>0){const q=Math.min(ex,dt*1.6);b.p.x-=X/m*q;b.p.z-=Z/m*q;b.gt=Math.min(b.gt,.3)}
    if(mau(b.p)){b.p.x=ox;b.p.z=oz;b.gt=Math.min(b.gt,.3)}
    const ruim=mau(b.p);b.fora=ruim||perde>.5;b.ruim=ruim&&!lost?(b.ruim||0)+dt:0;
    if(b.ruim>.6){const w=entry(b);if(w){b.p.set(w[0],0,w[1]);b.v.set(0,0,0);b.go=null;b.gt=0;b.see=0;b.mira=0;b.rest=0;b.born=.5;b.ruim=0;b.fora=false}else aviso()}}else{b.fora=false;push(b.p,.27)}}
@@ -608,7 +610,7 @@ async function startXR(){try{$('ar').textContent='Baixando o rastreio';await loa
 // Leitura automática: os pontos que o rastreio enxerga viram uma grade de obstáculos
 const CELL=.4,seenYaw=new Set(),cloud=new T.Points(new T.BufferGeometry(),new T.PointsMaterial({color:0xffc23d,size:.025}));cloud.frustumCulled=false;cloud.visible=false;scene.add(cloud);
 let anel=null;
-const ambienteTexto=()=>{const q=campo.perfil,m=v=>v.toFixed(1).replace('.',',');return q.tipo==='fechado'?'Aqui não cabe inimigo: vá para um canto ou para uma área aberta.':`${{pequeno:'Lugar pequeno',médio:'Lugar médio',aberto:'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`};
+const ambienteTexto=()=>{const q=campo.perfil,m=v=>v.toFixed(1).replace('.',',');return q.tipo==='fechado'?(q.lido?'Aqui não cabe inimigo: vá para um canto ou para uma área aberta.':'Ainda não vi espaço livre: aponte para o chão e para os objetos em volta.'):`${{pequeno:'Lugar pequeno',médio:'Lugar médio',aberto:'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`};
 function readEnv(force){if(!xr.on||duel)return;const now=performance.now();if(!force&&now-(xr.last||0)<900)return;xr.last=now;
  const pts=[...xr.pts.values()];cloud.visible=cal==='ler';if(cloud.visible)cloud.geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(pts.flatMap(p=>[p.x,p.y,p.z])),3));
  campo.update(pts,P.p.x,P.p.z);B.length=0;WP=campo.places();Object.assign(L,{x0:-30,x1:30,z0:-30,z1:30});

@@ -18,8 +18,12 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - B6: medição de uso anônima. Hoje nada sai do aparelho, então a meta não pode ser medida.
 - B7: verificação da fase.
 
+## Limites conhecidos
+- Porta de vidro acima de 3 m, ou porta em parede lisa cujo batente a câmera não leu: o inimigo ainda pode aparecer do outro lado.
+
 ## Decisões
+- Chão visto pela câmera conta como espaço livre até onde ele aparece.
 - A carreira vem antes do um contra um.
 - O inimigo aparece inteiro e só em espaço livre.
 - Direção sem leitura da câmera conta como fechada: em parede lisa não aparece inimigo.
-- O ambiente decide a chegada. Lugar pequeno: um inimigo por vez, de 1,7 a 3,2 m, vindo do ponto mais fundo. Médio: até dois. Área aberta: até três, de 2,8 a 10 m, ora perto, ora longe. Cada tipo ocupa sua parte do espaço: invasor perto, assalto no meio, atirador no fundo.
+- O ambiente decide a chegada. Lugar pequeno: um inimigo por vez (o chefe pode ter um reforço), de 1,7 a 3,2 m, vindo do ponto mais fundo. Médio: até dois. Área aberta: até três, de 2,8 a 10 m, ora perto, ora longe. Cada tipo ocupa sua parte do espaço: invasor perto, assalto no meio, atirador no fundo.

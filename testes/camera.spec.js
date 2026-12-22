@@ -3,17 +3,17 @@ import {test, expect, LIBERADO} from './apoio.js';
 
 // Frente da varanda em z = -2. Parede branca lisa não gera ponto; só as molduras dos lados geram (a de cima costuma ficar fora da imagem).
 // Atrás do vidro há uma sala, que a câmera enxerga. Dos outros lados, jardim a 6 m.
-function monta(largura) {
+function monta(largura, soChao = false) {
   const pontos = []; let id = 0; const pt = (x, y, z) => pontos.push({id: ++id, position: {x, y, z}});
   for (const x of [-largura / 2, largura / 2]) for (let y = .1; y <= 2.1; y += .15) { pt(x, y, -2); pt(x + .04, y, -2); }
-  for (let x = -3; x <= 3; x += .2) for (const y of [.4, .9, 1.4, 1.9]) pt(x, y, -5);
-  for (let x = -.8; x <= .8; x += .2) for (const y of [.3, .5, .8]) pt(x, y, -3.6);
+  if (!soChao) { for (let x = -3; x <= 3; x += .2) for (const y of [.4, .9, 1.4, 1.9]) pt(x, y, -5); for (let x = -.8; x <= .8; x += .2) for (const y of [.3, .5, .8]) pt(x, y, -3.6); }
+  for (let x = -3; x <= 3; x += .3) for (let z = -7; z < -2.1; z += .3) pt(x, 0, z); // chão da sala, visto pelo vidro
   for (let g = 95; g <= 265; g += 2) for (const y of [.4, 1, 1.6]) { const r = g * Math.PI / 180; pt(Math.sin(r) * 6, y, -Math.cos(r) * 6); }
   for (let x = -5; x <= 5; x += .5) for (let z = -1.5; z <= 5; z += .5) pt(x, 0, z);
   window.lugarFalso = {pontos, paredes: [[-9, -2.02, -largura / 2, -2.02], [largura / 2, -2.02, 9, -2.02]]};
 }
-async function entra(p, largura) {
-  await p.evaluate(() => { window.arenaStop = 1; }); await p.evaluate(monta, largura);
+async function entra(p, largura, soChao) {
+  await p.evaluate(`window.arenaStop = 1; window.monta = ${monta}`); await p.evaluate(([l, s]) => window.monta(l, s), [largura, !!soChao]);
   await p.locator('#ar').click();
   await expect(p.locator('#calok')).toBeVisible();
 }
@@ -38,8 +38,8 @@ function joga(semente) {
   }
   A.car.stop(); return r;
 }
-for (const largura of [1.2, 2, 2.4, 2.8]) test(`Varanda com porta de vidro de ${largura} m: ninguém passa do vidro nem da parede`, async ({jogo}) => {
-  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, largura);
+for (const soChao of [false, true]) for (const largura of [1.2, 2, 2.4, 2.8]) test(`Varanda com porta de vidro de ${largura} m${soChao ? ', sala vazia atrás' : ''}: ninguém passa do vidro nem da parede`, async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, largura, soChao);
   for (const semente of [1, 2, 3, 4, 5, 6]) {
     const r = await p.evaluate(joga, semente); console.log(largura, semente, JSON.stringify(r));
     expect.soft(r.parede, `na parede ou no vidro, semente ${semente}, ${JSON.stringify(r)}`).toBe(0);
@@ -52,7 +52,7 @@ for (const largura of [1.2, 2, 2.4, 2.8]) test(`Varanda com porta de vidro de ${
 test('Só parede lisa em volta: ninguém aparece e o jogo avisa', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
   const r = await p.evaluate(() => { const A = window.arena; window.lugarFalso = {pontos: []}; A.xr.pts.clear(); A.campo.reset(); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 400; i++) { A.step(1 / 40); if (A.bots.some(b => !b.off)) v++; } return {v, msg: document.getElementById('msg').textContent}; });
-  expect(r.v).toBe(0); expect(r.msg).toContain('Sem espaço livre');
+  expect(r.v).toBe(0); expect(r.msg).toContain('Sem espaço livre à vista');
 });
 test('Rastreio perdido: ninguém nasce e o jogo volta quando ele volta', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
@@ -106,4 +106,28 @@ test('Corredor de 1,2 m: a tela avisa que não cabe inimigo', async ({jogo}) => 
   await p.waitForTimeout(400); // o jogo lê a luz da imagem no máximo a cada 0,3 s
   await p.evaluate(() => { const F = window.xrFalso; window.arenaStop = 0; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } window.arena.readEnv(true); });
   await expect(p.locator('#calp')).toContainText('não cabe inimigo');
+});
+test('Gramado aberto, só com o chão visível: reconhece área aberta', async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2);
+  await p.evaluate(() => { window.semear(5); const pontos = []; for (let i = 0; i < 700; i++) { const a = Math.random() * Math.PI * 2, d = 1 + Math.random() * 11; pontos.push({id: i + 1, position: {x: Math.sin(a) * d, y: (Math.random() - .5) * .1, z: Math.cos(a) * d}}); } window.lugarFalso = {pontos}; });
+  await p.evaluate(() => document.getElementById('redo').click());
+  const r = await p.evaluate(mede); console.log('gramado', JSON.stringify(r));
+  expect(r.tipo).toBe('aberto'); expect(Math.max(...r.nasceu)).toBeGreaterThan(6); expect(Math.min(...r.nasceu)).toBeLessThan(5);
+});
+test('Inimigo não pisca quando a mão treme', async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, COMODOS[2][1]);
+  for (const semente of [1, 2, 3, 4]) {
+    await p.evaluate(() => document.getElementById('redo').click());
+    const r = await p.evaluate(semente => { window.semear(semente); const A = window.arena, F = window.xrFalso; A.car.sel = 0; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click();
+      let some = 0, fora = 0; const via = new Map(); for (let i = 0; i < 2400; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 12 * Math.PI * 2, Math.sin(t * 1.7) * .1, Math.cos(t * 1.3) * .1); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); for (const b of A.bots) { const v = !b.off && !b.dead && b.g.visible; if (!b.off && !b.dead && !v) { fora++; if (via.get(b)) some++; } via.set(b, v); } }
+      A.car.stop(); return {some, segundosFora: fora / 40}; }, semente);
+    console.log('piscadas', semente, JSON.stringify(r)); expect.soft(r.some, 'sumiços em 60 segundos').toBeLessThanOrEqual(2); expect.soft(r.segundosFora).toBeLessThan(3);
+  }
+});
+test('Chefe em quarto pequeno: no máximo um reforço por vez', async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, COMODOS[0][1]); await p.evaluate(() => document.getElementById('redo').click());
+  const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; A.car.sel = 2; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let max = 0, chefe = false;
+    for (let i = 0; i < 1200; i++) { A.P.hp = 100; if (i % 36 === 0) A.readEnv(true); A.step(1 / 40); const c = A.bots.find(b => b.tipo === 'chefe'); if (!c.off) { chefe = true; if (i > 300) c.hp = Math.min(c.hp, c.max * .5); if (i > 600) c.hp = Math.min(c.hp, c.max * .3); } max = Math.max(max, A.bots.filter(b => !b.off && !b.dead).length); }
+    A.car.stop(); return {max, chefe}; });
+  expect(r).toEqual({max: 2, chefe: true});
 });

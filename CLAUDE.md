@@ -62,6 +62,6 @@ O juiz não substitui o teste no celular. Só o dono publica.
 
 - Quem desenvolve testa cada passo com `npm test`. O dono testa no celular a cada três passos, tudo junto. Não pare para pedir teste no meio.
 - O trabalho se acumula no ramo `proxima`. O `main` fica na última versão publicada.
-- Cada passo pronto sobe o número da versão e ganha uma marca no Git (`v14`, `v15`). Nenhuma marca é apagada, para sempre dar para voltar.
+- Cada passo pronto sobe o número da versão e é guardado em um ramo próprio (`versao/v14`, `versao/v15`). Nenhum é apagado, para sempre dar para voltar.
 - `docs/passos/teste.md` diz o que o dono precisa conferir no próximo teste. Cada passo acrescenta suas linhas.
 - Reprovou no celular: corrija em `proxima`, com versão nova. Só publique quando o dono pedir.
