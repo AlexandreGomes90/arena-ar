@@ -4,23 +4,23 @@ const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quate
 // Espaço da arma: cano para -Z, origem na empunhadura. at/yaw/s: lugar na tela. mz: boca do cano. ej: janela de ejeção
 // Mão: p pulso, d direção dos dedos, n para onde olha a palma, c dobra dos dedos [indicador, médio, anelar, mínimo], t polegar
 export const VIEW = {
-  Pistol_2: {f: 'pistol', at: [.048, -.104, -.36], yaw: .05, s: 1.12, part: b => b.min.y > .05 && b.min.z > -.12, ej: [.012, .065, -.02], kick: .055, up: .2, fl: .11,
-    R: {p: [.024, -.006, .082], d: [-.1, -.1, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  Pistol_2: {f: 'pistol', sy: .083, at: [.048, -.104, -.36], yaw: .05, s: 1.12, part: b => b.min.y > .05 && b.min.z > -.12, ej: [.012, .065, -.02], kick: .055, up: .2, fl: .11,
+    R: {p: [.024, -.006, .082], d: [-.1, -.1, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.05, -.036, .062], d: [.42, -.2, -1], n: [.95, 0, .35], c: [[.8, 1, .6], [.85, 1, .6], [.9, 1, .6], [.9, 1, .6]], t: [-.1, .1, .1]}, rl: 'pente'},
-  SMG_2: {f: 'smg', at: [.095, -.16, -.42], yaw: .045, s: .66, ej: [.04, .07, -.1], kick: .022, up: .035, fl: .13,
-    R: {p: [.03, .012, .11], d: [-.1, -.2, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  SMG_2: {f: 'smg', sy: .207, at: [.095, -.16, -.42], yaw: .045, s: .66, ej: [.04, .07, -.1], kick: .022, up: .035, fl: .13,
+    R: {p: [.03, .012, .11], d: [-.1, -.2, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.05, -.02, -.2], d: [.35, -.1, -1], n: [1, 0, .3], c: [[1, 1.1, .6], [1.05, 1.1, .6], [1.05, 1.1, .6], [1.05, 1.1, .6]], t: [-.1, .1, .1]}, rl: 'pente'},
-  AR_3: {f: 'rifle_ak', at: [.09, -.15, -.38], yaw: .05, s: .86, part: b => b.min.y < -.05 && b.max.z < 0, ej: [.035, .07, -.07], kick: .035, up: .05, fl: .17,
-    R: {p: [.026, .012, .085], d: [-.1, -.25, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  AR_3: {f: 'rifle_ak', sy: .1485, at: [.09, -.15, -.38], yaw: .05, s: .86, part: b => b.min.y < -.05 && b.max.z < 0, ej: [.035, .07, -.07], kick: .035, up: .05, fl: .17,
+    R: {p: [.026, .012, .085], d: [-.1, -.25, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.035, -.002, -.17], d: [.22, .08, -1], n: [.3, 1, .05], c: [[.75, .75, .35], [.8, .8, .35], [.85, .8, .35], [.85, .8, .35]], t: [-.1, .1, .1]}, rl: 'pente'},
-  AR_1: {f: 'shotgun', at: [.09, -.155, -.38], yaw: .05, s: .86, ej: [.03, .06, -.06], kick: .1, up: .14, fl: .25,
-    R: {p: [.026, .03, .1], d: [-.1, -.3, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  AR_1: {f: 'shotgun', sy: .131, at: [.09, -.155, -.38], yaw: .05, s: .86, ej: [.03, .06, -.06], kick: .1, up: .14, fl: .25,
+    R: {p: [.026, .03, .1], d: [-.1, -.3, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.035, -.012, -.21], d: [.22, .08, -1], n: [.3, 1, .05], c: [[.75, .75, .35], [.8, .8, .35], [.85, .8, .35], [.85, .8, .35]], t: [-.1, .1, .1]}, rl: 'bomba'},
-  Sniper_1: {f: 'sniper', at: [.09, -.155, -.38], yaw: .045, s: .84, part: b => b.max.x > .035 && b.max.z < 0, ej: [.03, .06, -.04], kick: .1, up: .13, fl: .21,
-    R: {p: [.026, .03, .1], d: [-.1, -.3, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  Sniper_1: {f: 'sniper', sy: .135, scope: true, at: [.09, -.155, -.38], yaw: .045, s: .84, part: b => b.max.x > .035 && b.max.z < 0, ej: [.03, .06, -.04], kick: .1, up: .13, fl: .21,
+    R: {p: [.026, .03, .1], d: [-.1, -.3, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.035, -.028, -.2], d: [.22, .08, -1], n: [.3, 1, .05], c: [[.75, .75, .35], [.8, .8, .35], [.85, .8, .35], [.85, .8, .35]], t: [-.1, .1, .1]}, rl: 'pente'},
-  Grenade_1: {f: 'rpg', at: [.12, -.18, -.4], yaw: .05, s: .8, ej: null, kick: .12, up: .1, fl: .2,
-    R: {p: [.026, .03, .085], d: [-.1, -.2, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.5, -.15, .05]},
+  Grenade_1: {f: 'rpg', sy: .16, at: [.12, -.18, -.4], yaw: .05, s: .8, ej: null, kick: .12, up: .1, fl: .2,
+    R: {p: [.026, .03, .085], d: [-.1, -.2, -1], n: [-1, 0, .1], c: [[.35, .75, .45], [1, 1.2, .7], [1.05, 1.2, .7], [1.1, 1.2, .7]], t: [-.75, -.35, -.1]},
     L: {p: [-.04, .022, .06], d: [.25, .08, -1], n: [.35, 1, .05], c: [[.75, .75, .35], [.8, .8, .35], [.85, .8, .35], [.85, .8, .35]], t: [-.1, .1, .1]}, rl: 'bomba'}
 };
 const FING = ['Index', 'Middle', 'Ring', 'Pinky'];
@@ -71,14 +71,16 @@ const flashTex = () => canvasTex(256, (g, n) => { g.translate(n / 2, n / 2); g.g
 const tongueTex = () => canvasTex(128, (g, n) => { g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 26; i++) { const x = i / 26, r = n * (.05 + .13 * Math.sin(Math.PI * Math.min(1, x * 1.25 + .1))) * (.7 + Math.random() * .5), y = n / 2 + (Math.random() - .5) * n * .09, q = g.createRadialGradient(x * n * .86 + 8, y, 0, x * n * .86 + 8, y, r * 1.5), a = .5 * (1 - x); q.addColorStop(0, `rgba(255,${230 - x * 110 | 0},${150 - x * 130 | 0},${a})`); q.addColorStop(1, 'rgba(255,90,0,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); } });
 const puffTex = () => canvasTex(128, (g, n) => { for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, d = Math.random() * n * .22, r = n * (.12 + Math.random() * .16), x = n / 2 + Math.cos(a) * d, y = n / 2 + Math.sin(a) * d, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(255,255,255,.13)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, n, n); } });
 
+// Soma luz sem mexer na transparência: sobre a câmera, o brilho aditivo comum escurecia e mudava a cor do vídeo
+export const ADD = {blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.SrcAlphaFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor};
 export async function createFP(loader, env) {
   // Cena própria, desenhada por cima da câmera: a arma não corta nos móveis nem muda com a lente
-  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 2, .01, 10); scene.environment = env; scene.add(new T.HemisphereLight(0xfff4e2, 0x59544c, .7)); const sun = new T.DirectionalLight(0xffe6c0, 1.7); sun.position.set(-3, 5, 2); scene.add(sun);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 2, .01, 10); scene.environment = env; const hemi = new T.HemisphereLight(0xfff4e2, 0x59544c, .7); scene.add(hemi); const amb = {c: new T.Color(1, 1, 1), l: 1, to: new T.Color(1, 1, 1), tl: 1}; const sun = new T.DirectionalLight(0xffe6c0, 1.7); sun.position.set(-3, 5, 2); scene.add(sun);
   const piv = V(.07, -.24, -.12), kick = new T.Group(), body = new T.Group(); kick.position.copy(piv); body.position.copy(piv).negate(); kick.add(body); scene.add(kick);
   const arms = makeArms(await loader.loadAsync('fp/arms_military.glb')); body.add(arms.root); const hold = new T.Group(); body.add(hold);
-  const W = {}, st = {id: null, want: null, eq: 1, re: 0, reT: 0, act: 1, actT: 1, dip: 0, z: 0, x: 0, r: 0, sx: 0, sy: 0, t: 0, pq: null};
-  const add = (map, o = {}) => new T.SpriteMaterial({map, transparent: true, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, ...o});
-  const star = [0, 1].map(() => new T.Sprite(add(flashTex(), {depthTest: false}))), tMat = new T.MeshBasicMaterial({map: tongueTex(), transparent: true, depthWrite: false, toneMapped: false, side: 2, blending: T.AdditiveBlending}), tongue = new T.Group(); for (const a of [0, Math.PI / 2]) { const m = new T.Mesh(new T.PlaneGeometry(1, .42), tMat); m.rotation.set(0, Math.PI / 2, 0); const h = new T.Group(); h.rotation.z = a; m.position.z = -.5; h.add(m); tongue.add(h); }
+  const W = {}, st = {ads: 0, adsT: 0, wp: 0, wa: 0, gl: 0, id: null, want: null, eq: 1, re: 0, reT: 0, act: 1, actT: 1, dip: 0, z: 0, x: 0, r: 0, sx: 0, sy: 0, t: 0, pq: null};
+  const add = (map, o = {}) => new T.SpriteMaterial({map, transparent: true, depthWrite: false, toneMapped: false, ...ADD, ...o});
+  const star = [0, 1].map(() => new T.Sprite(add(flashTex(), {depthTest: false}))), tMat = new T.MeshBasicMaterial({map: tongueTex(), transparent: true, depthWrite: false, toneMapped: false, side: 2, ...ADD}), tongue = new T.Group(); for (const a of [0, Math.PI / 2]) { const m = new T.Mesh(new T.PlaneGeometry(1, .42), tMat); m.rotation.set(0, Math.PI / 2, 0); const h = new T.Group(); h.rotation.z = a; m.position.z = -.5; h.add(m); tongue.add(h); }
   const glow = new T.PointLight(0xffa04a, 0, 2.5, 1.6), muz = new T.Group(); muz.add(...star, tongue, glow); hold.add(muz); let fl = 0;
   const puffs = [], pt = puffTex(); for (let i = 0; i < 10; i++) { const m = new T.Sprite(new T.SpriteMaterial({map: pt, color: 0xcfcac2, transparent: true, depthWrite: false, opacity: 0})); m.visible = false; scene.add(m); puffs.push({m, t: 0, v: V()}); }
   const cg = new T.CylinderGeometry(.0045, .0045, .022, 10), cm = new T.MeshStandardMaterial({color: 0xd9a441, metalness: 1, roughness: .28}), cases = []; for (let i = 0; i < 8; i++) { const m = new T.Mesh(cg, cm); m.visible = false; scene.add(m); cases.push({m, t: 0, v: V(), w: V()}); }
@@ -105,22 +107,27 @@ export async function createFP(loader, env) {
   let dirty = true;
   const api = {scene, cam, W, load, get id() { return st.id; }, get ready() { return !!st.id; },
     async show(id) { st.want = id; const w = await load(id); if (st.want !== id) return; for (const k in W) if (W[k].g) W[k].g.visible = k === id; st.id = id; st.eq = 0; st.re = 0; st.act = 1; hold.position.set(...w.v.at); hold.rotation.set(0, w.v.yaw, 0); hold.scale.setScalar(w.v.s); muz.position.copy(w.mz); dirty = true; },
-    fire() { const w = W[st.id]; if (!w) return; const v = w.v, j = Math.random() - .5; st.z += v.kick; st.x += v.up; st.r += j * v.up * .7; st.act = 0; st.actT = v.f === 'shotgun' ? .75 : v.f === 'sniper' ? 1.1 : .16; fl = .055;
+    fire() { const w = W[st.id]; if (!w) return; const v = w.v, j = Math.random() - .5; st.z += v.kick; st.xv = (st.xv || 0) + v.up * 27; st.r += j * v.up * .7; st.act = 0; st.actT = v.f === 'shotgun' ? .75 : v.f === 'sniper' ? 1.1 : .16; fl = .055;
       star.forEach((s, i) => { s.material.rotation = Math.random() * 6.283; s.scale.setScalar(v.fl * (i ? 1.35 : .9) * (.85 + Math.random() * .35) / v.s); }); tongue.scale.set(1, 1, 1).multiplyScalar(v.fl * (1 + Math.random() * .5) / v.s); tongue.rotation.z = Math.random() * 3;
       for (let k = 0; k < (v.kick > .08 ? 3 : 1); k++) { const p = puffs.find(p => p.t <= 0); if (p) { p.t = p.T = .5 + Math.random() * .4; hold.localToWorld(p.m.position.copy(w.mz)); p.v.set((Math.random() - .5) * .12, .07 + Math.random() * .08, -.35 - Math.random() * .3); p.s = .05 + v.fl * .35; p.m.material.rotation = Math.random() * 6; } }
-      const eject = () => { const c = cases.find(c => c.t <= 0); if (c && v.ej) { c.t = .8; hold.localToWorld(c.m.position.set(...v.ej)); c.v.set(.55 + Math.random() * .35, .75 + Math.random() * .4, .1 + Math.random() * .25); c.w.set(Math.random() * 25, Math.random() * 25, Math.random() * 25); c.m.scale.setScalar(v.f === 'pistol' || v.f === 'smg' ? .8 : v.f === 'shotgun' ? 1.8 : 1.25); } }; v.f === 'shotgun' ? setTimeout(eject, 260) : v.f === 'sniper' ? setTimeout(eject, 480) : eject(); },
-    reload(sec) { st.re = 1e-4; st.reT = sec; }, toss() { st.dip = 1; }, cancel() { if (st.re) { st.re = 0; dirty = true; } },
+      const eject = () => { const c = cases.find(c => c.t <= 0); if (c && v.ej) { c.t = .6; hold.localToWorld(c.m.position.set(...v.ej)); c.v.set(.8 + Math.random() * .5, .8 + Math.random() * .4, .05 + Math.random() * .3); c.w.set(Math.random() * 25, Math.random() * 25, Math.random() * 25); c.m.scale.setScalar(v.f === 'pistol' || v.f === 'smg' ? .45 : v.f === 'shotgun' ? 1 : .68); } }; v.f === 'shotgun' ? setTimeout(eject, 260) : v.f === 'sniper' ? setTimeout(eject, 480) : eject(); },
+    reload(sec) { st.re = 1e-4; st.reT = sec; }, toss() { st.dip = 1; }, aim(v) { st.adsT = v ? 1 : 0; }, get ads() { return ease(st.ads); }, get scope() { return !!(W[st.id] && W[st.id].v.scope) && st.ads > .85; }, flashLight(v) { st.gl = Math.max(st.gl, v); }, ambient(r, g, b) { const l = Math.max(.02, r * .3 + g * .59 + b * .11); amb.to.setRGB(r / l, g / l, b / l); amb.tl = clamp(Math.pow(l * 2.1, .85), .22, 1.35); }, cancel() { if (st.re) { st.re = 0; dirty = true; } },
     // Onde a boca do cano aparece na tela, para o traço do tiro sair dali
     muzzle(o) { const w = W[st.id]; if (!w) return null; hold.updateWorldMatrix(true, false); return hold.localToWorld(o.copy(w.mz)).project(cam); },
-    step(dt, q, aspect) { const w = W[st.id]; if (!w) return; if (cam.aspect !== aspect) { cam.aspect = aspect; cam.updateProjectionMatrix(); } st.t += dt; st.eq = Math.min(1, st.eq + dt / .32); st.dip = Math.max(0, st.dip - dt / .4);
-      const e = Math.exp(-dt * 13), e2 = Math.exp(-dt * 10); st.z *= e; st.x *= e2; st.r *= e2;
+    step(dt, q, aspect, walk = 0) { const w = W[st.id]; if (!w) return; if (cam.aspect !== aspect) { cam.aspect = aspect; cam.updateProjectionMatrix(); } st.t += dt; st.eq = Math.min(1, st.eq + dt / .32); st.dip = Math.max(0, st.dip - dt / .4);
+      const e = Math.exp(-dt * 13), e2 = Math.exp(-dt * 10); st.z *= e; st.xv = (st.xv || 0) + (-st.x * 260 - (st.xv || 0) * 22) * dt; st.x += st.xv * dt; st.r *= e2;
       // A arma atrasa um pouco em relação ao giro do celular, o que dá peso
       if (q) { if (st.pq) { const d = st.pq.clone().invert().multiply(q), s = d.w < 0 ? -1 : 1; st.sx = clamp(st.sx + d.y * s * 1.1, -.12, .12); st.sy = clamp(st.sy + d.x * s * 1.1, -.1, .1); } st.pq = (st.pq || Q()).copy(q); } st.sx *= Math.exp(-dt * 9); st.sy *= Math.exp(-dt * 9);
+      st.ads += clamp(st.adsT - st.ads, -dt / .16, dt / .2); const A = ease(st.ads); hold.position.set(w.v.at[0] * (1 - A), w.v.at[1] * (1 - A) - (w.v.sy * w.v.s + .004) * A, w.v.at[2] - .02 * A); hold.rotation.y = w.v.yaw * (1 - A); if (st.ads > 0 && st.ads < 1) dirty = true;
+      // Luz do ambiente medida na câmera: em quarto escuro a arma escurece e pega a cor da luz
+      amb.c.lerp(amb.to, 1 - Math.exp(-dt * 3)); amb.l += (amb.tl - amb.l) * (1 - Math.exp(-dt * 3)); hemi.color.copy(amb.c); hemi.intensity = .75 * amb.l; sun.color.copy(amb.c); sun.intensity = 1.7 * amb.l; if (Math.abs(amb.l - (amb.e || 0)) > .02) { amb.e = amb.l; kick.traverse(o => { if (o.isMesh && o.material.isMeshStandardMaterial) o.material.envMapIntensity = 1.2 * amb.l; }); }
+      // Passos: o balanço segue o movimento real do celular
+      st.wa += (walk - st.wa) * (1 - Math.exp(-dt * 6)); st.wp += dt * (7 + st.wa * 5); const wb1 = st.wa * (1 - A * .75), bx = Math.sin(st.wp) * .011 * wb1, by = -Math.abs(Math.cos(st.wp)) * .013 * wb1; st.gl *= Math.exp(-dt * 11);
       let u = 0; if (st.re) { st.re += dt / st.reT; if (st.re >= 1) { st.re = 0; dirty = true; } u = st.re; } if (st.act < 1) { st.act = Math.min(1, st.act + dt / st.actT); }
       const tilt = u ? win(u, .02, .2, .78, .98) : 0, jolt = u ? win(u, .66, .7, .72, .8) : 0, work = st.act < 1 && st.actT > .5 ? win(st.act, .1, .35, .65, 1) : 0, dn = 1 - ease(st.eq), thr = Math.sin(Math.PI * ease(st.dip));
-      kick.position.set(piv.x + Math.sin(st.t * 1.1) * .0015, piv.y + Math.sin(st.t * 1.7) * .0018 - dn * .26 - tilt * .02 - thr * .16 + jolt * .012, piv.z + st.z); kick.rotation.set(st.x - st.sy - dn * .7 + tilt * .16 - thr * .5 + jolt * .05 + work * .04, -st.sx + tilt * .12, st.r - st.sx * .6 + tilt * .34 + work * .1);
+      kick.position.set(piv.x + Math.sin(st.t * 1.1) * .0015 * (1 - A) + bx, piv.y + Math.sin(st.t * 1.7) * .0018 * (1 - A * .8) + by - dn * .26 - tilt * .02 - thr * .16 + jolt * .012, piv.z + st.z); kick.rotation.set(st.x * (1 - A * .55) - st.sy - dn * .7 + tilt * .16 - thr * .5 + jolt * .05 + work * .04, -st.sx + tilt * .12, st.r - st.sx * .6 + Math.sin(st.wp) * .02 * wb1 + tilt * .34 + work * .1);
       kick.updateMatrixWorld(true); if (dirty || u || st.act < 1) { hands(w, u, st.act); dirty = st.act < 1 || u > 0; }
-      fl = Math.max(0, fl - dt); const on = fl > 0; muz.visible = true; star.forEach(s => s.visible = on); tongue.visible = on; glow.intensity = on ? 1.6 : 0;
+      fl = Math.max(0, fl - dt); const on = fl > 0; muz.visible = true; star.forEach(s => s.visible = on); tongue.visible = on; glow.intensity = (on ? 1.6 : 0) + st.gl;
       for (const p of puffs) { if (p.t <= 0) { p.m.visible = false; continue; } p.t -= dt; const k = 1 - p.t / p.T; p.m.visible = p.t > 0; p.v.multiplyScalar(Math.exp(-dt * 3)); p.m.position.addScaledVector(p.v, dt); p.m.scale.setScalar(p.s * (1 + k * 2.6)); p.m.material.opacity = .5 * (1 - k) * Math.min(1, k * 8); }
       for (const c of cases) { if (c.t <= 0) { c.m.visible = false; continue; } c.t -= dt; c.m.visible = c.t > 0; c.v.y -= 4.5 * dt; c.m.position.addScaledVector(c.v, dt); c.m.rotation.x += c.w.x * dt; c.m.rotation.y += c.w.y * dt; c.m.rotation.z += c.w.z * dt; } },
     // Miniatura de perfil para o menu
