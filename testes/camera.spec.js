@@ -131,3 +131,9 @@ test('Chefe em quarto pequeno: no máximo um reforço por vez', async ({jogo}) =
     A.car.stop(); return {max, chefe}; });
   expect(r).toEqual({max: 2, chefe: true});
 });
+test('Itens de campo na câmera: só em espaço livre lido, nunca além da parede ou do vidro', async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2);
+  const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; window.semear(5); A.car.sel = 1; F.status = 'NORMAL'; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click();
+    const o = {n: 0, parede: 0, perto: 9, longe: 0}; let ant = null; for (let i = 0; i < 4800; i++) { const t = i / 40; A.P.hp = 100; F.olhar(t / 9 * Math.PI * 2, Math.sin(t / 4) * .4, Math.sin(t / 5) * .3); F.quadro(); A.P.p.copy(A.cam.position); if (i % 36 === 0) A.readEnv(true); A.cam.parent.updateMatrixWorld(true); A.itens.prox = Math.min(A.itens.prox, .2); if (A.itens.item && A.itens.item !== ant) { ant = A.itens.item; o.n++; const d = Math.hypot(ant.p.x - A.P.p.x, ant.p.z - A.P.p.z); o.perto = Math.min(o.perto, d); o.longe = Math.max(o.longe, d); if (ant.p.z < -1.75) o.parede++; ant.t = 11; } A.step(1 / 40); if (A.car.fim) { A.car.stop(); A.startXRgame(); } } A.car.stop(); return o; });
+  console.log('itens na câmera', JSON.stringify(r)); expect(r.n).toBeGreaterThan(20); expect(r.parede).toBe(0); expect(r.perto).toBeGreaterThan(1.1); expect(r.longe).toBeLessThan(3.1);
+});

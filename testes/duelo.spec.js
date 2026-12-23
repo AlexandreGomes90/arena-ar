@@ -54,5 +54,5 @@ test('Terceiro celular não entra em sala ocupada, e sair do um contra um devolv
   await b.locator('#cod').fill(codigo); await b.locator('#in').click(); await expect(b.locator('#lob')).toContainText('Conectados');
   await c.locator('#cod').fill(codigo); await c.locator('#in').click(); await expect(c.locator('#lob')).toContainText('já tem dois jogadores');
   await a.locator('#vc').click(); await expect(a.locator('#car')).toBeVisible();
-  expect(await a.evaluate(() => [window.arena.duel, window.arena.bots.length])).toEqual([false, 4]);
+  expect(await a.evaluate(() => [window.arena.duel, window.arena.bots.length])).toEqual([false, 5]);
 });

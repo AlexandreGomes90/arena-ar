@@ -11,7 +11,7 @@ test('Recarga ativa: na faixa termina na hora, fora atrasa 0,6 s, sem toque nada
     nova(); anda(.3); A.reload(); o.errado = +(.3 + ate()).toFixed(2); 
     nova(); anda(.1); A.reload(); o.duplo = +(.1 + ate()).toFixed(2); // dois toques seguidos não punem
     nova(); anda(.3); A.reload(); anda(P.relZ[0] - .2); A.reload(); o.umaSo = P.rel > 0; // só uma tentativa
-    o.faixas = [0, 1, 2].map(n => { A.car.S.nivel = n; nova(); return +(P.relZ[1] - P.relZ[0]).toFixed(2); }); A.car.S.nivel = 1; return o; });
+    o.faixas = [0, 1, 2].map(n => { A.car.S.nivel = n; A.car.start(); nova(); return +(P.relZ[1] - P.relZ[0]).toFixed(2); }); A.car.S.nivel = 1; return o; });
   console.log(JSON.stringify(r)); expect(r.pente).toBe(25); expect(r.certo).toEqual([0, 25]); expect(r.normal).toBeCloseTo(1.8, 1); expect(r.errado).toBeCloseTo(2.4, 1); expect(r.duplo).toBeCloseTo(1.8, 1); expect(r.umaSo).toBe(true); expect(r.faixas).toEqual([.36, .28, .22]);
 });
 test('Recarga ativa no botão: acerto conta ao encostar, e segurar fora da faixa ainda abre a roda de armas', async ({jogo}) => {

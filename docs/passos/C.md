@@ -17,6 +17,7 @@ Meta: 7 de 10 duplas pedem revanche.
 ## Decisões
 - A imagem da câmera nunca sai do aparelho.
 - Com mais de uma pessoa na imagem, só vale quem mostra o celular. No escuro, uma segunda pessoa pode não ser contada, e aí o jogo marca a pessoa errada: quem assiste fica atrás de quem joga.
+- Um contra um quase no escuro: em parte das vezes o rival não é reconhecido (2 de 5 rodadas de teste a 2 m). Precisa de uma luz acesa.
 - Todos contra todos com a câmera fica de fora: o jogo não sabe quem é quem.
 - Em grupo ninguém é dono: qualquer um começa, a partida mais nova vale em todos e continua se alguém sair. Antes, quem criava perdia o comando só de ir ao WhatsApp mandar o convite.
 - Falta em grupo: se alguém sai e outra pessoa recarrega a página na mesma partida, essa pessoa não vê os pontos de quem saiu e pode ler outro vencedor.
