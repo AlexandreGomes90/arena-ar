@@ -3,18 +3,20 @@ import * as T from 'three';
 import {ADD} from '../fp/fp.js?v=17';
 import {PERTO} from '../campo.js?v=17';
 import {$, V, clamp, eye, rnd} from './base.js?v=17';
-import {E, P, things, bots, xr} from './estado.js?v=17';
+import {E, P, things, bots, xr, liga} from './estado.js?v=17';
 import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=17';
 import {scene, cam, proj} from './cena.js?v=17';
 import {tone, panTo, toca} from './som.js?v=17';
 import {clear, sees, push} from './colisao.js?v=17';
-import {tracer, bang, part, smokeT} from './efeitos.js?v=17';
+import {say} from './interface.js?v=17';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=17';
 import {kit} from './modelos.js?v=17';
 import {stepFoe} from './reconhecimento.js?v=17';
-import {hurtMe} from './dano.js?v=17';
+import {boom, nadeBody} from './granadas.js?v=17';
+import {hurtMe, hurtBot} from './dano.js?v=17';
 import {aviso, luz, campo, corB} from './ambiente.js?v=17';
 
-for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe']) {
+for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
     el = document.createElement('div');
   el.className = 'tag';
@@ -43,6 +45,8 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe']) {
     st: '',
   });
 }
+// Só entram quando uma missão chama
+const SO_CARREIRA = ['chefe', 'granadeiro'];
 // Distância de combate: na câmera, cada tipo ocupa uma parte do espaço que o lugar tem. Sem câmera, vale a faixa fixa
 function alcanceDe(t) {
   if (!xr.on) return t.faixa;
@@ -108,6 +112,8 @@ export function wake(b, at) {
     gt: 0,
     born: 0.5,
     mira: 0,
+    arr: 0,
+    ergue: 0,
     rest: 0,
     escudo: false,
     vis: -9,
@@ -143,7 +149,7 @@ export const rest = b => {
 export const call = tipo => {
   if (xr.on && xr.st === 'LIMITED') return null;
   const b =
-    ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => o.tipo !== 'chefe' && o.off));
+    ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => !SO_CARREIRA.includes(o.tipo) && o.off));
   return b ? wake(b) : null;
 };
 // Abrigo: depois de atirar, o inimigo pode se esconder e voltar. Caminho bloqueado por peça vale menos
@@ -208,6 +214,107 @@ function enemyShot(b, t, D, sure) {
   if (hit) hurtMe(t.dano * D.dano, b.p);
   else tone(3200, 900, 0.07, '', 0.05, -pan, true);
 }
+// Granadeiro: ergue o braço, com luz e bipe, e só depois arremessa. Uma granada por vez no jogo todo
+let ensina = 3;
+const lado = q => Math.atan2(q.x - P.p.x, -(q.z - P.p.z)) + P.yaw;
+function granadeiro(b, t, D, dt) {
+  if (!b.arr) {
+    if (b.cool > 0 || things.some(o => o.k === 'gb') || bots.some(o => o.arr > 0)) return false;
+    b.arr = D.aviso || 1.3;
+    b.golpes = 0;
+    b.bip = 0;
+    if (ensina > 0) say('Granadeiro! Acerte nele antes do arremesso', 1.8);
+  }
+  b.arr -= dt;
+  b.bip -= dt;
+  b.vis = E.time; // o nome e a vida aparecem enquanto ele prepara
+  if (b.bip <= 0) {
+    b.bip = 0.26;
+    tone(880, 880, 0.09, 'square', 0.07, panTo(b.p));
+  }
+  if (Math.cos(lado(b.p)) < 0.8) P.dir = [lado(b.p), 0.3]; // fora da tela, a seta diz de que lado vem
+  if (b.arr > 0) return true;
+  b.arr = 0;
+  b.cool = rndR(t.pausa);
+  const de = b.g.mao(V()),
+    f = V(P.p.x - de.x, 0, P.p.z - de.z).normalize(),
+    g = nadeBody('ex');
+  g.scale.multiplyScalar(1.5);
+  g.add(brilho());
+  scene.add(g);
+  things.push({
+    k: 'gb',
+    p: de.clone(),
+    de,
+    ate: P.p.clone().addScaledVector(f, -0.55).add(V(0, -0.2, 0)),
+    g,
+    t: 0,
+    voo: D.voo || 1.5,
+    dano: D.gran || 35,
+    dono: b,
+  });
+  tone(300, 620, 0.25, 'sine', 0.1, panTo(b.p));
+  if (ensina-- > 0) say('Granada! Atire nela', 1.4);
+  return true;
+}
+const brilho = () => {
+  const s = new T.Sprite(
+    new T.SpriteMaterial({map: glowT, color: 0xff3a18, transparent: true, depthWrite: false, toneMapped: false, ...ADD}),
+  );
+  s.scale.setScalar(1.5);
+  return s;
+};
+// Granada na mão enquanto ele prepara
+const bola = nadeBody('ex');
+bola.add(brilho());
+bola.scale.multiplyScalar(1.3);
+bola.visible = false;
+scene.add(bola);
+function naMao(b) {
+  if (b.tipo !== 'granadeiro') return;
+  bola.visible = b.arr > 0 && b.g.visible;
+  if (bola.visible) {
+    b.g.mao(bola.position);
+    bola.children.at(-1).material.opacity = Math.floor(b.arr * 8) % 2 ? 1 : 0.35;
+  }
+}
+// Voo em arco até a frente do jogador. Tiro no ar ou no braço dele resolve; sem defesa, estoura perto
+liga.voa = (o, dt) => {
+  const u = Math.min(1, o.t / o.voo);
+  o.p.copy(o.de).lerp(o.ate, u);
+  o.p.y += 3.4 * u * (1 - u);
+  o.g.position.copy(o.p);
+  o.g.rotation.x += dt * 7;
+  o.g.children.at(-1).material.opacity = Math.floor(o.t * (6 + u * 10)) % 2 ? 1 : 0.4;
+  if ((o.bip = (o.bip || 0) - dt) <= 0) {
+    o.bip = 0.24 - u * 0.14;
+    tone(1250, 1250, 0.06, 'square', 0.07, panTo(o.p));
+  }
+  if (Math.cos(lado(o.p)) < 0.8) P.dir = [lado(o.p), 0.3];
+  if (o.boom) {
+    estoura(o.p);
+    say('Granada destruída', 1.1);
+    return true;
+  }
+  if (u < 1) return false;
+  boom(o.p, 0, 1.1, 'ex');
+  const d = Math.hypot(P.p.x - o.p.x, P.p.z - o.p.z);
+  if (clear(o.p, P.p)) hurtMe(o.dano * clamp((2.4 - d) / 0.8, 0, 1), o.dono.p);
+  return true;
+};
+// Estouro que só fere inimigo
+function estoura(p) {
+  boom(p, 0, 1.2, 'ex');
+  for (const b of bots)
+    if (!b.dead && !b.net && Math.hypot(b.p.x - p.x, b.p.z - p.z) < 1.8 && p.y < 2.4) hurtBot(b, 45, 'tiro');
+}
+// Acertado duas vezes, ou morto, com o braço erguido: a granada cai e estoura perto dele
+liga.solta = b => {
+  b.arr = 0;
+  b.cool = rndR(TIPO[b.tipo].pausa);
+  say('Granada caiu perto dele', 1.2);
+  estoura(V(b.p.x, 0.4, b.p.z));
+};
 export function stepBots(dt) {
   if (E.duel) {
     for (const b of bots) stepFoe(b, dt);
@@ -216,6 +323,7 @@ export function stepBots(dt) {
   const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0,
     lost = xr.on && xr.st === 'LIMITED';
   let vivos = 0;
+  bola.visible = false; // só volta se alguém estiver com o braço erguido
   for (const b of bots) if (!b.off && !b.dead) vivos++;
   if (E.car.on) E.car.step(dt, vivos);
   for (const b of bots) {
@@ -257,6 +365,7 @@ export function stepBots(dt) {
       dist = Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z),
       ve = !P.dead && !lost && !b.fora && sees(eye(b), P.p);
     b.st = '';
+    if (b.arr && (!ve || b.blind || d)) b.arr = 0;
     if (b.blind) {
       b.st = 'Cego';
       sp *= 0.3;
@@ -283,7 +392,12 @@ export function stepBots(dt) {
     } else if (ve) {
       b.see += dt;
       if (inf_fire() && b.see > D.react && b.born <= 0) {
-        if (b.tipo === 'atirador') {
+        if (b.tipo === 'granadeiro') {
+          if (granadeiro(b, t, D, dt)) {
+            go = null;
+            sp = 0;
+          }
+        } else if (b.tipo === 'atirador') {
           // Atirador: a linha avisa; um passo para o lado antes do disparo evita o dano
           if (!b.mira && b.cool < 0) {
             b.mira = 1.25;
@@ -436,7 +550,9 @@ export function stepBots(dt) {
     b.g.step(dt, Math.hypot(b.v.x, b.v.z), {
       aim: Math.atan2(P.p.y - 1.42 * b.hk, Math.max(dist, 1)) * 0.8,
       low,
+      ergue: (b.ergue += ((b.arr ? 1 : 0) - b.ergue) * (1 - Math.exp(-dt * 11))),
     });
+    naMao(b);
     {
       const k = bots.indexOf(b);
       if ((E.frameN + k) % 4 === 0) {
@@ -465,7 +581,7 @@ export function stepBots(dt) {
   const cabem = E.turma ? E.turma.limite() : xr.on ? campo.perfil.limite : 9;
   if (!E.car.on)
     for (const b of bots)
-      if (b.off && b.tipo !== 'chefe') {
+      if (b.off && !SO_CARREIRA.includes(b.tipo)) {
         b.wait = (b.wait ?? 0) - dt;
         if (b.wait <= 0 && vivos < cabem && wake(b)) vivos++;
       }

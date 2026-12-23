@@ -1,8 +1,8 @@
 // Modo carreira: missões, níveis de combate, experiência e liberação de armas. Tudo guardado só neste aparelho.
 export const NIVEIS = [
-  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.85, vel: 0.85, xp: 1, faixa: 0.36, itens: 20},
-  {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25},
-  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30},
+  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.85, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
+  {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
+  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
 ];
 export const MISSOES = [
   {
@@ -23,7 +23,7 @@ export const MISSOES = [
     tipo: 'tempo',
     meta: 90,
     max: 3,
-    fila: ['invasor', 'assalto', 'invasor', 'atirador'],
+    fila: ['invasor', 'assalto', 'granadeiro', 'invasor', 'atirador'],
   },
   {
     id: 'c1m3',
@@ -33,7 +33,7 @@ export const MISSOES = [
     tipo: 'chefe',
     meta: 1,
     max: 2,
-    fila: ['assalto', 'atirador', 'invasor'],
+    fila: ['assalto', 'granadeiro', 'atirador', 'invasor'],
   },
 ];
 const PATENTES = [
@@ -53,7 +53,7 @@ const LIBERA = [1, 2, 1, 3, 4, 5],
   ARMAS = ['Pistola', 'SMG', 'Rifle', 'Escopeta', 'Precisão', 'Lança-granadas'];
 const custo = p => 120 * p * (p - 1),
   KEY = 'arena-carreira',
-  PTS = {assalto: 20, invasor: 25, atirador: 35, chefe: 200};
+  PTS = {assalto: 20, invasor: 25, atirador: 35, granadeiro: 35, chefe: 200};
 // Progresso guardado pode vir estragado: aproveita campo a campo o que faz sentido e descarta o resto
 function limpa(q, S) {
   if (!q || typeof q !== 'object' || Array.isArray(q)) return S;

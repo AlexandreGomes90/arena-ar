@@ -137,6 +137,7 @@ export function shoot() {
     got = new Map(),
     ends = [];
   let blocked = false,
+    noAr = false, // acertou a granada do inimigo
     bateu = false;
   for (let i = 0; i < w.p; i++) {
     const q = d
@@ -185,6 +186,14 @@ export function shoot() {
           far = t;
           who = m;
         }
+      } else if (m.k === 'gb') {
+        const r = 0.2,
+          p = m.p,
+          t = rayBox(o, q, [p.x - r, p.y - r, p.z - r, p.x + r, p.y + r, p.z + r], ALC);
+        if (t < far) {
+          far = t;
+          who = m;
+        }
       }
     const end = o.clone().addScaledVector(q, far);
     line(from, end, 0xffe2b0, 0.05, 0.004);
@@ -213,6 +222,7 @@ export function shoot() {
     }
     if (who.k) {
       who.boom = true;
+      if (who.k === 'gb') noAr = true;
       continue;
     }
     spark(end, 5, 0xff7a4a);
@@ -221,7 +231,7 @@ export function shoot() {
       got.set(who, [q[0] + w.d * (head ? 2 : 1), q[1] || head]);
     }
   }
-  if (!E.duel && E.car.on) E.car.shot(1, got.size ? 1 : 0);
+  if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0);
   if (E.duel) send({t: 's', w: E.cur});
   if (blocked && !got.size) say('A fumaça bloqueou o tiro', 0.8);
   if (got.size) {

@@ -140,6 +140,20 @@ export const TIPO = {
     dano: 32,
     pausa: [2.4, 3.4],
   },
+  // Não atira com arma: avisa, arremessa e dá tempo de responder
+  granadeiro: {
+    n: 'Brasa',
+    arma: 'SMG_2',
+    cor: [0x6b5a44, 0xa8481c, 0x3b342c, 0x54483a],
+    luz: 0xff5a10,
+    hp: 90,
+    v: 1,
+    zona: [0.6, 1],
+    faixa: [4, 7],
+    tiros: 0,
+    dano: 0,
+    pausa: [2.6, 3.8],
+  },
   chefe: {
     n: 'Titã',
     arma: 'AR_3',

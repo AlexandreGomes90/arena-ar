@@ -38,3 +38,22 @@ test('Itens: pega apontando 1 segundo, soma o que promete e o colete recebe o da
     A.poe('kit'); A.car.stop(); anda(.1); o.fora = !A.itens.item; return o; });
   console.log(JSON.stringify(r)); expect(r).toEqual({antes: true, circulo: true, kit: [70, true], colete: 50, d1: [20, true], d2: [0, 10], mun: [25, 0, 1], sumiu: true, fora: true});
 });
+// Granadeiro sozinho, com o jogador olhando para ele. Devolve o que aconteceu com a granada
+const brasa = (p, defesa, nivel) => p.evaluate(([defesa, nivel]) => { const A = window.arena, P = A.P, c = A.car; c.S.nivel = nivel; A.setMode('sala'); c.start(); c.step = () => {}; A.itens.prox = 99; A.mags[2] = 25; const b = A.wake(A.ai.find(b => b.tipo === 'granadeiro')), r = {arma: 0, aviso: 0, voo: 0, parada: 0, hp: 0};
+  const mira = q => { const v = {x: q.x - P.p.x, y: q.y - P.p.y, z: q.z - P.p.z}; P.yaw = Math.atan2(-v.x, -v.z); P.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld(); };
+  let g = null, ant = null, lancou = 0; for (let i = 0; i < 40 * 60; i++) { P.last = 1e9; const gb = A.things.find(o => o.k === 'gb'); mira(gb ? gb.p : {x: b.p.x, y: 1.2, z: b.p.z}); if (b.arr > 0) { r.aviso += 1 / 40; ant = b.p.clone(); }
+    if (defesa === 'homem' && b.arr > 0 && b.arr < .7) { P.trig = true; A.shoot(); } if (defesa === 'ar' && gb && gb.t > .4) { P.trig = true; A.shoot(); }
+    if (gb) { r.voo += 1 / 40; lancou = 1; } A.step(1 / 40); if (b.arr > 0 && ant && Math.hypot(b.p.x - ant.x, b.p.z - ant.z) > .02) r.parada++; if (P.hp < 100 || (lancou && !A.things.some(o => o.k === 'gb')) || b.dead || b.hp < b.max * .5) break; }
+  r.hp = P.hp; r.lancou = lancou; r.brasa = Math.round(b.hp); r.aviso = +r.aviso.toFixed(1); r.voo = +r.voo.toFixed(1); return r; }, [defesa, nivel]);
+test('Granadeiro: avisa parado, dá tempo, e as duas defesas funcionam em todos os níveis', async ({jogo}) => {
+  const p = await entra(jogo, 1, 0);
+  for (const [n, aviso, voo, dano] of [[0, 1.6, 1.8, 25], [1, 1.3, 1.5, 35], [2, 1, 1.2, 45]]) {
+    const nada = await brasa(p, '', n), ar = await brasa(p, 'ar', n), homem = await brasa(p, 'homem', n); console.log(n, JSON.stringify({nada, ar, homem}));
+    expect(nada.hp).toBeCloseTo(100 - dano, 0); expect(nada.aviso).toBeCloseTo(aviso, 0); expect(nada.voo).toBeCloseTo(voo, 0); expect(nada.parada).toBeLessThan(6);
+    expect(ar.lancou).toBe(1); expect(ar.hp).toBe(100); expect(homem.lancou).toBe(0); expect(homem.hp).toBe(100); expect(homem.brasa).toBeLessThan(45);
+  }
+});
+test('Granadeiro só entra na carreira: nunca no treino livre', async ({jogo}) => {
+  const p = await jogo({parado: true}); await p.locator('#vb').click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible();
+  expect(await p.evaluate(() => { const A = window.arena, v = new Set(); for (let i = 0; i < 1200; i++) { A.P.hp = 100; A.step(1 / 40); for (const b of A.bots) if (!b.off) v.add(b.tipo); if (i % 200 === 199) A.bots.forEach(b => { b.off || (b.hp = 1, A.hurtBot(b, 9, 'tiro')); }); } return [...v].sort(); })).toEqual(['assalto', 'atirador', 'invasor']);
+});

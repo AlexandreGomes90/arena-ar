@@ -164,6 +164,9 @@ export function soldierKit(gltf, fp) {
       new T.SpriteMaterial({map: glow, transparent: true, depthWrite: false, toneMapped: false, ...ADD}),
     );
     flash.visible = false;
+    let braco = null,
+      erguido = false;
+    g.mao = o => A.S.L.f[1][0].getWorldPosition(o);
     let fl = 0,
       muz = V(0, 0.05, -0.6);
     const sh = new T.Mesh(
@@ -222,6 +225,7 @@ export function soldierKit(gltf, fp) {
       g.scale.copy(keep[2]);
       if (keep[3]) keep[3].add(g);
       g.weapon = id;
+      braco = A.S.L.U.quaternion.clone();
       g.lit = -1;
       return g;
     };
@@ -256,7 +260,7 @@ export function soldierKit(gltf, fp) {
       sh.scale.set(1.05 * k, 0.85 * k, 1);
     };
     // speed em m/s; dead de 0 a 1 é a queda; low é agachar
-    g.step = (dt, speed, {dead = 0, aim = 0, low = 0} = {}) => {
+    g.step = (dt, speed, {dead = 0, aim = 0, low = 0, ergue = 0} = {}) => {
       t += dt;
       const go = dead ? 0 : speed,
         f = 1 - Math.exp(-dt * 9),
@@ -288,6 +292,13 @@ export function soldierKit(gltf, fp) {
       w0(bone('Spine0'), XX, Math.sin(t * 1.7) * 0.012 * idle - low * 0.25 + dead * 0.3);
       w0(chest, XX, pitch + kick * 0.05 + hit * 0.22 - 0.04);
       if (hit) w0(chest, V(0, 1, 0), hit * 0.18);
+      // Braço esquerdo erguido, para arremessar
+      if (braco && (ergue > 0.01 || erguido)) {
+        const U = A.S.L.U;
+        U.quaternion.copy(braco);
+        w0(U, XX, ergue * 1.75);
+        erguido = ergue > 0.01;
+      }
       const kn = Math.max(low, idle * 0.12, dead * 0.3);
       if (kn > 0.01)
         for (const s of ['L', 'R']) {

@@ -21,6 +21,7 @@ export function hurtBot(b, d, src, quiet, cab) {
   b.vis = E.time;
   b.g.flinch(Math.min(1, d / 45) * (b.tipo === 'chefe' ? 0.35 : 1));
   if (src !== 'tiro' && !quiet) S[src].efeito++;
+  const preparava = b.arr > 0;
   if (b.hp <= 0) {
     b.dead = 3;
     b.hp = 0;
@@ -31,6 +32,7 @@ export function hurtBot(b, d, src, quiet, cab) {
     else if (!liga.abate(b, cab)) say(b.n + ' eliminado');
     tone(300, 900, 0.2, 'triangle', 0.15);
   }
+  if (preparava && src === 'tiro' && (b.dead || ++b.golpes >= 2)) liga.solta(b);
 }
 export function hurtMe(d, de) {
   if (de && d > 0 && !P.dead) {

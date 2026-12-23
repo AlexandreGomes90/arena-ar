@@ -8,7 +8,8 @@ import {prepara, abre, LIBERADO} from '../../testes/apoio.js';
 
 const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
   ERRO = +(process.env.ERRO || 0.63), ABAS = +(process.env.ABAS || 2);
-// Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada
+// Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada.
+// Tenta a recarga ativa em 60% das recargas, com erro de tempo; reage a 70% das granadas; busca 60% dos itens, quando dá
 function lote({missao, nivel, de, ate, erro}) {
   const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
   const dentro = (o, d, b) => { let a = 0, z = 1; const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z]; for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < b[i] || O[i] > b[i + 3]) return false; continue; } let p = (b[i] - O[i]) / D[i], q = (b[i + 3] - O[i]) / D[i]; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); } return a < z; };
@@ -16,20 +17,25 @@ function lote({missao, nivel, de, ate, erro}) {
     c.S.nivel = nivel; c.sel = missao; await A.vai(c.local()); const sai = [];
     for (let s = de; s < ate; s++) {
       window.semear(s * 7919 + missao * 101 + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
-      let t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
+      let rt = null, itv = null, quer = false, t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
       for (; t < 420 && !c.fim; t += dt) {
         if ((mt -= dt) <= 0) { mt = .8 + Math.random() * 1.6; mv = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1; } A.mover(mv, 0);
+        if (P.rel && P.relT && !P.relF) { if (rt === null) rt = Math.random() < .6 ? (P.relZ[0] + P.relZ[1]) / 2 + G() * .13 : 99; if (P.relT - P.rel >= rt) A.reload(); } else if (!P.rel) rt = null;
+        const it = A.itens && A.itens.item; if (it !== itv) { itv = it; quer = Math.random() < .6; }
         if (!P.dead) {
           let m = null, md = 1e9;
-          for (const b of A.bots) { if (b.off || b.dead || b.fora || b.born > 0) continue; const v = {x: b.p.x - P.p.x, y: 1.05 - P.p.y, z: b.p.z - P.p.z}, livre = !A.B.some(q => dentro(P.p, v, q)), n = Math.hypot(v.x, v.z) + (livre ? 0 : 30) + (b.escudo ? 20 : 0) - (b === alvo ? 1.5 : 0); if (n < md) { md = n; m = {b, v, livre}; } }
+          const gb = A.things.find(o => o.k === 'gb'); if (gb && gb.vai === undefined) gb.vai = Math.random() < .7;
+          for (const b of A.bots) { if (b.off || b.dead || b.fora || b.born > 0) continue; const v = {x: b.p.x - P.p.x, y: 1.05 - P.p.y, z: b.p.z - P.p.z}, livre = !A.B.some(q => dentro(P.p, v, q)), n = Math.hypot(v.x, v.z) + (livre ? 0 : 30) + (b.escudo ? 20 : 0) - (b === alvo ? 1.5 : 0) - (b.arr > 0 ? 6 : 0); if (n < md) { md = n; m = {b, v, livre}; } }
+          if (gb && gb.vai && gb.t > .45) m = {b: gb, v: {x: gb.p.x - P.p.x, y: gb.p.y - P.p.y, z: gb.p.z - P.p.z}, livre: true, ja: 1};
+          else if (it && quer && it.t > .6 && (!m || !m.livre || P.hp < 45 || it.mira > .2)) m = {b: it, v: {x: it.p.x - P.p.x, y: .8 - P.p.y, z: it.p.z - P.p.z}, livre: true, item: 1};
           if (m) {
-            if (m.b !== alvo) { alvo = m.b; visto = 0; } visto = m.livre ? visto + dt : 0;
-            if ((et -= dt) <= 0) { et = .22; e = [G() * erro, G() * erro]; }
+            if (m.b !== alvo) { alvo = m.b; visto = 0; } visto = m.livre ? (m.ja ? 9 : visto + dt) : 0;
+            if ((et -= dt) <= 0) { et = .22; e = [G() * erro, G() * erro]; if (m.item) e = [e[0] * .2, e[1] * .2]; }
             const h = Math.hypot(m.v.x, m.v.z), qy = Math.atan2(-m.v.x, -m.v.z) + Math.atan2(e[0], h), qp = Math.atan2(m.v.y + e[1], h);
             let d = (qy - P.yaw) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319;
             P.yaw += Math.max(-3.5 * dt, Math.min(3.5 * dt, d)); P.pitch += Math.max(-2 * dt, Math.min(2 * dt, qp - P.pitch));
             A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld();
-            if (visto > .45 && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
+            if (!m.item && visto > .45 && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
           } else alvo = null;
         }
         A.cam.parent.updateMatrixWorld(true); A.step(dt);

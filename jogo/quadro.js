@@ -112,6 +112,7 @@ function radar() {
   bots.forEach(b => b.dead || b.fora || dot(b.p.x, b.p.z, '#ff5a3c'));
   things.forEach(o => {
     if (o.k === 'mi' && !o.rem) dot(o.p.x, o.p.z, '#ffc23d', 1);
+    if (o.k === 'gb') dot(o.p.x, o.p.z, '#fff', 1);
     if (o.on > 0) dot(o.p.x, o.p.z, o.rem ? '#ff5a3c' : '#57e0c8');
   });
   if (campoItens.item) dot(campoItens.item.p.x, campoItens.item.p.z, '#4fd07a', 1);

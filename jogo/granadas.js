@@ -1,7 +1,7 @@
 // Granadas, mina e isca
 import * as T from 'three';
 import {V, clamp, eye, rnd} from './base.js?v=17';
-import {E, smokes, P, things, fx, bots} from './estado.js?v=17';
+import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=17';
 import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=17';
 import {scene, cam, mat, add, L, B} from './cena.js?v=17';
 import {M, fp} from './carga.js?v=17';
@@ -311,7 +311,7 @@ function mineBody() {
   );
   return g;
 }
-function nadeBody(k) {
+export function nadeBody(k) {
   const c = G.find(g => g[0] === k)[3],
     g = M.Grenade.clone();
   g.scale.setScalar(0.42);
@@ -414,7 +414,8 @@ export function stepThings(dt) {
         near.forEach(b => hurtBot(b, C.miDano, 'mi'));
         if (!(o.rem && o.pop) && Math.hypot(P.p.x - o.p.x, P.p.z - o.p.z) < C.miRaio) hurtMe(C.miDano);
       }
-    } else if (o.on !== undefined) {
+    } else if (o.k === 'gb') end = liga.voa(o, dt);
+    else if (o.on !== undefined) {
       o.on -= dt;
       o.next -= dt;
       o.g.rotation.y = Math.sin(o.t * 1.3) * 0.8;
