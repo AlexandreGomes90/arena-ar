@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 em diante. No ar: 13.
+Versões em avaliação: 14 a 18. No ar: 18, desde 23/12/2026, para este teste. Se reprovar, voltar para a 13 (`b841c8c`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
