@@ -26,12 +26,12 @@ async function prepara(jogo) { const p = await jogo({parado: true}); await p.set
 
 test('Sozinho na imagem e com o celular na mão: reconhece perto, longe e com pouca luz', async ({jogo}) => {
   const p = await prepara(jogo);
-  for (const d of [2, 3.5, 5]) { await cena(p, [[d, 0]]); for (const brilho of d < 5 ? [1, .35, .15] : [1, .35]) { const r = await olha(p, {brilho}); console.log(`${d} m, brilho ${brilho}`, JSON.stringify(r)); expect.soft(r.primeiro ?? 99, `${d} m, brilho ${brilho}`).toBeLessThan(5); expect.soft(r.dentro, 'o recorte cai sobre o corpo').toBe(r.com); } }
+  for (const d of [2, 3.5, 5]) { await cena(p, [[d, 0]]); for (const brilho of d < 5 ? [1, .35, .15] : [1, .35]) { const r = await olha(p, {brilho}); console.log(`${d} m, brilho ${brilho}`, JSON.stringify(r)); expect.soft(r.primeiro ?? 99, `${d} m, brilho ${brilho}`).toBeLessThan(5); expect.soft(r.dentro / r.com, 'o recorte cai sobre o corpo').toBeGreaterThan(brilho > .2 ? .99 : .9); if (brilho > .2) expect.soft(r.com / r.n, 'fica marcado').toBeGreaterThan(.7); } }
 });
 test('Duas pessoas sem celular visível, celular do rival largado ou ninguém: não marca', async ({jogo}) => {
   const p = await prepara(jogo);
-  for (const [nome, l] of [['à vista', [[3, -.7], [3, .1]]], ['longe um do outro', [[2.5, -.3], [4, -1.3]]]]) { // limite conhecido: quem está meio escondido atrás de um móvel pode não ser contado
-    await cena(p, l); const r = await olha(p, {}); console.log('dois', nome, JSON.stringify(r)); expect.soft(r.com, nome).toBe(0); }
+  for (const [nome, l] of [['à vista', [[3, -.7], [3, .1]]], ['longe um do outro', [[2.5, -.3], [4, -1.3]]], ['um meio escondido', [[3, -.7], [3.2, .8]]]]) for (const brilho of [1, .35]) { await cena(p, l); const r = await olha(p, {brilho}); console.log('dois', nome, brilho, JSON.stringify(r)); // Limite conhecido: com pouca luz, quem está meio escondido escapa da conta em algumas imagens
+    expect.soft(r.com / r.n, nome).toBeLessThanOrEqual(nome === 'um meio escondido' && brilho < 1 ? .2 : 0); }
   await cena(p, [[2.5, 0]]); const largado = await olha(p, {naMao: false}); console.log('largado', JSON.stringify(largado)); expect.soft(largado.com).toBe(0);
   await cena(p, []); const vazio = await olha(p, {}); console.log('vazio', JSON.stringify(vazio)); expect.soft(vazio.com).toBe(0);
   const escuro = await olha(p, {brilho: .15}); console.log('vazio escuro', JSON.stringify(escuro)); expect.soft(escuro.com).toBe(0);

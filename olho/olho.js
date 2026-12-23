@@ -56,7 +56,7 @@ function sample(px, w, h, r, W, H, stride, a, order, k, rot = 0) {
     }
 }
 // Nota mínima para contar alguém na imagem; para virar alvo, a nota é maior
-const DUVIDA = 0.12;
+const DUVIDA = 0.2;
 // Pessoas numa região da imagem. Quem está deitado só é bem reconhecido com a imagem girada
 async function people(px, w, h, mode) {
   const full = mode === 'full',
@@ -99,13 +99,27 @@ const dentro = (a, b) => {
     h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
   return w <= 0 || h <= 0 ? 0 : (w * h) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
 };
-// Só uma pessoa de tamanho relevante: quem está bem ao fundo não conta
-const unica = l => {
+// Quantas pessoas de tamanho relevante: quem está bem ao fundo não conta. A imagem inteira cria mais fantasma, por isso a nota maior.
+// Cortes medidos em 294 cenas com o soldado 3D: um, dois à vista, dois com um meio escondido e nenhum
+const quantas = (l, m) => {
   const f = [];
-  for (const b of [...l].sort((a, b) => b[4] - a[4])) if (!f.some(c => dentro(b, c) > 0.5)) f.push(b);
-  const m = Math.max(0, ...f.map(b => b[3] - b[1]));
-  return f.filter(b => b[3] - b[1] > m * 0.4).length === 1;
+  for (const b of [...l].sort((a, b) => b[4] - a[4]))
+    if (b[4] >= (m === 'c0' ? DUVIDA : 0.3) && !f.some(c => dentro(b, c) > 0.5)) f.push(b);
+  const t = Math.max(0, ...f.map(b => b[3] - b[1]));
+  return f.filter(b => b[3] - b[1] > t * 0.4).length;
 };
+// O recorte central vê quem está meio escondido; a imagem inteira vê quem está nos cantos. Vale estar sozinho nos dois
+let nela = 9, // no modo em que o alvo foi achado
+  nele = 9, // no outro modo
+  contaAt = 0;
+async function contaOutro(px, w, h) {
+  const deitado = mode === 'c1' || mode === 'c2',
+    outro = mode === 'c0' ? 'full' : 'c0',
+    l = await people(px, w, h, outro);
+  // Alvo deitado: qualquer pessoa em pé por perto já é outra
+  nele = deitado ? quantas(l.filter(b => (b[3] - b[1]) * h > (b[2] - b[0]) * w * 1.15), outro) + 1 : quantas(l, outro);
+  contaAt = performance.now();
+}
 const iou = (a, b) => {
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]),
     h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
@@ -160,8 +174,7 @@ function claridade(px) {
   }
   ganho = Math.min(3.2, Math.max(1, 95 / Math.max(8, s / n)));
 }
-let sozinho = false, // só uma pessoa na imagem
-  desde = 0; // há quanto tempo a mesma pessoa é seguida
+let desde = 0; // há quanto tempo a mesma pessoa é seguida
 let phoneAt = 0,
   hint = 0,
   hintV = 0,
@@ -256,7 +269,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
       mode = MODES[turn++ % 4];
       let best = null;
       const todos = await people(px, w, h, mode);
-      sozinho = unica(todos);
+      nela = quantas(todos, mode);
       for (const b of todos) {
         const k = b[4] + Math.min(0.3, (b[3] - b[1]) * 0.3);
         if (b[4] >= 0.42 && (!best || k > best.k)) best = {k, b};
@@ -276,10 +289,12 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
       miss = 0;
       lastDet = 0;
       bodyAt = performance.now();
+      nele = 9;
+      contaAt = 0;
     } else if (t0 - bodyAt > (lie ? Math.max(600, detMs * 4) : Math.max(1500, detMs * 8))) {
       let best = null;
       const todos = await people(px, w, h, mode);
-      sozinho = unica(todos);
+      nela = quantas(todos, mode);
       for (const b of todos) {
         const o = iou(b, box);
         if (b[4] >= 0.3 && o > 0.2 && (!best || o + b[4] > best.k)) best = {k: o + b[4], b};
@@ -290,6 +305,8 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
         body = best.b.slice(0, 4);
         if (iou(body, box) < 0.6) box = body.slice();
       } else if (++miss > 2) return none();
+    } else if (naMao && !(phoneAt && t0 - phoneAt < HOLD) && t0 - contaAt > (contaAt ? Math.max(1500, detMs * 8) : 0)) {
+      await contaOutro(px, w, h);
     } else if (hi) {
       const r = await check(hi, lie);
       lastDet = performance.now();
@@ -313,7 +330,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
     }
     const now = performance.now(),
       // De longe ou no escuro o celular não aparece. Se o do rival está na mão e só há uma pessoa na imagem, seguida há 1,5 s, é ela
-      armed = (phoneAt && now - phoneAt < HOLD) || (naMao && sozinho && now - desde > 1500),
+      armed = (phoneAt && now - phoneAt < HOLD) || (naMao && nela <= 1 && nele <= 1 && now - desde > 1500),
       gap = phoneAt && now - phoneAt < 2500 ? Math.max(700, detMs * 6) : Math.max(120, detMs),
       ask = now - lastDet > gap ? region(box, w, h) : null;
     if (!armed) return reply({cand: 1, want: region(box, w, h)});

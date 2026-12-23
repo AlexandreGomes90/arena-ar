@@ -16,7 +16,7 @@ Meta: 7 de 10 duplas pedem revanche.
 
 ## Decisões
 - A imagem da câmera nunca sai do aparelho.
-- Com mais de uma pessoa na imagem, só vale quem mostra o celular. Alguém meio escondido atrás de um móvel, ou no escuro, pode não ser contado, e aí o jogo marca a pessoa errada: quem assiste fica atrás de quem joga.
+- Com mais de uma pessoa na imagem, só vale quem mostra o celular. No escuro, uma segunda pessoa pode não ser contada, e aí o jogo marca a pessoa errada: quem assiste fica atrás de quem joga.
 - Todos contra todos com a câmera fica de fora: o jogo não sabe quem é quem.
 - Em grupo ninguém é dono: qualquer um começa, a partida mais nova vale em todos e continua se alguém sair. Antes, quem criava perdia o comando só de ir ao WhatsApp mandar o convite.
 - Em grupo, cada celular informa os próprios pontos. Serve para família; para prêmio ou ranking, precisa do servidor da C2.
