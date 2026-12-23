@@ -17,7 +17,7 @@ const RUINS = {
 for (const [nome, valor] of Object.entries(RUINS)) test(`Dado corrompido não trava: ${nome}`, async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': valor, 'arena-ajustes': '{"exDano":"x","local":"lugar-que-nao-existe","altura":-900,"lente":1e9}'}});
   await expect(p.locator('.mi')).toHaveCount(3); await expect(p.locator('.mi').first()).toBeEnabled();
-  const r = await p.evaluate(async () => { window.arenaStop = 1; const A = window.arena; await A.vai(A.car.local()); A.setMode('sala'); A.car.start(); for (let i = 0; i < 200; i++) A.step(1 / 40); for (let i = 0; i < 8; i++) A.car.kill({tipo: 'assalto', n: 'Lince'}, false); return {xp: A.car.S.xp, resumo: A.car.resumo(), altura: A.C.altura, lente: A.C.lente}; });
+  const r = await p.evaluate(async () => { window.arenaStop = 1; const A = window.arena; await A.vai(A.car.local()); A.setMode('sala'); A.car.start(); for (let i = 0; i < 200; i++) A.step(1 / 40); for (let i = 0; i < 8; i++) A.car.kill({tipo: 'assalto', n: 'Lince'}, false); A.car.stop(); /* sem isso, a tela de resultado abre 1,5 s depois e cobre os botões */ return {xp: A.car.S.xp, resumo: A.car.resumo(), altura: A.C.altura, lente: A.C.lente}; });
   expect(r.xp).toBeGreaterThan(0); expect(r.resumo).not.toMatch(/undefined|NaN|null/);
   expect(r.altura).toBeGreaterThanOrEqual(.8); expect(r.lente).toBeLessThanOrEqual(95);
   await p.locator('#vb').click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible();
