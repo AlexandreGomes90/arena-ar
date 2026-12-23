@@ -101,7 +101,7 @@ export function stepFoe(b, dt) {
     net.fn = now + 160 + Math.random() * 520;
     tone(1000, 220, 0.1, 'sawtooth', 0.07, Math.random() * 2 - 1);
   }
-  const on = b.vis && b.held !== false && now - b.at < 700 && !b.down && now > (b.smoke || 0);
+  const on = b.vis && b.held !== false && now - b.at < Math.max(900, olho.ms * 3.5) && !b.down && now > (b.smoke || 0);
   b.dead = on ? 0 : 1;
   b.g.visible = on;
 }
@@ -180,7 +180,7 @@ export function glance(t) {
   olho.at = t;
   olho.busy = 1;
   olho.snap = {p: cam.position.clone(), q: cam.quaternion.clone(), i: pm.clone().invert(), m: pm};
-  const go = {px, w, h, id: ++olho.n},
+  const go = {px, w, h, id: ++olho.n, naMao: !!(E.foe && E.foe.held !== false && !E.foe.down && net.foe)},
     tr = [px.buffer],
     q = olho.want;
   if (q) {
@@ -211,7 +211,8 @@ export function found(f, s) {
   E.foe.cand = !!(f.cand || f.box);
   if (f.err) olho.last = f.err;
   if (!f.box) {
-    E.foe.vis = false;
+    // Uma falha isolada não apaga o rival: clarão do tiro e tremida derrubam uma imagem ou outra
+    if (performance.now() - E.foe.at > 450) E.foe.vis = false;
     return;
   }
   const [x0, y0, x1, y1] = f.box,
@@ -271,12 +272,16 @@ export function boxHit(o, d, b) {
       y = (v - B[1]) / (B[3] - B[1]);
     if (inHead(u, v) || (x > 0.1 && x < 0.9 && y > 0.2 && y < 0.88)) return [b.d, inHead(u, v)];
   }
+  // Folga para os lados: a imagem reconhecida tem uma fração de segundo, e o rival anda. Equivale a uns 12 cm
+  const folga = clamp(((0.12 * s.m.elements[0]) / (2 * b.d) / (c[2] - c[0])) * 128, 4, 16);
   for (const [i, j] of [
     [0, 0],
-    [3, 0],
-    [-3, 0],
-    [0, 3],
-    [0, -3],
+    [4, 0],
+    [-4, 0],
+    [0, 4],
+    [0, -4],
+    [folga, 0],
+    [-folga, 0],
   ]) {
     const x = Math.floor(X + i),
       y = Math.floor(Y + j);

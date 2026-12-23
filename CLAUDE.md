@@ -1,6 +1,6 @@
 # Arena AR
 
-Jogo de tiro no navegador do celular, em JavaScript puro com three.js 0.160. Três modos: carreira, treino livre e um contra um. A carreira e o treino rodam com a câmera (inimigos no lugar real) ou sem câmera (locais de combate prontos).
+Jogo de tiro no navegador do celular, em JavaScript puro com three.js 0.160. Quatro modos: carreira, treino livre, um contra um e em grupo (2 a 8 celulares). Todos menos o um contra um rodam com a câmera (inimigos no lugar real) ou sem câmera (locais de combate prontos).
 
 No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o que estiver no `main`.
 
@@ -22,7 +22,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `sala.js` | Conexão entre dois celulares por código de sala |
 | `conexao.html` | Página solta para testar a conexão |
 | `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
-| `testes/` | Testes automáticos: missões, câmera falsa, um contra um, progresso e telas |
+| `testes/` | Testes automáticos: missões, câmera falsa, um contra um, reconhecimento, em grupo, progresso e telas |
 | `.claude/agents/` | Equipe: pesquisador, construtor e juiz |
 | `docs/` | Passos por fase e ideias guardadas |
 
@@ -34,7 +34,7 @@ Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
 - Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
 - Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `inimigos`, `camera` (rastreio).
-- Telas e laço: `controles`, `painel`, `duelo`, `fluxo`, `calibracao`, `quadro`, `inicio`, `entrada`.
+- Telas e laço: `controles`, `painel`, `duelo`, `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
 
 Regras:
 

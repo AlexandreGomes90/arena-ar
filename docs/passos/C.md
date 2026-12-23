@@ -6,6 +6,9 @@ Meta: 7 de 10 duplas pedem revanche.
 - Sala por código, com servidores MQTT públicos e canal direto quando possível.
 - Reconhecimento de quem segura o celular, feito no aparelho.
 
+- Versão 17: um contra um aceita o rival sem ver o celular, quando ele está sozinho na imagem e o celular dele informa que está na mão. Antes, de longe ou com pouca luz, ninguém era marcado.
+- Versão 17: em grupo, de 2 a 8 celulares, cada um contra inimigos na própria tela. Disputa (pontos) ou Juntos (meta e vidas da turma).
+
 ## Falta
 - C1: teste com 10 pessoas.
 - C2: servidor próprio e placar decidido por ele.
@@ -13,3 +16,6 @@ Meta: 7 de 10 duplas pedem revanche.
 
 ## Decisões
 - A imagem da câmera nunca sai do aparelho.
+- Com mais de uma pessoa na imagem, só vale quem mostra o celular. Alguém meio escondido atrás de um móvel pode não ser contado: quem assiste fica atrás de quem joga.
+- Todos contra todos com a câmera fica de fora: o jogo não sabe quem é quem.
+- Em grupo, cada celular informa os próprios pontos. Serve para família; para prêmio ou ranking, precisa do servidor da C2.

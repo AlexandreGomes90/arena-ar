@@ -26,3 +26,17 @@ Tire o iPhone do modo silencioso e aumente o volume. Teste com e sem fone.
 - [ ] Tiro na cabeça tem um aviso diferente do tiro no corpo.
 - [ ] Na câmera, a marca de tiro fica no chão ou na parede certa e some.
 - [ ] No um contra um, os tiros do rival soam bem.
+
+## Versão 17: em grupo e um contra um
+Em grupo:
+- [ ] Cinco ou mais celulares entram com o mesmo código, no Wi-Fi e no 4G.
+- [ ] Disputa: o placar é igual em todos e a surpresa chega ao líder.
+- [ ] Juntos: a meta e as vidas são da turma toda.
+- [ ] Alguém bloqueia a tela no meio e volta.
+- [ ] À noite, sem câmera, funciona do mesmo jeito.
+
+Um contra um, só os dois na imagem:
+- [ ] De 2 a 5 metros, o contorno aparece em uns 2 segundos, dentro de casa e no quintal de dia.
+- [ ] Com o rival andando de lado devagar, o tiro conta.
+- [ ] Com outra pessoa à vista, sem celular, ela não é marcada.
+- [ ] Celular do rival na mesa: ele não é marcado.

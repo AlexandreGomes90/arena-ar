@@ -358,11 +358,15 @@ function tela() {
         ? MODOS[j.modo]
         : turma.dono
           ? v.length
-            ? 'Faltam: ' + (v.filter(q => !q.pronto).map(q => q.nome).join(', ') || 'ninguém')
+            ? v.some(q => !q.pronto)
+              ? 'Faltam: ' + v.filter(q => !q.pronto).map(q => q.nome).join(', ')
+              : 'Todos prontos. ' + MODOS[turma.modo]
             : 'Ninguém entrou ainda. Código ' + turma.codigo
           : 'Quem criou o grupo vai começar.',
     );
     $('tcomeca').hidden = !turma.dono || !!conta || !v.length;
+    $('ttroca').hidden = !turma.dono || !!conta;
+    put('ttroca', turma.modo === 'disputa' ? 'Mudar para Juntos' : 'Mudar para Disputa');
   }
   const mostra = on && E.run && turma.jogando;
   $('tplaca').hidden = !mostra;
@@ -380,6 +384,7 @@ function tela() {
 export function setTurma(on) {
   E.turma = on ? turma : null;
   $('vg').setAttribute('aria-pressed', on);
+  if (on) $('intro').hidden = true;
   if (on) {
     $('vb').setAttribute('aria-pressed', false);
     $('tnome').value = $('tnome').value || turma.nome;
@@ -415,6 +420,10 @@ for (const m in MODOS)
     turma.modo = m;
     tela();
   };
+$('ttroca').onclick = () => {
+  turma.modo = turma.modo === 'disputa' ? 'juntos' : 'disputa';
+  tela();
+};
 $('tcomeca').onclick = () => {
   toca('por', {vol: 0.5});
   comeca(turma.modo);

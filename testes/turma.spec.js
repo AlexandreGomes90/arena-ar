@@ -30,7 +30,7 @@ test('Disputa com três: placar comum, surpresa para o líder e o mesmo resultad
   expect(await b.evaluate(() => window.arena.turma.pontos)).toBe(0);
 });
 test('Juntos: soma dos abates vence, soma das quedas perde', async ({jogo}) => {
-  const [ps] = await grupo(jogo, ['Ana', 'Bia']), [a, b] = ps; await joga(ps); await a.evaluate(() => document.getElementById('tjuntos').click()); await a.locator('#tcomeca').click();
+  const [ps] = await grupo(jogo, ['Ana', 'Bia']), [a, b] = ps; await joga(ps); await a.locator('#ttroca').click(); await a.locator('#tcomeca').click(); await expect(b.locator('#ttexto')).toContainText('Juntos');
   for (const p of ps) await jogando(p); await abate(a, 12); await abate(b, 12);
   for (const p of ps) await expect(p.locator('#fim h2')).toHaveText('Vocês venceram');
   await a.locator('#fim button').first().click(); for (const p of ps) await jogando(p);

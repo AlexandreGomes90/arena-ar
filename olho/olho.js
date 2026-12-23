@@ -22,6 +22,8 @@ let det = null,
 })().catch(e => postMessage({err: String((e && e.message) || e).slice(0, 120)}));
 // Amostra com interpolação um retângulo da imagem para um tensor. rot: 0 normal, 1 girado para a direita, 2 para a esquerda
 function sample(px, w, h, r, W, H, stride, a, order, k, rot = 0) {
+  const teto = 255 * k;
+  k *= ganho;
   const n = a.length / 3,
     rw = (r[2] - r[0]) * w,
     rh = (r[3] - r[1]) * h;
@@ -46,11 +48,15 @@ function sample(px, w, h, r, W, H, stride, a, order, k, rot = 0) {
         o = y * stride + x;
       for (let c = 0; c < 3; c++) {
         const q = order[c];
-        a[o + c * n] =
-          ((px[A + q] * (1 - u) + px[B + q] * u) * (1 - v) + (px[C + q] * (1 - u) + px[D + q] * u) * v) * k;
+        a[o + c * n] = Math.min(
+          teto,
+          ((px[A + q] * (1 - u) + px[B + q] * u) * (1 - v) + (px[C + q] * (1 - u) + px[D + q] * u) * v) * k,
+        );
       }
     }
 }
+// Nota mínima para contar alguém na imagem; para virar alvo, a nota é maior
+const DUVIDA = 0.12;
 // Pessoas numa região da imagem. Quem está deitado só é bem reconhecido com a imagem girada
 async function people(px, w, h, mode) {
   const full = mode === 'full',
@@ -73,7 +79,7 @@ async function people(px, w, h, mode) {
   for (let i = 0; i < grid.length; i++) {
     const k = i * 85,
       sc = d[k + 4] * d[k + 5];
-    if (sc < 0.3) continue;
+    if (sc < DUVIDA) continue;
     const [gx, gy, s] = grid[i],
       cx = (d[k] + gx) * s,
       cy = (d[k + 1] + gy) * s,
@@ -87,6 +93,19 @@ async function people(px, w, h, mode) {
   }
   return all;
 }
+// Quanto do retângulo menor cai dentro do outro: junta as várias marcas da mesma pessoa
+const dentro = (a, b) => {
+  const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]),
+    h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
+  return w <= 0 || h <= 0 ? 0 : (w * h) / Math.min((a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1]));
+};
+// Só uma pessoa de tamanho relevante: quem está bem ao fundo não conta
+const unica = l => {
+  const f = [];
+  for (const b of [...l].sort((a, b) => b[4] - a[4])) if (!f.some(c => dentro(b, c) > 0.5)) f.push(b);
+  const m = Math.max(0, ...f.map(b => b[3] - b[1]));
+  return f.filter(b => b[3] - b[1] > m * 0.4).length === 1;
+};
 const iou = (a, b) => {
   const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]),
     h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]);
@@ -130,10 +149,23 @@ async function check(hi, lie) {
   }
   return {person, phone, at};
 }
+// Imagem escura: clareia antes de procurar. Casa com luz fraca ou quintal à noite
+let ganho = 1;
+function claridade(px) {
+  let s = 0,
+    n = 0;
+  for (let i = 0; i < px.length; i += 164) {
+    s += px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11;
+    n++;
+  }
+  ganho = Math.min(3.2, Math.max(1, 95 / Math.max(8, s / n)));
+}
+let sozinho = false, // só uma pessoa na imagem
+  desde = 0; // há quanto tempo a mesma pessoa é seguida
 let phoneAt = 0,
   hint = 0,
   hintV = 0,
-  gone = 0,
+  gone = -1e4,
   detMs = 60,
   turn = 0,
   mode = 'full',
@@ -207,7 +239,7 @@ function region(b, w, h) {
     Math.min(1, b[1] + Math.min(y * 0.75, (x * 1.6 * w) / h)),
   ];
 }
-onmessage = async ({data: {px, w, h, id, hi, rect}}) => {
+onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
   const t0 = performance.now(),
     reply = (o, tr) => postMessage({id, ms: Math.round(performance.now() - t0), ...o}, tr || []),
     none = () => {
@@ -217,12 +249,15 @@ onmessage = async ({data: {px, w, h, id, hi, rect}}) => {
       reply({});
     };
   if (!seg) return none();
+  claridade(px);
   try {
     const lie = box && (box[2] - box[0]) * w > (box[3] - box[1]) * h * 1.15;
     if (!box) {
       mode = MODES[turn++ % 4];
       let best = null;
-      for (const b of await people(px, w, h, mode)) {
+      const todos = await people(px, w, h, mode);
+      sozinho = unica(todos);
+      for (const b of todos) {
         const k = b[4] + Math.min(0.3, (b[3] - b[1]) * 0.3);
         if (b[4] >= 0.42 && (!best || k > best.k)) best = {k, b};
       }
@@ -234,6 +269,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect}}) => {
         stick = false;
         side = 0;
         spot = null;
+        desde = t0;
       }
       body = best.b.slice(0, 4);
       box = body.slice();
@@ -242,9 +278,11 @@ onmessage = async ({data: {px, w, h, id, hi, rect}}) => {
       bodyAt = performance.now();
     } else if (t0 - bodyAt > (lie ? Math.max(600, detMs * 4) : Math.max(1500, detMs * 8))) {
       let best = null;
-      for (const b of await people(px, w, h, mode)) {
+      const todos = await people(px, w, h, mode);
+      sozinho = unica(todos);
+      for (const b of todos) {
         const o = iou(b, box);
-        if (o > 0.2 && (!best || o + b[4] > best.k)) best = {k: o + b[4], b};
+        if (b[4] >= 0.3 && o > 0.2 && (!best || o + b[4] > best.k)) best = {k: o + b[4], b};
       }
       bodyAt = performance.now();
       if (best) {
@@ -274,7 +312,8 @@ onmessage = async ({data: {px, w, h, id, hi, rect}}) => {
       if (!lie && (r.person >= 0.35 || ok)) miss = 0;
     }
     const now = performance.now(),
-      armed = phoneAt && now - phoneAt < HOLD,
+      // De longe ou no escuro o celular não aparece. Se o do rival está na mão e só há uma pessoa na imagem, seguida há 1,5 s, é ela
+      armed = (phoneAt && now - phoneAt < HOLD) || (naMao && sozinho && now - desde > 1500),
       gap = phoneAt && now - phoneAt < 2500 ? Math.max(700, detMs * 6) : Math.max(120, detMs),
       ask = now - lastDet > gap ? region(box, w, h) : null;
     if (!armed) return reply({cand: 1, want: region(box, w, h)});
