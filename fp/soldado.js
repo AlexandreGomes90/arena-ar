@@ -1,7 +1,7 @@
 // Inimigos: soldado realista (Microsoft Rocketbox, MIT) segurando as mesmas armas do jogador.
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {makeArms, VIEW, ADD} from './fp.js?v=18';
+import {makeArms, VIEW, ADD} from './fp.js?v=19';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro

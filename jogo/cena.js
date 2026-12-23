@@ -1,7 +1,7 @@
 // Cena 3D: desenho, luzes e a sala virtual
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {$, V} from './base.js?v=18';
+import {$, V} from './base.js?v=19';
 
 export const HX = 5,
   HZ = 4.5,
@@ -16,6 +16,7 @@ try {
 R.setPixelRatio(Math.min(devicePixelRatio, 2));
 R.shadowMap.enabled = true;
 R.shadowMap.type = T.PCFSoftShadowMap;
+R.shadowMap.autoUpdate = false; // quem pede a sombra é o draw, em jogo/quadro.js
 $('view').append(R.domElement);
 R.toneMapping = T.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.05;

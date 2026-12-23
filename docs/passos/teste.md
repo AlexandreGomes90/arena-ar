@@ -48,3 +48,11 @@ Um contra um, só os dois na imagem:
 - [ ] Granadeiro (Cerco e Titã): dá para ver e ouvir o aviso, e dá tempo de acertar nele ou na granada.
 - [ ] Cerco e Titã no Recruta: difíceis, mas dá para vencer em poucas tentativas.
 - [ ] No Soldado: a derrota parece justa.
+
+## Versão 19: sem travar
+Resultado do teste de 23/12 na 18, iPhone, com câmera: sete congelamentos de 0,4 a 1,9 s nos primeiros 15 s da missão, depois perto de 26 quadros por segundo; o aviso de falta de espaço levou o jogador para a rua.
+Abra o endereço com `#medir` no fim para ver o medidor.
+- [ ] Primeiro contato com câmera: nenhum congelamento na chegada do primeiro inimigo, no primeiro tiro e na primeira queda.
+- [ ] Print do medidor no fim da missão.
+- [ ] A missão termina sem precisar sair do lugar.
+- [ ] A imagem continua nítida o bastante.

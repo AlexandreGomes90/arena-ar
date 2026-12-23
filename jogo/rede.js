@@ -1,7 +1,7 @@
 // Um contra um: fila de eventos para o outro celular
-import {clamp} from './base.js?v=18';
-import {E} from './estado.js?v=18';
-import {C} from './ajustes.js?v=18';
+import {clamp} from './base.js?v=19';
+import {E} from './estado.js?v=19';
+import {C} from './ajustes.js?v=19';
 
 export const net = {room: null, ready: false, foe: null, out: [], n: 0, seen: 0, sent: 0, state: 'off'};
 export const rd = v => Math.round(v * 100) / 100,
@@ -18,7 +18,7 @@ export const send = e => {
 export function tell(o) {
   if (E.duel && o.impact) send({t: 'g'});
 }
-export const LOCAL = ['local', 'leitura', 'altura', 'lente', 'escuro'];
+export const LOCAL = ['local', 'leitura', 'altura', 'lente', 'escuro', 'medidor'];
 export function sendCfg() {
   send({t: 'c', c: Object.fromEntries(Object.entries(C).filter(([k]) => !LOCAL.includes(k)))});
 }

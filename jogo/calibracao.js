@@ -1,19 +1,20 @@
 // Leitura do ambiente e medição manual
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=18';
-import {E, P, xr} from './estado.js?v=18';
-import {C} from './ajustes.js?v=18';
-import {L, B, arG, lineM} from './cena.js?v=18';
-import {tone} from './som.js?v=18';
-import {say} from './interface.js?v=18';
-import {net} from './rede.js?v=18';
-import {ori} from './reconhecimento.js?v=18';
-import {campo, seenYaw, cloud, readEnv} from './ambiente.js?v=18';
-import {ground} from './granadas.js?v=18';
-import {rest, ai} from './inimigos.js?v=18';
-import {size} from './camera.js?v=18';
-import {drop} from './controles.js?v=18';
-import {home, clean, place} from './fluxo.js?v=18';
+import {$, V, clamp} from './base.js?v=19';
+import {E, P, xr} from './estado.js?v=19';
+import {C} from './ajustes.js?v=19';
+import {L, B, arG, lineM} from './cena.js?v=19';
+import {tone} from './som.js?v=19';
+import {say} from './interface.js?v=19';
+import {net} from './rede.js?v=19';
+import {ori} from './reconhecimento.js?v=19';
+import {campo, seenYaw, cloud, readEnv} from './ambiente.js?v=19';
+import {ground} from './granadas.js?v=19';
+import {rest, ai} from './inimigos.js?v=19';
+import {size} from './camera.js?v=19';
+import {aquece, falta} from './aquece.js?v=19';
+import {drop} from './controles.js?v=19';
+import {home, clean, place} from './fluxo.js?v=19';
 
 function grid() {
   const w = [];
@@ -49,11 +50,19 @@ export function scan() {
   $('hud').classList.add('cal');
   $('cal').hidden = false;
   $('calh').textContent = 'Lendo o ambiente';
-  $('calp').textContent = 'Aponte para o chão e os móveis e mova o celular devagar.';
+  $('calp').textContent =
+    'Fique longe de rua, escada e piscina. Aponte para o chão e os móveis e mova o celular devagar.';
   $('calskip').hidden = true;
   $('calok').className = 'main';
   $('calok').textContent = 'Começar';
+  aquece();
 }
+// Enquanto o preparo não termina, o botão diz quanto falta
+export const preparo = () => {
+  const n = falta(),
+    t = n ? `Começar (preparando ${Math.round((1 - n / aquece.total) * 100)}%)` : 'Começar';
+  if (E.cal === 'ler' && $('calok').textContent !== t) $('calok').textContent = t;
+};
 export function begin() {
   drop();
   clean();
@@ -70,6 +79,7 @@ export function begin() {
   P.gcool = 0;
   net.ready = true;
   size();
+  aquece();
   say('Aponte a câmera para o rival', 2.6);
 }
 export function startXRgame() {
@@ -78,6 +88,7 @@ export function startXRgame() {
   $('hud').classList.remove('cal');
   cloud.visible = C.leitura;
   readEnv(true);
+  campo.base = [P.p.x, P.p.z];
   place();
   if (!E.car.on) say('Eles vêm de todos os lados', 2.2);
 }

@@ -1,14 +1,14 @@
 // Itens de campo da carreira: kit de vida, colete e munição. Pega apontando a câmera por 1 segundo, sem andar
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=18';
-import {E, P, xr} from './estado.js?v=18';
-import {G, ARM, mags} from './ajustes.js?v=18';
-import {scene, B, L} from './cena.js?v=18';
-import {fp} from './carga.js?v=18';
-import {tone, toca, panTo} from './som.js?v=18';
-import {clear} from './colisao.js?v=18';
-import {say} from './interface.js?v=18';
-import {campo} from './ambiente.js?v=18';
+import {$, V, clamp} from './base.js?v=19';
+import {E, P, xr} from './estado.js?v=19';
+import {G, ARM, mags} from './ajustes.js?v=19';
+import {scene, B, L} from './cena.js?v=19';
+import {fp} from './carga.js?v=19';
+import {tone, toca, panTo} from './som.js?v=19';
+import {clear} from './colisao.js?v=19';
+import {say} from './interface.js?v=19';
+import {campo} from './ambiente.js?v=19';
 
 export const ITEM = {
   kit: {n: 'Kit de vida', cor: 0x4fd07a, d: '+40 de vida', i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},
@@ -52,7 +52,7 @@ for (const k in ITEM) {
 }
 const caixaG = new T.BoxGeometry(0.34, 0.34, 0.34),
   anelG = new T.RingGeometry(0.24, 0.29, 36);
-function corpo(k) {
+export function corpo(k) {
   const g = new T.Group(),
     m = new T.Mesh(caixaG, new T.MeshBasicMaterial({map: figura[k], transparent: true})),
     a = new T.Mesh(

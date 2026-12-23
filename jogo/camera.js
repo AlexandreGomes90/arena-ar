@@ -1,12 +1,12 @@
 // Lente, pose, tamanho da tela e rastreio de posição
-import {$, V, clamp} from './base.js?v=18';
-import {E, P, xr, liga} from './estado.js?v=18';
-import {C} from './ajustes.js?v=18';
-import {R, cam} from './cena.js?v=18';
-import {fp} from './carga.js?v=18';
-import {locais} from './lugares.js?v=18';
-import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=18';
-import {luz} from './ambiente.js?v=18';
+import {$, V, clamp} from './base.js?v=19';
+import {E, P, xr, liga} from './estado.js?v=19';
+import {C} from './ajustes.js?v=19';
+import {R, cam} from './cena.js?v=19';
+import {fp} from './carga.js?v=19';
+import {locais} from './lugares.js?v=19';
+import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=19';
+import {luz} from './ambiente.js?v=19';
 
 const step0 = {g: 9.8, e: 0};
 // Passos: energia do balanço do aparelho, para a arma acompanhar quem anda
@@ -76,7 +76,7 @@ export function size() {
   if (xr.on) {
     cam.aspect = innerWidth / innerHeight;
     const c = $('xrc'),
-      k = Math.min(devicePixelRatio, 2);
+      k = Math.min(devicePixelRatio, Math.max(1.3, NITIDEZ[ritmo.nv]));
     c.width = innerWidth * k;
     c.height = innerHeight * k;
     return;
@@ -86,22 +86,28 @@ export function size() {
   cam.updateProjectionMatrix();
 }
 addEventListener('resize', size);
-// Se o aparelho não acompanhar, corta resolução e reflexos por conta própria
+// Se o aparelho não acompanhar, corta resolução e reflexos por conta própria. Vale com câmera e sem
+export const NITIDEZ = [2, 1.6, 1.3, 1];
 export const ritmo = {
   n: 0,
   t: 0,
+  lentos: 0,
   nv: 0,
+  // dt: tempo real entre dois quadros, em segundos
   step(dt) {
-    if (dt > 0.12) return;
+    if (!(dt > 0) || dt > 0.6) return; // voltou de outra aba
     ritmo.n++;
     ritmo.t += dt;
-    if (ritmo.t < 2.5) return;
-    const m = ritmo.t / ritmo.n;
-    ritmo.n = ritmo.t = 0;
-    if (m < 0.029 || ritmo.nv >= 3) return;
+    if (dt > 0.042) ritmo.lentos++;
+    if (ritmo.t < (ritmo.nv ? 2.5 : 1.5)) return;
+    const m = ritmo.t / ritmo.n,
+      falhas = ritmo.lentos / ritmo.n;
+    ritmo.n = ritmo.t = ritmo.lentos = 0;
+    // 30 por segundo sem falhas é teto do aparelho (Pouca Energia ou câmera), não falta de força: um corte leve e chega
+    const fixo = m < 0.0355 && falhas < 0.12;
+    if (m < 0.029 || (fixo && ritmo.nv) || ritmo.nv >= 3) return;
     ritmo.nv++;
-    const d = [2, 1.6, 1.3, 1][ritmo.nv];
-    R.setPixelRatio(Math.min(devicePixelRatio, d));
+    R.setPixelRatio(Math.min(devicePixelRatio, NITIDEZ[ritmo.nv]));
     size();
     if (ritmo.nv > 1) for (const k in locais.vivos) locais.vivos[k].leve();
   },
@@ -148,7 +154,7 @@ export async function startXR() {
     const c = $('xrc');
     c.hidden = false;
     xr.live = true;
-    const k = Math.min(devicePixelRatio, 2);
+    const k = Math.min(devicePixelRatio, Math.max(1.3, NITIDEZ[ritmo.nv]));
     c.width = innerWidth * k;
     c.height = innerHeight * k;
     return await new Promise(res => {
@@ -198,7 +204,10 @@ export async function startXR() {
             xr.st = y.trackingStatus;
             xr.why = y.trackingReason;
             if (y.worldPoints && y.trackingStatus !== 'LIMITED')
-              for (const w of y.worldPoints) xr.pts.set(w.id, w.position);
+              for (const w of y.worldPoints) {
+                xr.pts.delete(w.id); // volta para o fim da fila: o mais novo fica por último
+                xr.pts.set(w.id, w.position);
+              }
           },
           onRender: () => {
             if (xr.on) {

@@ -1,20 +1,20 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=18';
-import {PERTO} from '../campo.js?v=18';
-import {$, V, clamp, eye, rnd} from './base.js?v=18';
-import {E, P, things, bots, xr, liga} from './estado.js?v=18';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=18';
-import {scene, cam, proj} from './cena.js?v=18';
-import {tone, panTo, toca} from './som.js?v=18';
-import {clear, sees, push} from './colisao.js?v=18';
-import {say} from './interface.js?v=18';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=18';
-import {kit} from './modelos.js?v=18';
-import {stepFoe} from './reconhecimento.js?v=18';
-import {boom, nadeBody} from './granadas.js?v=18';
-import {hurtMe, hurtBot} from './dano.js?v=18';
-import {aviso, luz, campo, corB} from './ambiente.js?v=18';
+import {ADD} from '../fp/fp.js?v=19';
+import {PERTO} from '../campo.js?v=19';
+import {$, V, clamp, eye, rnd} from './base.js?v=19';
+import {E, P, things, bots, xr, liga} from './estado.js?v=19';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=19';
+import {scene, cam, proj} from './cena.js?v=19';
+import {tone, panTo, toca} from './som.js?v=19';
+import {clear, sees, push} from './colisao.js?v=19';
+import {say} from './interface.js?v=19';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=19';
+import {kit} from './modelos.js?v=19';
+import {stepFoe} from './reconhecimento.js?v=19';
+import {boom, nadeBody} from './granadas.js?v=19';
+import {hurtMe, hurtBot} from './dano.js?v=19';
+import {aviso, luz, campo, corB} from './ambiente.js?v=19';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],

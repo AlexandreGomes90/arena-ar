@@ -1,5 +1,5 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
-import {P, E} from './estado.js?v=18';
+import {P, E} from './estado.js?v=19';
 
 export const DEF = {
   exDano: 60,
@@ -16,6 +16,7 @@ export const DEF = {
   deRaio: 8,
   alcance: 12,
   leitura: false,
+  medidor: false,
   altura: 1.4,
   lente: 64,
   andar: 1.2,
@@ -53,6 +54,7 @@ export const FORM = [
     ['infinito', 'Equipamento infinito'],
     ['revidam', 'Adversários atiram de volta'],
     ['escuro', 'Flash escuro em vez de branco'],
+    ['medidor', 'Mostrar desempenho na tela'],
   ],
 ];
 export const C = {...DEF};

@@ -1,19 +1,21 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=18';
-import {$, V, clamp} from './base.js?v=18';
-import {E, P, xr, liga} from './estado.js?v=18';
-import {C} from './ajustes.js?v=18';
-import {scene, L, B, lineM} from './cena.js?v=18';
-import {fp} from './carga.js?v=18';
-import {say} from './interface.js?v=18';
+import {createField} from '../campo.js?v=19';
+import {$, V, clamp} from './base.js?v=19';
+import {E, P, xr, liga} from './estado.js?v=19';
+import {C} from './ajustes.js?v=19';
+import {scene, L, B, lineM} from './cena.js?v=19';
+import {fp} from './carga.js?v=19';
+import {say} from './interface.js?v=19';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
   aviso.t = E.time;
   say(
     campo.perfil.lido
-      ? 'Sem espaço livre aqui. Vá para um canto ou para uma área aberta'
+      ? Math.hypot(P.p.x - campo.base[0], P.p.z - campo.base[1]) > 2
+        ? 'Sem espaço livre aqui. Volte para onde você começou'
+        : 'Sem espaço livre aqui. Gire devagar, no mesmo lugar'
       : 'Sem espaço livre à vista. Aponte para o chão e para os objetos em volta',
     3,
   );
@@ -26,16 +28,26 @@ export const luz = {
   m: 0.5,
   c: new T.Color(1, 1, 1),
   t: 0,
-  cv: document.createElement('canvas'),
+  cv: null,
+  meio: null,
   read(src, now) {
-    if (now - luz.t < 300) return;
+    if (now - luz.t < 600) return;
     luz.t = now;
     try {
-      const v = luz.cv;
-      v.width = luz.w;
-      v.height = luz.h;
-      const x = v.getContext('2d', {willReadFrequently: true});
-      x.drawImage(src, 0, 0, luz.w, luz.h);
+      if (!luz.cv) {
+        const tela = (w, h, o) => {
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          return c.getContext('2d', o);
+        };
+        luz.meio = tela(288, 144);
+        luz.cv = tela(luz.w, luz.h, {willReadFrequently: true});
+      }
+      // Reduz primeiro na placa de vídeo. Ler direto da tela cheia obriga o celular a copiar a imagem inteira e trava o quadro
+      luz.meio.drawImage(src, 0, 0, 288, 144);
+      const x = luz.cv;
+      x.drawImage(luz.meio.canvas, 0, 0, luz.w, luz.h);
       const p = x.getImageData(0, 0, luz.w, luz.h).data;
       let R = 0,
         G = 0,
@@ -79,7 +91,7 @@ export const luz = {
     return clamp(0.16 + Math.pow(l, 1.1) * 2.6, 0.3, 1.6);
   },
 };
-export const campo = createField(),
+export const campo = Object.assign(createField(), {base: [0, 0]}), // base: onde a pessoa estava ao começar
   corB = new T.Color();
 // Leitura automática: os pontos que o rastreio enxerga viram uma grade de obstáculos
 export const CELL = 0.4,
@@ -94,15 +106,33 @@ export const ambienteTexto = () => {
     m = v => v.toFixed(1).replace('.', ',');
   return q.tipo === 'fechado'
     ? q.lido
-      ? 'Aqui não cabe inimigo: vá para um canto ou para uma área aberta.'
+      ? 'Aqui não cabe inimigo. Escolha outro lugar livre, longe da rua.'
       : 'Ainda não vi espaço livre: aponte para o chão e para os objetos em volta.'
     : `${{pequeno: 'Lugar pequeno', médio: 'Lugar médio', aberto: 'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`;
 };
+// Os pontos lidos se acumulam enquanto a pessoa anda. Passou do limite, fica o mais novo de cada cubinho, e some o que está longe demais para importar
+const TETO = 5000;
+let folga = TETO;
+export function enxuga(pts, x, z) {
+  if (pts.size <= folga) return;
+  for (const lado of [0.1, 0.16, 0.25]) {
+    const cubos = new Set();
+    for (const [id, p] of [...pts].reverse()) {
+      const k =
+        Math.round(p.x / lado) * 73856093 + Math.round(p.y / lado) * 19349663 + Math.round(p.z / lado) * 83492791;
+      if (cubos.has(k) || p.y > 2.3 || Math.hypot(p.x - x, p.z - z) > 14) pts.delete(id);
+      else cubos.add(k);
+    }
+    if (pts.size <= TETO) break;
+  }
+  folga = Math.max(TETO, pts.size * 1.3);
+}
 export function readEnv(force) {
   if (!xr.on || E.duel) return;
   const now = performance.now();
   if (!force && now - (xr.last || 0) < 900) return;
   xr.last = now;
+  enxuga(xr.pts, P.p.x, P.p.z);
   const pts = [...xr.pts.values()];
   cloud.visible = E.cal === 'ler';
   if (cloud.visible)

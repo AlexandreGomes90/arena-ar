@@ -1,24 +1,26 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=18';
-import {E, P, things, bots, xr, liga} from './estado.js?v=18';
-import {C, ARM, mags, refill} from './ajustes.js?v=18';
-import {R, scene, cam, proj} from './cena.js?v=18';
-import {fp} from './carga.js?v=18';
-import {tone, toca} from './som.js?v=18';
-import {clear, inSmoke, push} from './colisao.js?v=18';
-import {say, last, put, paused} from './interface.js?v=18';
-import {gun, views, held} from './modelos.js?v=18';
-import {furos} from './lugares.js?v=18';
-import {net} from './rede.js?v=18';
-import {olho, glance, boxHit} from './reconhecimento.js?v=18';
-import {shoot, naFaixa} from './armas.js?v=18';
-import {luz, seenYaw, readEnv} from './ambiente.js?v=18';
-import {inf, preview, stepThings} from './granadas.js?v=18';
-import {stepItens, hudItens, campoItens} from './itens.js?v=18';
-import {stepBots, lz} from './inimigos.js?v=18';
-import {lensFx, pose, ritmo} from './camera.js?v=18';
-import {netTick} from './duelo.js?v=18';
-import {home} from './fluxo.js?v=18';
+import {$, V, clamp, eye, chest} from './base.js?v=19';
+import {E, P, things, bots, xr, liga} from './estado.js?v=19';
+import {C, ARM, mags, refill} from './ajustes.js?v=19';
+import {R, scene, cam, proj} from './cena.js?v=19';
+import {fp} from './carga.js?v=19';
+import {tone, toca} from './som.js?v=19';
+import {clear, inSmoke, push} from './colisao.js?v=19';
+import {say, last, put, paused} from './interface.js?v=19';
+import {gun, views, held} from './modelos.js?v=19';
+import {furos} from './lugares.js?v=19';
+import {net} from './rede.js?v=19';
+import {olho, glance, boxHit} from './reconhecimento.js?v=19';
+import {shoot, naFaixa} from './armas.js?v=19';
+import {campo, luz, seenYaw, readEnv} from './ambiente.js?v=19';
+import {inf, preview, stepThings} from './granadas.js?v=19';
+import {guarda, mede} from './aquece.js?v=19';
+import {stepItens, hudItens, campoItens} from './itens.js?v=19';
+import {stepBots, lz} from './inimigos.js?v=19';
+import {lensFx, pose, ritmo} from './camera.js?v=19';
+import {netTick} from './duelo.js?v=19';
+import {home} from './fluxo.js?v=19';
+import {preparo} from './calibracao.js?v=19';
 
 export function step(dt) {
   E.time += dt;
@@ -72,6 +74,7 @@ export function step(dt) {
   E.frameN++;
   if (P.dir) P.dir[1] -= dt;
 }
+const longe = () => (xr.on && !E.duel ? Math.hypot(P.p.x - campo.base[0], P.p.z - campo.base[1]) : 0);
 const rc = $('radar').getContext('2d');
 function radar() {
   const c = rc,
@@ -115,6 +118,8 @@ function radar() {
     if (o.k === 'gb') dot(o.p.x, o.p.z, '#fff', 1);
     if (o.on > 0) dot(o.p.x, o.p.z, o.rem ? '#ff5a3c' : '#57e0c8');
   });
+  // Longe de onde começou: o ponto amarelo mostra o caminho de volta
+  if (longe() > 2) dot(campo.base[0], campo.base[1], '#ffc23d');
   if (campoItens.item) dot(campoItens.item.p.x, campoItens.item.p.z, '#4fd07a', 1);
   c.restore();
 }
@@ -225,7 +230,6 @@ export function draw(dt) {
         return v / (1 + v);
       };
     fp.ambient(f(c[0]), f(c[1]), f(c[2]));
-    if (E.run) ritmo.step(dt);
   }
   for (const m of furos)
     if (m.visible) {
@@ -255,11 +259,12 @@ export function draw(dt) {
   held.visible = !!(E.nade || E.aim);
   views.forEach((v, k) => (v.visible = !E.nade && !E.aim && k === E.cur));
   gun.rotation.x = gun.kick * 0.09 - (P.rel ? 0.5 : 0);
-  gun.visible = E.cal === null && !P.dead && !$('start').offsetParent;
   cam.updateMatrixWorld();
   preview();
-  const hold = E.cal === null && !P.dead && !$('start').offsetParent;
+  const hold = E.cal === null && !P.dead;
   gun.visible = false;
+  // Sombra em quadros alternados: metade do custo, sem diferença visível
+  R.shadowMap.needsUpdate = ++sombra % (ritmo.nv > 1 ? 4 : 2) === 0;
   R.render(scene, cam);
   const sc = hold && fp.scope;
   $('scope').hidden = !sc;
@@ -278,17 +283,22 @@ export function draw(dt) {
     R.render(fp.scene, fp.cam);
     R.autoClear = true;
   }
+  guarda();
 }
-let prev = 0;
+let prev = 0,
+  sombra = 0;
 export function frame(t) {
   requestAnimationFrame(frame);
   if (xr.on) return;
   tick(t);
 }
 function tick(t) {
-  const dt = Math.min(0.05, (t - prev) / 1000 || 0);
+  const real = (t - prev) / 1000 || 0,
+    dt = Math.min(0.05, real);
   prev = t;
   if (window.arenaStop) return;
+  if (E.run && E.cal !== 0 && !paused()) ritmo.step(real);
+  mede(real);
   netTick(t);
   if (E.run && E.duel && E.mode === 'ar' && E.cal === null && !paused()) glance(t);
   if (E.run && !E.duel && E.mode === 'ar' && !xr.on) luz.read($('video'), t);
@@ -299,11 +309,17 @@ function tick(t) {
       xr.warn = t;
       say('Rastreio fraco. Aponte para algo com mais detalhe', 2);
     }
+    // Quem joga olha para a tela, não para o chão: o jogo não pode deixar a pessoa ir parar na rua
+    if (E.run && E.cal === null && longe() > 5 && t - (xr.longe || 0) > 6000) {
+      xr.longe = t;
+      say('Volte para perto de onde você começou', 2.6);
+    }
   }
   if (E.run && E.cal !== null && !paused()) {
+    preparo();
     draw(dt);
   } else if (E.run && !paused()) {
-    let n = Math.ceil(dt / 0.017) || 1;
+    let n = Math.ceil(dt / 0.034) || 1;
     for (let i = 0; i < n; i++) step(dt / n);
     draw(dt);
     hud(dt);

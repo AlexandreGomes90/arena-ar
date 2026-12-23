@@ -35,12 +35,13 @@ Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
 - Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
 - Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `inimigos`, `camera` (rastreio).
-- Telas e laço: `controles`, `painel`, `duelo`, `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
+- Telas e laço: `controles`, `painel`, `duelo`, `aquece` (prepara a placa de vídeo e mede), `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
 
 Regras:
 
 - O que muda na partida e é escrito por mais de um arquivo fica em `E`, no `estado.js`.
 - Se um arquivo da base precisa chamar outro do topo, use `liga`, no `estado.js`. Nunca importe em círculo.
+- Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
 - Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 17`.
@@ -52,7 +53,7 @@ Regras:
 - Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
 - Inimigo aparece inteiro e só em espaço livre, nunca atrás de parede ou vidro.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
-- Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera.
+- Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera. Nunca mande procurar outro lugar no meio da partida: em 23/12/2026 isso levou o dono para a rua. O aviso é sempre voltar para onde começou.
 - Textos em português do Brasil, simples e curtos.
 - Recurso de terceiros só com licença que permita uso comercial, registrado em `fp/CREDITOS.md`.
 - O modo câmera contra inimigos usa o XR Engine da 8th Wall, com licença que restringe produto pago. Não crie cobrança que dependa dele.
