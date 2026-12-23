@@ -1,26 +1,26 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=19';
-import {E, P, things, bots, xr, liga} from './estado.js?v=19';
-import {C, ARM, mags, refill} from './ajustes.js?v=19';
-import {R, scene, cam, proj} from './cena.js?v=19';
-import {fp} from './carga.js?v=19';
-import {tone, toca} from './som.js?v=19';
-import {clear, inSmoke, push} from './colisao.js?v=19';
-import {say, last, put, paused} from './interface.js?v=19';
-import {gun, views, held} from './modelos.js?v=19';
-import {furos} from './lugares.js?v=19';
-import {net} from './rede.js?v=19';
-import {olho, glance, boxHit} from './reconhecimento.js?v=19';
-import {shoot, naFaixa} from './armas.js?v=19';
-import {campo, luz, seenYaw, readEnv} from './ambiente.js?v=19';
-import {inf, preview, stepThings} from './granadas.js?v=19';
-import {guarda, mede} from './aquece.js?v=19';
-import {stepItens, hudItens, campoItens} from './itens.js?v=19';
-import {stepBots, lz} from './inimigos.js?v=19';
-import {lensFx, pose, ritmo} from './camera.js?v=19';
-import {netTick} from './duelo.js?v=19';
-import {home} from './fluxo.js?v=19';
-import {preparo} from './calibracao.js?v=19';
+import {$, V, clamp, eye, chest} from './base.js?v=20';
+import {E, P, things, bots, xr, liga} from './estado.js?v=20';
+import {C, ARM, mags, refill} from './ajustes.js?v=20';
+import {R, scene, cam, proj} from './cena.js?v=20';
+import {fp} from './carga.js?v=20';
+import {tone, toca} from './som.js?v=20';
+import {clear, inSmoke, push} from './colisao.js?v=20';
+import {say, last, put, paused} from './interface.js?v=20';
+import {gun, views, held} from './modelos.js?v=20';
+import {furos} from './lugares.js?v=20';
+import {net} from './rede.js?v=20';
+import {olho, glance, boxHit} from './reconhecimento.js?v=20';
+import {shoot, naFaixa} from './armas.js?v=20';
+import {campo, luz, readEnv} from './ambiente.js?v=20';
+import {inf, preview, stepThings} from './granadas.js?v=20';
+import {guarda, mede} from './aquece.js?v=20';
+import {stepItens, hudItens, campoItens} from './itens.js?v=20';
+import {stepBots, lz} from './inimigos.js?v=20';
+import {lensFx, pose, ritmo} from './camera.js?v=20';
+import {netTick} from './duelo.js?v=20';
+import {home} from './fluxo.js?v=20';
+import {preparo, sozinho} from './calibracao.js?v=20';
 
 export function step(dt) {
   E.time += dt;
@@ -303,7 +303,6 @@ function tick(t) {
   if (E.run && E.duel && E.mode === 'ar' && E.cal === null && !paused()) glance(t);
   if (E.run && !E.duel && E.mode === 'ar' && !xr.on) luz.read($('video'), t);
   if (xr.on) {
-    seenYaw.add(Math.floor(((((P.yaw / Math.PI / 2) % 1) + 1) % 1) * 12));
     readEnv();
     if (!E.duel && E.cal === null && xr.st === 'LIMITED' && t - (xr.warn || 0) > 4000) {
       xr.warn = t;
@@ -317,6 +316,7 @@ function tick(t) {
   }
   if (E.run && E.cal !== null && !paused()) {
     preparo();
+    sozinho(dt);
     draw(dt);
   } else if (E.run && !paused()) {
     let n = Math.ceil(dt / 0.034) || 1;

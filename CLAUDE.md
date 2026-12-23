@@ -45,7 +45,7 @@ Regras:
 - Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
-- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 17`.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 21`.
 
 ## Regras
 
@@ -55,6 +55,8 @@ Regras:
 - Inimigo aparece inteiro e só em espaço livre, nunca atrás de parede ou vidro.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
 - Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera. Nunca mande procurar outro lugar no meio da partida: em 23/12/2026 isso levou o dono para a rua. O aviso é sempre voltar para onde começou.
+- A leitura do lugar é contínua e a partida começa sozinha. Não crie etapa em que a pessoa precise parar para ler o lugar.
+- Falha de leitura não pode esconder inimigo por mais de 3 segundos, nem deixar escudo preso: em 23/12/2026 isso fez o Titã parecer imortal. `testes/lugares.spec.js` confere.
 - Textos em português do Brasil, simples e curtos.
 - Recurso de terceiros só com licença que permita uso comercial, registrado em `fp/CREDITOS.md`.
 - O modo câmera contra inimigos usa o XR Engine da 8th Wall, com licença que restringe produto pago. Não crie cobrança que dependa dele.

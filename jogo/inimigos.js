@@ -1,20 +1,20 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=19';
-import {PERTO} from '../campo.js?v=19';
-import {$, V, clamp, eye, rnd} from './base.js?v=19';
-import {E, P, things, bots, xr, liga} from './estado.js?v=19';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=19';
-import {scene, cam, proj} from './cena.js?v=19';
-import {tone, panTo, toca} from './som.js?v=19';
-import {clear, sees, push} from './colisao.js?v=19';
-import {say} from './interface.js?v=19';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=19';
-import {kit} from './modelos.js?v=19';
-import {stepFoe} from './reconhecimento.js?v=19';
-import {boom, nadeBody} from './granadas.js?v=19';
-import {hurtMe, hurtBot} from './dano.js?v=19';
-import {aviso, luz, campo, corB} from './ambiente.js?v=19';
+import {ADD} from '../fp/fp.js?v=20';
+import {PERTO} from '../campo.js?v=20';
+import {$, V, clamp, eye, rnd} from './base.js?v=20';
+import {E, P, things, bots, xr, liga} from './estado.js?v=20';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=20';
+import {scene, cam, proj} from './cena.js?v=20';
+import {tone, panTo, toca} from './som.js?v=20';
+import {clear, sees, push} from './colisao.js?v=20';
+import {say} from './interface.js?v=20';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=20';
+import {kit} from './modelos.js?v=20';
+import {stepFoe} from './reconhecimento.js?v=20';
+import {boom, nadeBody} from './granadas.js?v=20';
+import {hurtMe, hurtBot} from './dano.js?v=20';
+import {aviso, luz, campo, corB} from './ambiente.js?v=20';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
@@ -98,7 +98,8 @@ export function wake(b, at) {
     return null;
   }
   b.fora = false;
-  b.ruim = 0;
+  b.ruim = b.sumido = 0;
+  b.firme = null;
   const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0;
   Object.assign(b, {
     off: false,
@@ -516,9 +517,33 @@ export function stepBots(dt) {
           b.p.z = oz;
           b.gt = Math.min(b.gt, 0.3);
         }
-        const ruim = mau(b.p);
+        let ruim = mau(b.p);
+        // A leitura falha por alguns segundos e diz que não há espaço em lugar nenhum. Sumir com ele aqui fazia o Titã parecer imortal.
+        // Se a pessoa não saiu do lugar, ele fica parado no último ponto provado como livre, visível e levando tiro
+        if (!ruim && !lost) b.firme = {x: b.p.x, z: b.p.z, px: P.p.x, pz: P.p.z, t: E.time};
+        else if (ruim && !lost && b.firme) {
+          const q = b.firme;
+          if (
+            (!campo.perfil.limite || E.time - q.t < 0.5) &&
+            E.time - q.t < 6 &&
+            Math.hypot(P.p.x - q.px, P.p.z - q.pz) < 0.8 &&
+            Math.hypot(P.p.x - q.x, P.p.z - q.z) > 0.9
+          ) {
+            b.p.x = q.x;
+            b.p.z = q.z;
+            b.v.set(0, 0, 0);
+            ruim = false;
+          }
+        }
         b.fora = ruim || perde > 0.5;
         b.ruim = ruim && !lost ? (b.ruim || 0) + dt : 0;
+        // Escondido por falta de espaço não pode contar como vivo: prendia o escudo do Titã e a chegada dos outros
+        b.sumido = b.fora ? (b.sumido || 0) + dt : 0;
+        if (b.sumido > 2.5 && b.tipo !== 'chefe') {
+          rest(b);
+          b.wait = 0.5;
+          continue;
+        }
         if (b.ruim > 0.6) {
           const w = entry(b);
           if (w) {

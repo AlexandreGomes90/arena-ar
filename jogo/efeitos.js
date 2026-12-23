@@ -1,12 +1,12 @@
 // Faíscas, fogo, fumaça, rastro de tiro e tremor
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=19';
-import {V, clamp, rnd} from './base.js?v=19';
-import {P, fx, E} from './estado.js?v=19';
-import {ARM} from './ajustes.js?v=19';
-import {scene} from './cena.js?v=19';
-import {fp} from './carga.js?v=19';
-import {tone, toca} from './som.js?v=19';
+import {ADD} from '../fp/fp.js?v=20';
+import {V, clamp, rnd} from './base.js?v=20';
+import {P, fx, E} from './estado.js?v=20';
+import {ARM} from './ajustes.js?v=20';
+import {scene} from './cena.js?v=20';
+import {fp} from './carga.js?v=20';
+import {tone, toca} from './som.js?v=20';
 
 export function line(a, b, c, life = 0.09, rad = 0.008) {
   const l = new T.Mesh(

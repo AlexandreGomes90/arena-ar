@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 a 18. No ar: 18, desde 23/12/2026, para este teste. Se reprovar, voltar para a 13 (`b841c8c`).
+Versões em avaliação: 14 a 20. No ar: 19, desde 23/12/2026. Se reprovar, voltar para a 13 (`b841c8c`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
@@ -58,3 +58,13 @@ Abra o endereço com `#medir` no fim para ver o medidor.
 - [ ] A imagem continua nítida o bastante.
 - [ ] Altura: em pé, a cabeça do inimigo fica acima da linha dos seus olhos, e não na cintura.
 - [ ] No mesmo lugar por 3 minutos, os inimigos continuam vindo, sem o aviso de falta de espaço.
+
+## Versão 20: inimigo que não morria e leitura contínua
+Resultado do teste de 23/12 na 19: "o bot parece ser imortal". O teste não disse a missão. Na simulação, a causa mais forte: quando a leitura falhava em lugar apertado, o inimigo ficava invisível e sem levar tiro (o Titã, 43 de 79 segundos em uma varanda), e o escudo dele cortava 85% do dano sem dizer nada.
+- [ ] Todo inimigo cai com alguns tiros certos. Se algum não cair, anote a missão e o nome dele.
+- [ ] Titã: dá para notar quando ele está com escudo e quando o escudo cai.
+- [ ] A partida começa sozinha poucos segundos depois de girar o celular.
+- [ ] Quarto: chegam inimigos, um por vez.
+- [ ] Sala, varanda e quintal: a quantidade e a distância combinam com cada lugar.
+- [ ] Andar de um cômodo para outro: em até uns 10 segundos os inimigos se ajustam.
+- [ ] Nenhum inimigo dentro da parede ou da cama.

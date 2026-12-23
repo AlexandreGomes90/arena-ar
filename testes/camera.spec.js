@@ -52,7 +52,7 @@ for (const soChao of [false, true]) for (const largura of [1.2, 2, 2.4, 2.8]) te
 test('Só parede lisa em volta: ninguém aparece e o jogo avisa', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
   const r = await p.evaluate(() => { const A = window.arena; window.lugarFalso = {pontos: []}; A.xr.pts.clear(); A.campo.reset(); document.getElementById('calok').click(); let v = 0; for (let i = 0; i < 400; i++) { A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); if (A.bots.some(b => !b.off)) v++; } return {v, msg: document.getElementById('msg').textContent}; });
-  expect(r.v).toBe(0); expect(r.msg).toContain('Sem espaço livre à vista');
+  expect(r.v).toBe(0); expect(r.msg).toContain('Gire devagar e mostre o chão');
 });
 test('Rastreio perdido: ninguém nasce e o jogo volta quando ele volta', async ({jogo}) => {
   const p = await jogo(); await entra(p, 2);
@@ -105,7 +105,7 @@ test('Corredor de 1,2 m: a tela avisa que não cabe inimigo', async ({jogo}) => 
   const p = await jogo(); await entra(p, 2); await p.evaluate(comodo, {w: 1.2, d: 1.8, mov: [], p: [.6, .9]}); await p.evaluate(() => document.getElementById('redo').click());
   await p.waitForTimeout(400); // o jogo lê a luz da imagem no máximo a cada 0,3 s
   await p.evaluate(() => { const F = window.xrFalso; window.arenaStop = 0; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } window.arena.readEnv(true); });
-  await expect(p.locator('#calp')).toContainText('não cabe inimigo');
+  await expect(p.locator('#calp')).toContainText('Lugar apertado');
 });
 test('Gramado aberto, só com o chão visível: reconhece área aberta', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2);

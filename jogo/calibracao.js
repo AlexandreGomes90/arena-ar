@@ -1,20 +1,20 @@
 // Leitura do ambiente e medição manual
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=19';
-import {E, P, xr} from './estado.js?v=19';
-import {C} from './ajustes.js?v=19';
-import {L, B, arG, lineM} from './cena.js?v=19';
-import {tone} from './som.js?v=19';
-import {say} from './interface.js?v=19';
-import {net} from './rede.js?v=19';
-import {ori} from './reconhecimento.js?v=19';
-import {campo, seenYaw, cloud, readEnv, regua, acerta} from './ambiente.js?v=19';
-import {ground} from './granadas.js?v=19';
-import {rest, ai} from './inimigos.js?v=19';
-import {size} from './camera.js?v=19';
-import {aquece, falta} from './aquece.js?v=19';
-import {drop} from './controles.js?v=19';
-import {home, clean, place} from './fluxo.js?v=19';
+import {$, V, clamp} from './base.js?v=20';
+import {E, P, xr} from './estado.js?v=20';
+import {C} from './ajustes.js?v=20';
+import {L, B, arG, lineM} from './cena.js?v=20';
+import {tone} from './som.js?v=20';
+import {say} from './interface.js?v=20';
+import {net} from './rede.js?v=20';
+import {ori} from './reconhecimento.js?v=20';
+import {campo, seenYaw, cloud, readEnv, regua, acerta} from './ambiente.js?v=20';
+import {ground} from './granadas.js?v=20';
+import {rest, ai} from './inimigos.js?v=20';
+import {size} from './camera.js?v=20';
+import {aquece, falta} from './aquece.js?v=20';
+import {drop} from './controles.js?v=20';
+import {home, clean, place} from './fluxo.js?v=20';
 
 function grid() {
   const w = [];
@@ -36,6 +36,15 @@ function grid() {
       ];
   E.WP.sort((a, b) => Math.atan2(a[0], -a[1]) - Math.atan2(b[0], -b[1]));
 }
+// A leitura não é uma etapa: a partida começa sozinha assim que há espaço para um inimigo, e o jogo continua lendo enquanto a pessoa se move.
+// Sem espaço em 9 segundos, começa do mesmo jeito, e os inimigos chegam quando o lugar aparecer
+let lendo = 0;
+export function sozinho(dt) {
+  if (E.cal !== 'ler' || falta()) return;
+  if (xr.st !== 'LIMITED') lendo += dt;
+  seenYaw.add(Math.floor(((((P.yaw / Math.PI / 2) % 1) + 1) % 1) * 12));
+  if ((lendo > 3 && campo.perfil.limite && seenYaw.size >= 3) || lendo > 9) startXRgame();
+}
 export function scan() {
   drop();
   clean();
@@ -50,18 +59,18 @@ export function scan() {
   E.cal = 'ler';
   $('hud').classList.add('cal');
   $('cal').hidden = false;
-  $('calh').textContent = 'Lendo o ambiente';
-  $('calp').textContent =
-    'Fique longe de rua, escada e piscina. Em pé, segure o celular na altura de jogo e gire devagar, mostrando o chão.';
+  $('calh').textContent = 'Gire devagar';
+  $('calp').textContent = 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
+  lendo = 0;
   $('calskip').hidden = true;
   $('calok').className = 'main';
-  $('calok').textContent = 'Começar';
+  $('calok').textContent = 'Começar já';
   aquece();
 }
 // Enquanto o preparo não termina, o botão diz quanto falta
 export const preparo = () => {
   const n = falta(),
-    t = n ? `Começar (preparando ${Math.round((1 - n / aquece.total) * 100)}%)` : 'Começar';
+    t = n ? `Preparando ${Math.round((1 - n / aquece.total) * 100)}%` : 'Começar já';
   if (E.cal === 'ler' && $('calok').textContent !== t) $('calok').textContent = t;
 };
 export function begin() {
@@ -85,6 +94,7 @@ export function begin() {
 }
 export function startXRgame() {
   acerta(true);
+  regua.t0 = performance.now();
   E.cal = null;
   $('cal').hidden = true;
   $('hud').classList.remove('cal');

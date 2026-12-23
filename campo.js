@@ -7,7 +7,8 @@ const N = 24,
 // Distância mínima do inimigo quando não há leitura do lugar. Com leitura, quem decide é o perfil do ambiente
 export const PERTO = 2.4,
   LONGE = 10;
-const VAO = 3;
+const VAO = 3,
+  COLADO = 1.3; // distância mínima em lugar pequeno
 export function createField() {
   const free = new Float32Array(N),
     seen = new Uint8Array(N);
@@ -120,7 +121,7 @@ export function createField() {
       medir();
       // Uma leitura ruim no mesmo lugar não apaga o espaço que estava bom há poucos segundos
       if (f.perfil.limite) bom = {free: free.slice(), cabe: cabe.slice(), perfil: f.perfil, cx, cz, q: 0};
-      else if (bom && ++bom.q <= 5 && Math.hypot(cx - bom.cx, cz - bom.cz) < 1) {
+      else if (bom && ++bom.q <= 9 && Math.hypot(cx - bom.cx, cz - bom.cz) < 1) {
         free.set(bom.free);
         cabe.set(bom.cabe);
         f.perfil = bom.perfil;
@@ -169,13 +170,15 @@ export function createField() {
         const s = Math.sin((k * W) / 2),
           c = -Math.cos((k * W) / 2);
         let d = Math.min(3.2, Math.max(free[(k >> 1) % N], free[((k >> 1) + N - 1) % N]));
-        while (d >= 1.4 && f.at(cx + s * d, cz + c * d) < d) d -= 0.1;
-        cabe[k] = d < 1.4 ? 0 : d;
+        // Quarto com cama: o corpo cabe perto da parede, a partir de 1,3 m
+        while (d >= COLADO && f.at(cx + s * d, cz + c * d, 0.22) < d) d -= 0.1;
+        cabe[k] = d < COLADO ? 0 : d;
       }
     // O terceiro maior valor, para um ponto solto não fazer um quarto parecer quintal
     const alcance = terceiro(),
       amplos = cabe.filter(d => d >= (f.perfil.tipo === 'aberto' ? 4.4 : 5)).length,
-      perto = clamp(alcance * 0.68, 1.7, 2.8);
+      // Menos de 1,7 m só onde não cabe de outro jeito, como em um quarto com cama
+      perto = alcance < 1.9 ? Math.max(COLADO, alcance - 0.2) : clamp(alcance * 0.68, 1.7, 2.8);
     const tipo = alcance < perto ? 'fechado' : amplos >= 4 ? 'aberto' : alcance < 3.3 ? 'pequeno' : 'médio';
     f.perfil = {
       tipo,

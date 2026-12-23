@@ -227,12 +227,20 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
       if (J.fase < 2 && f < (J.fase ? 0.34 : 0.67)) {
         J.fase++;
         J.wait = 0;
+        J.esc = 0;
+        J.furou = 0;
         J.ref = 2;
         say('Reforços chegando', 1.8);
       }
-      b.escudo = J.ref > 0 || vivos > 1;
-      $('boss').classList.toggle('esc', b.escudo && J.fase > 0);
-      b.escudo = b.escudo && J.fase > 0;
+      // Escudo só com reforço em campo, e por no máximo 12 segundos por fase: o jogador precisa ver o Titã cair
+      const quer = J.fase > 0 && (J.ref > 0 || vivos > 1);
+      J.esc = quer ? (J.esc || 0) + dt : 0;
+      if (J.esc >= 12 && !J.furou) {
+        J.furou = J.fase;
+        say('O escudo do Titã caiu. Atire nele', 2);
+      }
+      b.escudo = quer && J.furou !== J.fase;
+      $('boss').classList.toggle('esc', b.escudo);
       if (J.ref > 0 && J.wait < -8) J.ref = 0;
       if (J.ref > 0 && J.wait <= 0 && vivos < Math.max(2, limite()) && spawn(m.fila[J.n++ % m.fila.length])) {
         J.ref--;

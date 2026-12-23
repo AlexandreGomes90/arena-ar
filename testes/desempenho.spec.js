@@ -24,5 +24,5 @@ test('Pontos da câmera: a memória tem limite e o espaço livre lido continua o
 test('Segurança: longe de onde começou, o jogo manda voltar, e nunca manda procurar outro lugar no meio da partida', async ({jogo}) => {
   const p = await jogo({parado: true});
   const r = await p.evaluate(() => { const A = arena, o = []; const v = document.getElementById('msg'); A.campo.base = [0, 0]; A.campo.perfil.limite = 0; for (const [x, lido] of [[0, true], [3, true]]) { A.campo.perfil.lido = lido; A.P.p.x = x; A.P.p.z = 0; A.aviso(); o.push(v.textContent); A.aviso.t = -99; } return o; });
-  expect(r).toEqual(['Sem espaço livre aqui. Gire devagar, no mesmo lugar', 'Sem espaço livre aqui. Volte para onde você começou']);
+  expect(r).toEqual(['Lugar apertado. Fique perto de onde começou e gire devagar', 'Sem espaço livre aqui. Volte para onde você começou']);
 });

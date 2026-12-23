@@ -1,13 +1,13 @@
 // Lente, pose, tamanho da tela e rastreio de posição
-import {$, V, clamp} from './base.js?v=19';
-import {E, P, xr, liga} from './estado.js?v=19';
-import {C} from './ajustes.js?v=19';
-import {R, cam} from './cena.js?v=19';
-import {fp} from './carga.js?v=19';
-import {locais} from './lugares.js?v=19';
-import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=19';
-import {ve} from '../nuvem.js?v=19';
-import {luz, regua} from './ambiente.js?v=19';
+import {$, V, clamp} from './base.js?v=20';
+import {E, P, xr, liga} from './estado.js?v=20';
+import {C} from './ajustes.js?v=20';
+import {R, cam} from './cena.js?v=20';
+import {fp} from './carga.js?v=20';
+import {locais} from './lugares.js?v=20';
+import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=20';
+import {ve} from '../nuvem.js?v=20';
+import {luz, regua} from './ambiente.js?v=20';
 
 const step0 = {g: 9.8, e: 0};
 // Passos: energia do balanço do aparelho, para a arma acompanhar quem anda
@@ -197,7 +197,7 @@ export async function startXR() {
             }
             for (let i = 0; i < 16; i++) cam.projectionMatrix.elements[i] = y.intrinsics[i];
             cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-            if (E.cal === 'ler') {
+            if (E.cal === 'ler' || performance.now() - regua.t0 < 15000) {
               regua.y.push(y.position.y);
               if (regua.y.length > 240) regua.y.splice(0, 120);
             }

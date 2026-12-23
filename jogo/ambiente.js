@@ -1,13 +1,13 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=19';
-import {limpa, esquece, chaoLido} from '../nuvem.js?v=19';
-import {$, V, clamp} from './base.js?v=19';
-import {E, P, xr, liga} from './estado.js?v=19';
-import {C} from './ajustes.js?v=19';
-import {scene, L, B, lineM} from './cena.js?v=19';
-import {fp} from './carga.js?v=19';
-import {say} from './interface.js?v=19';
+import {createField} from '../campo.js?v=20';
+import {limpa, esquece, chaoLido} from '../nuvem.js?v=20';
+import {$, V, clamp} from './base.js?v=20';
+import {E, P, xr, bots, liga} from './estado.js?v=20';
+import {C} from './ajustes.js?v=20';
+import {scene, L, B, lineM} from './cena.js?v=20';
+import {fp} from './carga.js?v=20';
+import {say} from './interface.js?v=20';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
@@ -16,8 +16,8 @@ export const aviso = () => {
     campo.perfil.lido
       ? Math.hypot(P.p.x - campo.base[0], P.p.z - campo.base[1]) > 2
         ? 'Sem espaço livre aqui. Volte para onde você começou'
-        : 'Sem espaço livre aqui. Gire devagar, no mesmo lugar'
-      : 'Sem espaço livre à vista. Aponte para o chão e para os objetos em volta',
+        : 'Lugar apertado. Fique perto de onde começou e gire devagar'
+      : 'Gire devagar e mostre o chão. O jogo está lendo o lugar',
     3,
   );
 };
@@ -107,13 +107,13 @@ export const ambienteTexto = () => {
     m = v => v.toFixed(1).replace('.', ',');
   return q.tipo === 'fechado'
     ? q.lido
-      ? 'Aqui não cabe inimigo. Escolha outro lugar livre, longe da rua.'
+      ? 'Lugar apertado: os inimigos chegam quando houver espaço. Gire devagar, sem sair do lugar.'
       : 'Ainda não vi espaço livre: aponte para o chão e para os objetos em volta.'
     : `${{pequeno: 'Lugar pequeno', médio: 'Lugar médio', aberto: 'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`;
 };
 // Régua do rastreio. Ele não sabe o tamanho das coisas: mede tudo a partir da altura do celular no instante em que a câmera abre.
 // Quem abre com o celular baixo e depois ergue para jogar vê os inimigos encolhidos. Aqui a altura de jogo, durante a leitura, acerta a escala
-export const regua = {k: 1, chao: 0, y: []};
+export const regua = {k: 1, chao: 0, y: [], t0: 0};
 export function acerta(final) {
   const r = regua;
   // Chão fora do zero: corrige aos poucos
@@ -124,17 +124,20 @@ export function acerta(final) {
     P.p.y -= d;
     for (const p of xr.pts.values()) p.y -= d;
   }
-  if (E.cal !== 'ler' && !final) return;
+  // Depois de começar, a escala ainda se ajusta por 15 s, só sem inimigo em campo: há quem erga o celular depois
+  const tarde = E.cal !== 'ler' && !final;
+  if (tarde && (performance.now() - r.t0 > 15000 || bots.some(b => !b.off && !b.dead))) return;
   const l = r.y.slice(-90).sort((a, b) => a - b),
     alto = l[l.length >> 1] - r.chao / r.k;
   if (l.length < 20 || !(alto > 0.3)) return;
   let k = clamp(C.altura / alto, 0.45, 2.2);
   if (Math.abs(k - 1) < 0.06) k = 1;
   const m = k / r.k;
-  if (Math.abs(m - 1) < 0.03) return;
+  if (Math.abs(m - 1) < (tarde ? 0.12 : 0.03)) return;
   r.k = k;
   r.chao *= m;
   P.p.multiplyScalar(m);
+  campo.base = campo.base.map(v => v * m);
   for (const p of xr.pts.values()) {
     p.x *= m;
     p.y *= m;
@@ -183,19 +186,15 @@ export function readEnv(force) {
     anel = new T.Line(new T.BufferGeometry().setFromPoints(q), lineM);
     scene.add(anel);
   }
-  if (E.cal === 'ler') {
-    const v = Math.round((seenYaw.size / 12) * 100);
+  if (E.cal === 'ler')
     $('calp').textContent =
       xr.st === 'LIMITED'
         ? luz.m < 0.13
-          ? 'Está escuro demais para a câmera se localizar. Acenda uma luz ou chegue perto de uma parede iluminada.'
+          ? 'Está escuro demais para a câmera se localizar. Acenda uma luz.'
           : 'Procurando referências. Mova o celular devagar de um lado para o outro.'
-        : luz.m < 0.13
-          ? `Pouca luz: a leitura fica menos precisa. ${v}% da volta.`
-          : v < 60
-            ? `Gire devagar para ler o lugar todo. ${v}% da volta.`
-            : 'Leitura boa. ' + ambienteTexto() + (campo.perfil.limite ? ' Pode começar.' : '');
-  }
+        : campo.perfil.limite || campo.perfil.lido
+          ? ambienteTexto() + ' Fique longe de rua, escada e piscina.'
+          : 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
 }
 // Onde o tiro bate no lugar real: no chão, ou onde há três pontos lidos pela câmera junto da linha do tiro.
 // Parede lisa, sem leitura, não devolve nada: melhor sem marca do que marca no ar
