@@ -38,3 +38,29 @@ SOFTWARE.
 Texturas de ambientCG (https://ambientcg.com), CC0 1.0: Asphalt031, Bricks085, Bricks097, Concrete034, Concrete036, CorrugatedSteel005, CorrugatedSteel009, Facade018A, MetalPlates004, MetalPlates008, PaintedPlaster006, PaintedPlaster017, PavingStones150, Planks039, Plaster007. Baixadas de https://github.com/null3d-engine/sample-assets, reduzidas e com a sombra de contato somada à cor.
 
 Peças, sinalização, placas de néon e luz pré-calculada: feitas para este jogo. Os nomes nas placas são inventados.
+
+## Sons (sons/sons.wav)
+
+Gravações com licença CC0 1.0, cortadas, encorpadas para alto-falante de celular e reunidas em um arquivo por `ferramentas/sons/monta.py`.
+
+| Som no jogo | Gravação | Autor e página de origem |
+| --- | --- | --- |
+| Pistola | Walther PPQ 9 mm | [The Free Firearm Sound Library](https://opengameart.org/content/the-free-firearm-sound-library), Ben Jaszczak, Brian Nelson, Kevin Heras e Matthew Nanney |
+| SMG | Carl Gustav M45 9 mm | mesma biblioteca |
+| Rifle | AK-47 | mesma biblioteca |
+| Escopeta | Benelli Nova calibre 12 | mesma biblioteca |
+| Precisão | Tikka .30-06, de ferrolho | mesma biblioteca |
+| Bomba da escopeta e cartucho | Rack, Shell in Chamber | [Shotgun Reload Sound Effects](https://opengameart.org/content/shotgun-reload-sound-effects) |
+| Recarga | assaultriflereload1, gunreload1 | [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) |
+| Explosão | cannon_02, bang_03, bang_09, fw_06 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) |
+| Lança-granadas | shot_01 do mesmo pacote, com ronco sintético | idem |
+| Passos | Stone | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), Fantozzi, enviado por qubodup |
+| Cápsula, parede, corpo e cabeça | impactMetal_light, impactMining, impactPunch_medium, impactPlate_light | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney |
+
+De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não abriam no ambiente de trabalho:
+
+- github.com/mrellcrane/smokeem, `b984caf`, `src/audio/samples` (tiros, recarga, explosão, passos). O `CREDITS.md` de lá declara CC0 para todas as gravações. O repositório não tem licença própria para os cortes.
+- github.com/ABCDsolutions/OPERATION-BLACK-HORIZON, `d1fbd7b`, `shot_dmr.wav`. Origem e CC0 em `docs/ASSET_LICENSES.md`.
+- github.com/kapishdima/soundcn, `7cbfbb3`, só a pasta `assets/kenney_impact-sounds`.
+
+Conferido na página de origem: The Free Firearm Sound Library e Fantozzi's Footsteps. Falta abrir as páginas de Shotgun Reload, Gun reload sounds, 25 CC0 bang e Kenney. Antes de vender o jogo, refaça os cortes a partir dos pacotes originais.

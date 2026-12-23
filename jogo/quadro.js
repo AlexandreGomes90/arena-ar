@@ -1,23 +1,23 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=15';
-import {E, P, things, bots, xr, liga} from './estado.js?v=15';
-import {C, ARM, mags, refill} from './ajustes.js?v=15';
-import {R, scene, cam, proj} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {tone} from './som.js?v=15';
-import {clear, inSmoke, push} from './colisao.js?v=15';
-import {say, last, put, paused} from './interface.js?v=15';
-import {gun, views, held} from './modelos.js?v=15';
-import {furos} from './lugares.js?v=15';
-import {net} from './rede.js?v=15';
-import {olho, glance, boxHit} from './reconhecimento.js?v=15';
-import {shoot} from './armas.js?v=15';
-import {luz, seenYaw, readEnv} from './ambiente.js?v=15';
-import {inf, preview, stepThings} from './granadas.js?v=15';
-import {stepBots, lz} from './inimigos.js?v=15';
-import {lensFx, pose, ritmo} from './camera.js?v=15';
-import {netTick} from './duelo.js?v=15';
-import {home} from './fluxo.js?v=15';
+import {$, V, clamp, eye, chest} from './base.js?v=16';
+import {E, P, things, bots, xr, liga} from './estado.js?v=16';
+import {C, ARM, mags, refill} from './ajustes.js?v=16';
+import {R, scene, cam, proj} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {tone, toca} from './som.js?v=16';
+import {clear, inSmoke, push} from './colisao.js?v=16';
+import {say, last, put, paused} from './interface.js?v=16';
+import {gun, views, held} from './modelos.js?v=16';
+import {furos} from './lugares.js?v=16';
+import {net} from './rede.js?v=16';
+import {olho, glance, boxHit} from './reconhecimento.js?v=16';
+import {shoot} from './armas.js?v=16';
+import {luz, seenYaw, readEnv} from './ambiente.js?v=16';
+import {inf, preview, stepThings} from './granadas.js?v=16';
+import {stepBots, lz} from './inimigos.js?v=16';
+import {lensFx, pose, ritmo} from './camera.js?v=16';
+import {netTick} from './duelo.js?v=16';
+import {home} from './fluxo.js?v=16';
 
 export function step(dt) {
   E.time += dt;
@@ -55,7 +55,7 @@ export function step(dt) {
       P.passo = (P.passo || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt;
       if (P.passo > 1.25) {
         P.passo = 0;
-        tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
+        toca('passo', {vol: 0.14, varia: 0.08}) || tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
       }
     }
     if (E.mode === 'sala') push(P.p, 0.28);
@@ -205,13 +205,13 @@ export function draw(dt) {
       };
     fp.ambient(f(c[0]), f(c[1]), f(c[2]));
     if (E.run) ritmo.step(dt);
-    for (const m of furos)
-      if (m.visible) {
-        m.t -= dt;
-        m.material.opacity = Math.min(1, m.t / 1.5);
-        if (m.t <= 0) m.visible = false;
-      }
   }
+  for (const m of furos)
+    if (m.visible) {
+      m.t -= dt;
+      m.material.opacity = Math.min(1, m.t / 1.5);
+      if (m.t <= 0) m.visible = false;
+    }
   fp.aim(E.aimOn && !P.rel && !P.dead);
   lensFx(dt);
   if (xr.on) P.p.copy(cam.position);

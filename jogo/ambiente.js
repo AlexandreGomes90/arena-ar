@@ -1,12 +1,12 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=15';
-import {$, V, clamp} from './base.js?v=15';
-import {E, P, xr} from './estado.js?v=15';
-import {C} from './ajustes.js?v=15';
-import {scene, L, B, lineM} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {say} from './interface.js?v=15';
+import {createField} from '../campo.js?v=16';
+import {$, V, clamp} from './base.js?v=16';
+import {E, P, xr, liga} from './estado.js?v=16';
+import {C} from './ajustes.js?v=16';
+import {scene, L, B, lineM} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {say} from './interface.js?v=16';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
@@ -143,3 +143,15 @@ export function readEnv(force) {
             : 'Leitura boa. ' + ambienteTexto() + (campo.perfil.limite ? ' Pode começar.' : '');
   }
 }
+// Onde o tiro bate no lugar real: no chão ou no obstáculo que a câmera leu. Parede lisa, sem leitura, não devolve nada
+liga.superficie = (o, q) => {
+  const h = Math.hypot(q.x, q.z) || 1e-4,
+    k = Math.floor((((Math.atan2(q.x, -q.z) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * campo.N) % campo.N,
+    parede = campo.parede[k] ? campo.parede[k] / h : Infinity,
+    chao = q.y < -0.02 ? o.y / -q.y : Infinity,
+    t = Math.min(parede, chao);
+  if (t * h > 8) return null;
+  const p = o.clone().addScaledVector(q, t);
+  if (p.y > 2.2) return null;
+  return {p, n: t === chao ? V(0, 1, 0) : V(-q.x / h, 0, -q.z / h), k: clamp(luz.m * 1.3, 0.15, 1)};
+};

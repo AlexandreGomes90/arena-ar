@@ -1,9 +1,9 @@
 // Carrega os modelos antes de o jogo começar. Os outros arquivos já encontram tudo pronto
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createFP} from '../fp/fp.js?v=15';
-import {$} from './base.js?v=15';
-import {ARM} from './ajustes.js?v=15';
-import {scene} from './cena.js?v=15';
+import {createFP} from '../fp/fp.js?v=16';
+import {$} from './base.js?v=16';
+import {ARM} from './ajustes.js?v=16';
+import {scene} from './cena.js?v=16';
 
 export const M = {};
 export let sold = null,

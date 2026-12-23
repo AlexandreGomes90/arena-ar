@@ -1,21 +1,21 @@
 // Começar, trocar de modo e sair
 import * as T from 'three';
-import {createCareer} from '../carreira.js?v=15';
-import {$} from './base.js?v=15';
-import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=15';
-import {C, ARM, mags, refill} from './ajustes.js?v=15';
-import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=15';
-import {tone} from './som.js?v=15';
-import {say, stow, menus} from './interface.js?v=15';
-import {parts} from './efeitos.js?v=15';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=15';
-import {net} from './rede.js?v=15';
-import {pick} from './armas.js?v=15';
-import {aviso, campo} from './ambiente.js?v=15';
-import {rest, call, ai} from './inimigos.js?v=15';
-import {size, stopXR} from './camera.js?v=15';
-import {save} from './painel.js?v=15';
-import {spawn} from './duelo.js?v=15';
+import {createCareer} from '../carreira.js?v=16';
+import {$} from './base.js?v=16';
+import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=16';
+import {C, ARM, mags, refill} from './ajustes.js?v=16';
+import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=16';
+import {tone} from './som.js?v=16';
+import {say, stow, menus} from './interface.js?v=16';
+import {parts} from './efeitos.js?v=16';
+import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=16';
+import {net} from './rede.js?v=16';
+import {pick} from './armas.js?v=16';
+import {aviso, campo} from './ambiente.js?v=16';
+import {rest, call, ai} from './inimigos.js?v=16';
+import {size, stopXR} from './camera.js?v=16';
+import {save} from './painel.js?v=16';
+import {spawn} from './duelo.js?v=16';
 
 export const home = () => {
   if (E.duel && E.mode === 'sala') {
@@ -157,12 +157,12 @@ export function setMode(m) {
   R.setClearColor(0, ar ? 0 : 1);
   $('hud').classList.toggle('ar', ar);
   clean();
+  furos.forEach(m => (m.visible = false));
   if (!ar) {
     const p = E.duel ? null : E.lugar;
     mostra(p);
     room.forEach(o => (o.visible = !p));
     sun.castShadow = !p;
-    furos.forEach(m => (m.visible = false));
     if (p) {
       B.splice(0, 999, ...p.B);
       Object.assign(L, {x0: p.L[0], x1: p.L[1], z0: p.L[2], z1: p.L[3], top: p.L[4]});

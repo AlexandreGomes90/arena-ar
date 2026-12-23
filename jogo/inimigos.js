@@ -1,18 +1,18 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=15';
-import {PERTO} from '../campo.js?v=15';
-import {$, V, clamp, eye, rnd} from './base.js?v=15';
-import {E, P, things, bots, xr} from './estado.js?v=15';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=15';
-import {scene, cam, proj} from './cena.js?v=15';
-import {tone, panTo} from './som.js?v=15';
-import {clear, sees, push} from './colisao.js?v=15';
-import {tracer, bang, part, smokeT} from './efeitos.js?v=15';
-import {kit} from './modelos.js?v=15';
-import {stepFoe} from './reconhecimento.js?v=15';
-import {hurtMe} from './dano.js?v=15';
-import {aviso, luz, campo, corB} from './ambiente.js?v=15';
+import {ADD} from '../fp/fp.js?v=16';
+import {PERTO} from '../campo.js?v=16';
+import {$, V, clamp, eye, rnd} from './base.js?v=16';
+import {E, P, things, bots, xr} from './estado.js?v=16';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=16';
+import {scene, cam, proj} from './cena.js?v=16';
+import {tone, panTo, toca} from './som.js?v=16';
+import {clear, sees, push} from './colisao.js?v=16';
+import {tracer, bang, part, smokeT} from './efeitos.js?v=16';
+import {kit} from './modelos.js?v=16';
+import {stepFoe} from './reconhecimento.js?v=16';
+import {hurtMe} from './dano.js?v=16';
+import {aviso, luz, campo, corB} from './ambiente.js?v=16';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe']) {
   const t = TIPO[tipo],
@@ -204,7 +204,7 @@ function enemyShot(b, t, D, sure) {
   tracer(m, e, TIPO[b.tipo].luz);
   const pan = panTo(b.p),
     w = ARM.findIndex(a => a.id === t.arma);
-  bang(w, clamp(0.5 - d * 0.045, 0.16, 0.45), pan);
+  bang(w, clamp(0.5 - d * 0.045, 0.16, 0.45), pan, d);
   if (hit) hurtMe(t.dano * D.dano, b.p);
   else tone(3200, 900, 0.07, '', 0.05, -pan, true);
 }
@@ -417,6 +417,12 @@ export function stepBots(dt) {
       }
     }
     b.g.visible = !b.fora;
+    // Passos: dá para ouvir de que lado ele vem
+    b.passo = (b.passo || 0) + Math.hypot(b.p.x - ox, b.p.z - oz);
+    if (b.passo > (sp > 1.6 ? 0.95 : 0.72)) {
+      b.passo = 0;
+      if (!b.fora) toca('passo', {vol: 0.5, pan: panTo(b.p), dist: dist * 0.7, varia: 0.08});
+    }
     if (go && u > 0.3 && Math.hypot(b.p.x - ox, b.p.z - oz) < u * dt * 0.25) b.gt -= dt * 5;
     if (!b.blind) {
       const y = Math.atan2(-(look.x - b.p.x), -(look.z - b.p.z));

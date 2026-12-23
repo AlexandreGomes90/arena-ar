@@ -1,24 +1,29 @@
 // Granadas, mina e isca
 import * as T from 'three';
-import {V, clamp, eye, rnd} from './base.js?v=15';
-import {E, smokes, P, things, fx, bots} from './estado.js?v=15';
-import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=15';
-import {scene, cam, mat, add, L, B} from './cena.js?v=15';
-import {M, fp} from './carga.js?v=15';
-import {tone, panTo} from './som.js?v=15';
-import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=15';
-import {say} from './interface.js?v=15';
-import {line, part, glowT, blast, stepParts, puff} from './efeitos.js?v=15';
-import {muzzle, kit, ghostM} from './modelos.js?v=15';
-import {send, tell} from './rede.js?v=15';
-import {hurtBot, hurtMe} from './dano.js?v=15';
+import {V, clamp, eye, rnd} from './base.js?v=16';
+import {E, smokes, P, things, fx, bots} from './estado.js?v=16';
+import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=16';
+import {scene, cam, mat, add, L, B} from './cena.js?v=16';
+import {M, fp} from './carga.js?v=16';
+import {tone, toca, panTo} from './som.js?v=16';
+import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=16';
+import {say} from './interface.js?v=16';
+import {line, part, glowT, blast, stepParts, puff} from './efeitos.js?v=16';
+import {muzzle, kit, ghostM} from './modelos.js?v=16';
+import {send, tell} from './rede.js?v=16';
+import {hurtBot, hurtMe} from './dano.js?v=16';
 
 export const inf = () => C.infinito && !E.car.on;
 export function boom(q, dano, raio, src) {
   const p = q.clone();
   p.y = Math.max(p.y, 0.25);
-  tone(1400, 40, 1.1, '', 0.65, panTo(p), true);
-  tone(90, 28, 0.7, 'sine', 0.7, panTo(p));
+  const longe = p.distanceTo(P.p);
+  if (!toca('explosao', {vol: 1, pan: panTo(p), dist: longe})) {
+    tone(1400, 40, 1.1, '', 0.65, panTo(p), true);
+    tone(90, 28, 0.7, 'sine', 0.7, panTo(p));
+  }
+  // Explosão perto deixa um zumbido no ouvido, baixo e curto
+  if (longe < 3 && !P.dead) tone(4100, 4000, 2.2, 'sine', 0.035 * (1 - longe / 4));
   blast(p, raio);
   const dm = c => {
     const l = c.distanceTo(p);

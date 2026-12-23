@@ -1,11 +1,11 @@
 // Um contra um: acha o rival na imagem. A imagem nunca sai do aparelho
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=15';
-import {E} from './estado.js?v=15';
-import {scene, cam} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {tone} from './som.js?v=15';
-import {net} from './rede.js?v=15';
+import {$, V, clamp} from './base.js?v=16';
+import {E} from './estado.js?v=16';
+import {scene, cam} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {tone} from './som.js?v=16';
+import {net} from './rede.js?v=16';
 
 // Orientação do aparelho para a câmera 3D
 export const ori = {e: null, off: 0},
@@ -119,7 +119,7 @@ export const olho = {
 export function openEye() {
   if (olho.w) return;
   try {
-    olho.w = new Worker('olho/olho.js?v=15');
+    olho.w = new Worker('olho/olho.js?v=16');
     olho.w.onerror = e => {
       olho.err = String(e.message || 'falha ao carregar').slice(0, 80);
     };

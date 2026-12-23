@@ -1,31 +1,31 @@
 // Liga os botões do começo e inicia o jogo
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {$, LINK} from './base.js?v=15';
-import {E, smokes, P, things, bots, xr} from './estado.js?v=15';
-import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=15';
-import {cam, L, B} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {ac, sound} from './som.js?v=15';
-import {fly} from './colisao.js?v=15';
-import {say} from './interface.js?v=15';
-import {parts, jolt, blast} from './efeitos.js?v=15';
-import {thumbs, wheelArms} from './modelos.js?v=15';
-import {locais, vai, ambiente} from './lugares.js?v=15';
-import {net} from './rede.js?v=15';
-import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=15';
-import './dano.js?v=15';
-import {pick, shoot} from './armas.js?v=15';
-import {luz, campo, readEnv} from './ambiente.js?v=15';
-import {boom, target, launch, use} from './granadas.js?v=15';
-import {wake, call, ai} from './inimigos.js?v=15';
-import {size, ritmo, startXR} from './camera.js?v=15';
-import {gshow, hold, drop} from './controles.js?v=15';
-import './painel.js?v=15';
-import {setDuel, sala, enter} from './duelo.js?v=15';
-import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=15';
-import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=15';
-import {step, hud, draw, frame} from './quadro.js?v=15';
+import {$, LINK} from './base.js?v=16';
+import {E, smokes, P, things, bots, xr} from './estado.js?v=16';
+import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=16';
+import {cam, L, B} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {ac, sound, gravados, toca} from './som.js?v=16';
+import {fly} from './colisao.js?v=16';
+import {say} from './interface.js?v=16';
+import {parts, jolt, blast, bang} from './efeitos.js?v=16';
+import {thumbs, wheelArms} from './modelos.js?v=16';
+import {locais, vai, ambiente, furos} from './lugares.js?v=16';
+import {net} from './rede.js?v=16';
+import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=16';
+import './dano.js?v=16';
+import {pick, shoot} from './armas.js?v=16';
+import {luz, campo, readEnv} from './ambiente.js?v=16';
+import {boom, target, launch, use} from './granadas.js?v=16';
+import {wake, call, ai} from './inimigos.js?v=16';
+import {size, ritmo, startXR} from './camera.js?v=16';
+import {gshow, hold, drop} from './controles.js?v=16';
+import './painel.js?v=16';
+import {setDuel, sala, enter} from './duelo.js?v=16';
+import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=16';
+import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=16';
+import {step, hud, draw, frame} from './quadro.js?v=16';
 
 // As outras armas chegam em segundo plano; depois, as miniaturas passam a ser delas
 (async () => {
@@ -225,6 +225,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.arena = {
+  som: {gravados, toca, bang},
+  furos,
   get lugar() {
     return E.lugar;
   },

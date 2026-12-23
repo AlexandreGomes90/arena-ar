@@ -18,6 +18,7 @@ export function createField() {
     N,
     free,
     seen,
+    parede: new Float32Array(N), // distância do obstáculo lido em cada direção; 0 quando não há
     known: 0,
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
     reset() {
@@ -103,6 +104,7 @@ export function createField() {
         const a = raw[(i + 1) % N],
           b = raw[(i - 1 + N) % N];
         seen[i] = raw[i] ? 1 : 0;
+        f.parede[i] = borda[i] ? borda[i][0] : 0;
         f.known += seen[i];
         let v = raw[i] || (a && b ? Math.min(a, b) : 0);
         // Vão estreito entre duas molduras conta como fechado

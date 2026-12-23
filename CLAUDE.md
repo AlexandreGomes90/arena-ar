@@ -17,6 +17,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
+| `sons/` | Gravações em um arquivo só. `jogo/sons.js` diz onde está cada uma; os dois saem de `ferramentas/sons/monta.py` |
 | `m2/` | Modelos do soldado, das armas dos inimigos e ícones, e da granada |
 | `sala.js` | Conexão entre dois celulares por código de sala |
 | `conexao.html` | Página solta para testar a conexão |
@@ -31,7 +32,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 
 Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
-- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `som`, `colisao`, `interface`, `efeitos`, `rede`.
+- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
 - Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `inimigos`, `camera` (rastreio).
 - Telas e laço: `controles`, `painel`, `duelo`, `fluxo`, `calibracao`, `quadro`, `inicio`, `entrada`.
 
@@ -40,7 +41,8 @@ Regras:
 - O que muda na partida e é escrito por mais de um arquivo fica em `E`, no `estado.js`.
 - Se um arquivo da base precisa chamar outro do topo, use `liga`, no `estado.js`. Nunca importe em círculo.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
-- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 16`.
+- Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 17`.
 
 ## Regras
 

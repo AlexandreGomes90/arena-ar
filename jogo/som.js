@@ -1,8 +1,80 @@
-// Sons sintéticos
-import {clamp} from './base.js?v=15';
-import {P} from './estado.js?v=15';
+// Sons: gravações de sons/sons.wav e, de reserva, sons sintéticos
+import {clamp} from './base.js?v=16';
+import {P} from './estado.js?v=16';
+import {FAIXAS} from './sons.js?v=16';
 
 export let ac;
+// Tudo passa por um limitador, para tiro e explosão juntos não estourarem
+let mesa = null;
+const saida = () => {
+  if (!mesa) {
+    mesa = ac.createDynamicsCompressor();
+    mesa.threshold.value = -10;
+    mesa.ratio.value = 6;
+    mesa.attack.value = 0.002;
+    mesa.release.value = 0.12;
+    mesa.connect(ac.destination);
+  }
+  return mesa;
+};
+// Gravações: carregam no primeiro toque, sem segurar a abertura. Enquanto não chegam, ou se falharem, toca o sintético
+export const gravados = {estado: 'espera', buffer: null, vozes: 0, tocados: {}, ultimo: null};
+const anterior = {};
+async function carregarSons() {
+  if (gravados.estado !== 'espera') return;
+  gravados.estado = 'baixando';
+  try {
+    const r = await fetch('sons/sons.wav?v=16');
+    if (!r.ok) throw Error('sons ' + r.status);
+    const b = await r.arrayBuffer();
+    gravados.buffer = await new Promise((ok, no) => {
+      const p = ac.decodeAudioData(b, ok, no); // o Safari antigo só avisa pelas funções
+      if (p && p.catch) p.catch(() => {});
+    });
+    gravados.estado = 'pronto';
+  } catch (e) {
+    console.warn(e);
+    gravados.estado = 'falhou';
+  }
+}
+// Toca uma gravação. Devolve false quando não dá, para quem chamou usar o som sintético.
+// dist em metros: mais longe fica mais fraco e abafado. varia: quanto o tom muda de uma vez para outra
+export function toca(nome, {vol = 1, pan = 0, dist = 0, atraso = 0, tom = 1, varia = 0.05} = {}) {
+  if (!ac || !gravados.buffer) return false;
+  if (gravados.vozes > 28) return true;
+  const F = FAIXAS[nome];
+  let i = Math.floor(Math.random() * F.length);
+  if (F.length > 1 && i === anterior[nome]) i = (i + 1) % F.length;
+  anterior[nome] = i;
+  const t = ac.currentTime + atraso,
+    s = ac.createBufferSource(),
+    g = ac.createGain(),
+    p = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  s.buffer = gravados.buffer;
+  s.playbackRate.value = tom * (1 - varia + Math.random() * varia * 2);
+  g.gain.value = vol / (1 + dist * 0.16);
+  let fim = s;
+  const corte = 1500 + 16500 * Math.exp(-dist / 6);
+  if (dist > 0.5) {
+    const q = ac.createBiquadFilter();
+    q.type = 'lowpass';
+    q.frequency.value = corte;
+    s.connect(q);
+    fim = q;
+  }
+  fim.connect(g);
+  if (p) {
+    p.pan.value = clamp(pan, -1, 1);
+    g.connect(p);
+    p.connect(saida());
+  } else g.connect(saida());
+  gravados.vozes++;
+  s.onended = () => gravados.vozes--;
+  s.start(t, F[i][0], F[i][1]);
+  gravados.tocados[nome] = (gravados.tocados[nome] || 0) + 1;
+  gravados.ultimo = {nome, i, tom: s.playbackRate.value, vol: g.gain.value, pan: p ? p.pan.value : 0, corte};
+  return true;
+}
 export const tone = (f, f2, d, type, vol, pan = 0, noise) => {
   if (!ac) return;
   const t = ac.currentTime,
@@ -33,8 +105,8 @@ export const tone = (f, f2, d, type, vol, pan = 0, noise) => {
   if (p) {
     p.pan.value = clamp(pan, -1, 1);
     g.connect(p);
-    p.connect(ac.destination);
-  } else g.connect(ac.destination);
+    p.connect(saida());
+  } else g.connect(saida());
   s.start(t);
   s.stop(t + d);
 };
@@ -46,5 +118,6 @@ export const sound = () => {
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
     ac.resume();
+    carregarSons();
   } catch (e) {}
 };

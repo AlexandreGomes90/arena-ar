@@ -16,3 +16,13 @@ Nada deve parecer diferente. Confira só se quebrou algo:
 - [ ] O jogo abre no iPhone e no Android, sem demorar mais que antes.
 - [ ] Carreira, treino livre e um contra um começam e terminam.
 - [ ] Trocar arma, recarregar, mirar e lançar granada funcionam.
+
+## Versão 16: sons gravados
+Tire o iPhone do modo silencioso e aumente o volume. Teste com e sem fone.
+- [ ] Cada arma soa diferente e com força. Diga qual parece fraca, estourada ou falsa.
+- [ ] Rajada de SMG e rifle não chia nem engasga.
+- [ ] De fone, dá para saber de que lado vem o inimigo pelos passos e pelos tiros.
+- [ ] Recarga soa em duas partes, junto com as mãos.
+- [ ] Tiro na cabeça tem um aviso diferente do tiro no corpo.
+- [ ] Na câmera, a marca de tiro fica no chão ou na parede certa e some.
+- [ ] No um contra um, os tiros do rival soam bem.

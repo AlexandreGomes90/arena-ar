@@ -1,18 +1,18 @@
 // Um contra um: sala, presença e eventos
-import {$, V, LINK} from './base.js?v=15';
-import {E, P, things, bots, liga} from './estado.js?v=15';
-import {DEF, FORM, C, ARM} from './ajustes.js?v=15';
-import {scene} from './cena.js?v=15';
-import {tone, panTo} from './som.js?v=15';
-import {say, paused} from './interface.js?v=15';
-import {line, bang} from './efeitos.js?v=15';
-import {net, num, LOCAL, sendCfg} from './rede.js?v=15';
-import {inHand, bodyRig, openEye} from './reconhecimento.js?v=15';
-import {hurtMe} from './dano.js?v=15';
-import {boom, smoke} from './granadas.js?v=15';
-import {rest, ai} from './inimigos.js?v=15';
-import {gshow} from './controles.js?v=15';
-import {form} from './painel.js?v=15';
+import {$, V, LINK} from './base.js?v=16';
+import {E, P, things, bots, liga} from './estado.js?v=16';
+import {DEF, FORM, C, ARM} from './ajustes.js?v=16';
+import {scene} from './cena.js?v=16';
+import {tone, panTo} from './som.js?v=16';
+import {say, paused} from './interface.js?v=16';
+import {line, bang} from './efeitos.js?v=16';
+import {net, num, LOCAL, sendCfg} from './rede.js?v=16';
+import {inHand, bodyRig, openEye} from './reconhecimento.js?v=16';
+import {hurtMe} from './dano.js?v=16';
+import {boom, smoke} from './granadas.js?v=16';
+import {rest, ai} from './inimigos.js?v=16';
+import {gshow} from './controles.js?v=16';
+import {form} from './painel.js?v=16';
 
 export function spawn() {
   const f = E.foe && net.foe ? E.foe.p : V(0, 0, (net.me || 'a') < (net.foe || 'b') ? -9 : 9);
@@ -40,7 +40,7 @@ function hear(e) {
         P.p.clone().add(V((Math.random() - 0.5) * 0.5, -0.15, (Math.random() - 0.5) * 0.5)),
         0xffffff,
       );
-    bang(ARM.indexOf(w), 0.55, see ? panTo(E.foe.c) : 0);
+    bang(ARM.indexOf(w), 0.55, see ? panTo(E.foe.c) : 0, see ? E.foe.d || 0 : 0);
   } else if (e.t === 'g') {
     tone(900, 500, 0.25, 'square', 0.09);
     if (!P.dead) say('Granada!', 0.9);

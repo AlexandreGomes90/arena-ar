@@ -1,12 +1,12 @@
 // Faíscas, fogo, fumaça, rastro de tiro e tremor
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=15';
-import {V, clamp, rnd} from './base.js?v=15';
-import {P, fx, E} from './estado.js?v=15';
-import {ARM} from './ajustes.js?v=15';
-import {scene} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {tone} from './som.js?v=15';
+import {ADD} from '../fp/fp.js?v=16';
+import {V, clamp, rnd} from './base.js?v=16';
+import {P, fx, E} from './estado.js?v=16';
+import {ARM} from './ajustes.js?v=16';
+import {scene} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {tone, toca} from './som.js?v=16';
 
 export function line(a, b, c, life = 0.09, rad = 0.008) {
   const l = new T.Mesh(
@@ -34,8 +34,10 @@ export function tracer(a, b, c = 0xffd9a0) {
   const T0 = 0.075;
   fx.push({o: m, t: T0, max: T0, v: d.multiplyScalar(Math.max(0, l - n - 1) / T0)});
 }
-// Estampido: estalo, corpo grave e cauda
-export function bang(i, k, pan) {
+// Estampido: gravação de cada arma. De reserva, estalo, corpo grave e cauda sintéticos
+const TIRO = ['pistola', 'smg', 'rifle', 'escopeta', 'precisao', 'lanca'];
+export function bang(i, k, pan, dist = 0) {
+  if (toca(TIRO[i], {vol: dist ? 0.85 : 0.9 * k, pan, dist})) return;
   const w = ARM[i],
     big = w.d > 50 || w.p > 1 || w.gl;
   tone(big ? 5200 : 4300, big ? 120 : 210, big ? 0.3 : 0.15, '', 0.42 * k, pan, true);

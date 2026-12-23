@@ -1,11 +1,11 @@
 // Locais de combate do modo sem câmera, som de ambiente e marcas de tiro
 import * as T from 'three';
-import {createPlaces} from '../cenario.js?v=15';
-import {$, V, rnd} from './base.js?v=15';
-import {E} from './estado.js?v=15';
-import {R, scene, sun, L, B} from './cena.js?v=15';
-import {ac} from './som.js?v=15';
-import {part, puff} from './efeitos.js?v=15';
+import {createPlaces} from '../cenario.js?v=16';
+import {$, V, rnd} from './base.js?v=16';
+import {E} from './estado.js?v=16';
+import {R, scene, sun, L, B} from './cena.js?v=16';
+import {ac} from './som.js?v=16';
+import {part, puff} from './efeitos.js?v=16';
 
 // Locais de combate do modo sem câmera
 export const LUG = {galpao: 'Galpão', rua: 'Rua de néon', garagem: 'Garagem'},
@@ -127,10 +127,12 @@ export const casca = (o, q) => {
     if (Math.abs(q[k]) > 1e-5) t = Math.min(t, ((q[k] > 0 ? b : a) - o[k]) / q[k]);
   return t;
 };
-export function furo(p, q) {
+// real: na câmera, a superfície já vem medida, com o lado e a claridade dela
+export function furo(p, q, real) {
   const e = 0.012,
     n = V();
-  if (p.y < e * 2) n.y = 1;
+  if (real) n.copy(real.n);
+  else if (p.y < e * 2) n.y = 1;
   else if (p.y > L.top - e * 2) n.y = -1;
   else if (p.x < L.x0 - 0.1 + e * 2) n.x = 1;
   else if (p.x > L.x1 + 0.1 - e * 2) n.x = -1;
@@ -162,11 +164,11 @@ export function furo(p, q) {
   m.lookAt(p.clone().add(n));
   m.rotateZ(Math.random() * 6);
   m.scale.setScalar(0.8 + Math.random() * 0.5);
-  const c = E.lugar.light(p.x, p.z),
-    k = Math.min(1, ((c[0] + c[1] + c[2]) / 3) * 1.6 + 0.08);
+  const c = real ? null : E.lugar.light(p.x, p.z),
+    k = real ? real.k : Math.min(1, ((c[0] + c[1] + c[2]) / 3) * 1.6 + 0.08);
   m.material.color.setScalar(k);
   m.visible = true;
-  m.t = 9;
+  m.t = 6;
   for (let i = 0; i < 3; i++)
     part(
       p.clone().addScaledVector(n, 0.05),

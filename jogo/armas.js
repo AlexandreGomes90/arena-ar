@@ -1,19 +1,19 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=15';
-import {E, P, things, bots} from './estado.js?v=15';
-import {ARM, mags} from './ajustes.js?v=15';
-import {scene, cam, mat} from './cena.js?v=15';
-import {fp} from './carga.js?v=15';
-import {tone} from './som.js?v=15';
-import {rayBox, wallDist, inSmoke} from './colisao.js?v=15';
-import {say, stow} from './interface.js?v=15';
-import {line, bang, spark, jolt} from './efeitos.js?v=15';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=15';
-import {casca, furo} from './lugares.js?v=15';
-import {send, tell} from './rede.js?v=15';
-import {boxHit} from './reconhecimento.js?v=15';
-import {hurtBot} from './dano.js?v=15';
+import {$, V} from './base.js?v=16';
+import {E, P, things, bots, xr, liga} from './estado.js?v=16';
+import {ARM, mags} from './ajustes.js?v=16';
+import {scene, cam, mat} from './cena.js?v=16';
+import {fp} from './carga.js?v=16';
+import {tone, toca} from './som.js?v=16';
+import {rayBox, wallDist, inSmoke} from './colisao.js?v=16';
+import {say, stow} from './interface.js?v=16';
+import {line, bang, spark, jolt} from './efeitos.js?v=16';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=16';
+import {casca, furo} from './lugares.js?v=16';
+import {send, tell} from './rede.js?v=16';
+import {boxHit} from './reconhecimento.js?v=16';
+import {hurtBot} from './dano.js?v=16';
 
 export function pick(i) {
   if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
@@ -29,13 +29,23 @@ export function pick(i) {
   $('wep').setAttribute('aria-label', ARM[i].n + '. Toque recarrega, segurar troca');
   tone(500, 300, 0.08, 'square', 0.04);
 }
+// Recarga em duas partes: tirar e pôr. Na escopeta, cartucho e bomba
+const RECARGA = [
+  ['tirarp', 'porp'],
+  ['tirar', 'por'],
+  ['tirar', 'por'],
+  ['cartucho', 'bomba'],
+  ['tirar', 'por'],
+  ['cartucho', 'por'],
+];
 export function reload() {
   const w = ARM[E.cur];
   if (!P.rel && mags[E.cur] < w.m) {
     P.rel = w.r;
     fp.reload(w.r);
-    setTimeout(() => P.rel && tone(1800, 600, 0.05, '', 0.18, 0, true), w.r * 280);
-    setTimeout(() => P.rel && tone(2600, 500, 0.06, '', 0.25, 0, true), w.r * 690);
+    const i = E.cur;
+    setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), w.r * 280);
+    setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), w.r * 690);
   }
 }
 const muzzleAt = () => {
@@ -62,6 +72,8 @@ export function shoot() {
   fp.fire();
   jolt(w.d > 50 || w.p > 1 || w.gl ? 0.3 : 0.09);
   bang(E.cur, 1, 0);
+  if (E.cur === 3) toca('bomba', {vol: 0.4, atraso: 0.26});
+  else if (!w.gl) toca('capsula', {vol: 0.16, pan: 0.35, atraso: E.cur === 4 ? 0.8 : 0.42, varia: 0.12});
   if (w.gl) {
     const g = new T.Mesh(
       new T.SphereGeometry(0.05, 14, 10),
@@ -90,7 +102,8 @@ export function shoot() {
   const zs = 1 - 0.6 * fp.ads,
     got = new Map(),
     ends = [];
-  let blocked = false;
+  let blocked = false,
+    bateu = false;
   for (let i = 0; i < w.p; i++) {
     const q = d
       .clone()
@@ -146,6 +159,17 @@ export function shoot() {
       if (far < ALC) {
         spark(end, 4, 0xffd9a0);
         if (E.lugar && E.mode === 'sala') furo(end, q);
+        if (!bateu) toca('parede', {vol: 0.4, pan: 0, dist: far, atraso: 0.03});
+        bateu = true;
+      } else if (xr.on) {
+        // Na câmera, a marca só aparece onde o lugar foi lido: chão ou obstáculo
+        const s = liga.superficie(o, q);
+        if (s) {
+          spark(s.p, 4, 0xffd9a0);
+          furo(s.p, q, s);
+          if (!bateu) toca('parede', {vol: 0.4, dist: s.p.distanceTo(o), atraso: 0.03});
+          bateu = true;
+        }
       }
       continue;
     }
@@ -169,7 +193,17 @@ export function shoot() {
   if (got.size) {
     $('cross').className = 'hit';
     setTimeout(() => ($('cross').className = ''), 90);
-    tone(900, 1300, 0.05, 'square', 0.05);
+    let cabeca = false;
+    for (const [b, [, h]] of got) {
+      const q = b.net ? b.c : b.p;
+      cabeca = cabeca || h;
+      toca(h ? 'cabeca' : 'corpo', {vol: h ? 0.7 : 0.6, dist: Math.hypot(q.x - P.p.x, q.z - P.p.z)});
+    }
+    // Aviso de acerto: dois toques agudos quando é na cabeça
+    if (cabeca) {
+      tone(1700, 1750, 0.05, 'square', 0.05);
+      tone(2500, 2550, 0.12, 'triangle', 0.09);
+    } else tone(900, 1300, 0.05, 'square', 0.04);
     got.forEach(([v, h], b) => hurtBot(b, v, 'tiro', 0, h));
   }
   if (!mags[E.cur]) reload();
