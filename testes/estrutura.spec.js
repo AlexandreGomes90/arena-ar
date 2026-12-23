@@ -21,3 +21,7 @@ test('Nenhum arquivo do jogo depende de outro em círculo', () => {
 test('Só a entrada espera carregamento no topo do arquivo', () => {
   for (const f of jogo) if (f !== 'entrada.js') expect(le('jogo/' + f), f).not.toMatch(/^(?:export )?(?:const \w+ = |let \w+ = )?await /m);
 });
+test('Todo arquivo do jogo é baixado de antemão pela página', () => {
+  const pagina = le('index.html');
+  for (const f of jogo.filter(f => f !== 'entrada.js')) expect(pagina, f).toContain(`rel="modulepreload" href="jogo/${f}?v=`);
+});

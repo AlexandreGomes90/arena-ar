@@ -8,7 +8,7 @@ Meta: testes automáticos passando.
 - A1: `npm test` joga as três missões nos três níveis, simula a câmera com parede lisa e porta de vidro, joga o um contra um em duas páginas, estraga o progresso salvo e passa por todas as telas.
 - Defeitos que os testes acharam, corrigidos na versão 13: inimigo atrás de porta de vidro larga; progresso salvo corrompido impedia o jogo de abrir.
 
-- A2 (versão 15): `index.html` dividido em `jogo/`, sem mudar o jogo. 91 resultados de partidas simuladas saíram idênticos antes e depois, com a fase inicial da animação fixada nos dois lados.
+- A2 (versão 15): `index.html` dividido em `jogo/`, sem mudar o jogo. 91 resultados de partidas simuladas saíram idênticos antes e depois, com a fase inicial da animação fixada nos dois lados. Em rede simulada de 4G (60 ms), a abertura ficou cerca de 14% mais rápida que a da versão 14. Sem o adiantamento no `index.html`, ficaria 20% mais lenta.
 - `testes/estrutura.spec.js` barra versão misturada, importação em círculo e `await` no topo.
 
 ## Falta

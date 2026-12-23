@@ -140,6 +140,53 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <script src="sala.js?v=15"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
+<!-- Baixa arquivos e modelos ao mesmo tempo, sem esperar um pelo outro. Arquivo novo em jogo/ entra aqui também -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="fp/fp.js?v=15">
+<link rel="modulepreload" href="fp/soldado.js?v=15">
+<link rel="modulepreload" href="campo.js?v=15">
+<link rel="modulepreload" href="carreira.js?v=15">
+<link rel="modulepreload" href="cenario.js?v=15">
+<link rel="modulepreload" href="jogo/base.js?v=15">
+<link rel="modulepreload" href="jogo/estado.js?v=15">
+<link rel="modulepreload" href="jogo/ajustes.js?v=15">
+<link rel="modulepreload" href="jogo/cena.js?v=15">
+<link rel="modulepreload" href="jogo/carga.js?v=15">
+<link rel="modulepreload" href="jogo/som.js?v=15">
+<link rel="modulepreload" href="jogo/colisao.js?v=15">
+<link rel="modulepreload" href="jogo/interface.js?v=15">
+<link rel="modulepreload" href="jogo/efeitos.js?v=15">
+<link rel="modulepreload" href="jogo/rede.js?v=15">
+<link rel="modulepreload" href="jogo/dano.js?v=15">
+<link rel="modulepreload" href="jogo/modelos.js?v=15">
+<link rel="modulepreload" href="jogo/lugares.js?v=15">
+<link rel="modulepreload" href="jogo/reconhecimento.js?v=15">
+<link rel="modulepreload" href="jogo/armas.js?v=15">
+<link rel="modulepreload" href="jogo/granadas.js?v=15">
+<link rel="modulepreload" href="jogo/ambiente.js?v=15">
+<link rel="modulepreload" href="jogo/inimigos.js?v=15">
+<link rel="modulepreload" href="jogo/camera.js?v=15">
+<link rel="modulepreload" href="jogo/controles.js?v=15">
+<link rel="modulepreload" href="jogo/painel.js?v=15">
+<link rel="modulepreload" href="jogo/duelo.js?v=15">
+<link rel="modulepreload" href="jogo/fluxo.js?v=15">
+<link rel="modulepreload" href="jogo/calibracao.js?v=15">
+<link rel="modulepreload" href="jogo/quadro.js?v=15">
+<link rel="modulepreload" href="jogo/inicio.js?v=15">
+<link rel="preload" as="fetch" crossorigin href="m2/soldado.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/Pistol_2.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/SMG_2.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/AR_3.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/AR_1.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/Sniper_1.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/Grenade_1.glb">
+<link rel="preload" as="fetch" crossorigin href="m2/Grenade.glb">
+<link rel="preload" as="fetch" crossorigin href="fp/arms_military.glb">
+<link rel="preload" as="fetch" crossorigin href="fp/rifle_ak.glb">
 <script type="module" src="jogo/entrada.js?v=15"></script>
 </body>
 </html>

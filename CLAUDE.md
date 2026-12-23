@@ -31,11 +31,9 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 
 Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
-- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `som`, `colisao`, `interface`.
-- Combate: `efeitos`, `dano`, `armas`, `granadas`, `inimigos`.
-- Lugar: `modelos`, `lugares` (sem câmera), `ambiente` e `camera` (rastreio), `calibracao`.
-- Um contra um: `rede`, `reconhecimento`, `duelo`.
-- Telas e laço: `controles`, `painel`, `fluxo`, `quadro`, `inicio`, `entrada`.
+- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `som`, `colisao`, `interface`, `efeitos`, `rede`.
+- Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `inimigos`, `camera` (rastreio).
+- Telas e laço: `controles`, `painel`, `duelo`, `fluxo`, `calibracao`, `quadro`, `inicio`, `entrada`.
 
 Regras:
 
