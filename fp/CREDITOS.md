@@ -54,7 +54,7 @@ Gravações com licença CC0 1.0, cortadas, encorpadas para alto-falante de celu
 | Recarga | assaultriflereload1, gunreload1 | [Gun reload sounds](https://opengameart.org/content/gun-reload-sounds) |
 | Explosão | cannon_02, bang_03, bang_09, fw_06 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) |
 | Lança-granadas | shot_01 do mesmo pacote, com ronco sintético | idem |
-| Passos | Stone | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), Fantozzi, enviado por qubodup |
+| Passos | Stone | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), Fantozzi, enviado por qubodup, com tilintar de [Footsteps (Leather, Cloth, Armor)](https://opengameart.org/content/footsteps-leather-cloth-armor), na opção CC0 |
 | Cápsula, parede, corpo e cabeça | impactMetal_light, impactMining, impactPunch_medium, impactPlate_light | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney |
 
 De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não abriam no ambiente de trabalho:
@@ -63,4 +63,4 @@ De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não
 - github.com/ABCDsolutions/OPERATION-BLACK-HORIZON, `d1fbd7b`, `shot_dmr.wav`. Origem e CC0 em `docs/ASSET_LICENSES.md`.
 - github.com/kapishdima/soundcn, `7cbfbb3`, só a pasta `assets/kenney_impact-sounds`.
 
-Conferido na página de origem: The Free Firearm Sound Library e Fantozzi's Footsteps. Falta abrir as páginas de Shotgun Reload, Gun reload sounds, 25 CC0 bang e Kenney. Antes de vender o jogo, refaça os cortes a partir dos pacotes originais.
+Conferido na página de origem: The Free Firearm Sound Library e Fantozzi's Footsteps. Falta abrir as páginas de Shotgun Reload, Gun reload sounds, 25 CC0 bang, Footsteps (Leather, Cloth, Armor) e Kenney. Antes de vender o jogo, refaça os cortes a partir dos pacotes originais.

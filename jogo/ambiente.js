@@ -143,15 +143,33 @@ export function readEnv(force) {
             : 'Leitura boa. ' + ambienteTexto() + (campo.perfil.limite ? ' Pode começar.' : '');
   }
 }
-// Onde o tiro bate no lugar real: no chão ou no obstáculo que a câmera leu. Parede lisa, sem leitura, não devolve nada
+// Onde o tiro bate no lugar real: no chão, ou onde há três pontos lidos pela câmera junto da linha do tiro.
+// Parede lisa, sem leitura, não devolve nada: melhor sem marca do que marca no ar
 liga.superficie = (o, q) => {
-  const h = Math.hypot(q.x, q.z) || 1e-4,
-    k = Math.floor((((Math.atan2(q.x, -q.z) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * campo.N) % campo.N,
-    parede = campo.parede[k] ? campo.parede[k] / h : Infinity,
-    chao = q.y < -0.02 ? o.y / -q.y : Infinity,
-    t = Math.min(parede, chao);
-  if (t * h > 8) return null;
-  const p = o.clone().addScaledVector(q, t);
-  if (p.y > 2.2) return null;
-  return {p, n: t === chao ? V(0, 1, 0) : V(-q.x / h, 0, -q.z / h), k: clamp(luz.m * 1.3, 0.15, 1)};
+  const perto = [];
+  for (const p of xr.pts.values()) {
+    if (p.y < 0.12) continue;
+    const x = p.x - o.x,
+      y = p.y - o.y,
+      z = p.z - o.z,
+      t = x * q.x + y * q.y + z * q.z;
+    if (t > 0.5 && t < 8 && x * x + y * y + z * z - t * t < 0.05) perto.push(t);
+  }
+  perto.sort((a, b) => a - b);
+  let t = Infinity;
+  for (let i = 0; i + 2 < perto.length; i++)
+    if (perto[i + 2] - perto[i] < 0.3) {
+      t = perto[i + 1];
+      break;
+    }
+  const chao = q.y < -0.02 ? o.y / -q.y : Infinity,
+    noChao = chao <= t;
+  t = Math.min(t, chao);
+  if (t > 8) return null;
+  const h = Math.hypot(q.x, q.z) || 1e-4;
+  return {
+    p: o.clone().addScaledVector(q, t),
+    n: noChao ? V(0, 1, 0) : V(-q.x / h, 0, -q.z / h),
+    k: clamp(luz.m * 1.3, 0.15, 1),
+  };
 };

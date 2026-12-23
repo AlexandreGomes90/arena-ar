@@ -40,6 +40,7 @@ async function carregarSons() {
 // Toca uma gravação. Devolve false quando não dá, para quem chamou usar o som sintético.
 // dist em metros: mais longe fica mais fraco e abafado. varia: quanto o tom muda de uma vez para outra
 export function toca(nome, {vol = 1, pan = 0, dist = 0, atraso = 0, tom = 1, varia = 0.05} = {}) {
+  acorda();
   if (!ac || !gravados.buffer) return false;
   if (gravados.vozes > 28) return true;
   const F = FAIXAS[nome];
@@ -75,6 +76,10 @@ export function toca(nome, {vol = 1, pan = 0, dist = 0, atraso = 0, tom = 1, var
   gravados.ultimo = {nome, i, tom: s.playbackRate.value, vol: g.gain.value, pan: p ? p.pan.value : 0, corte};
   return true;
 }
+// Ligação ou alarme param o áudio do iPhone com o jogo na tela: o próximo toque o traz de volta
+const acorda = () => {
+  if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+};
 export const tone = (f, f2, d, type, vol, pan = 0, noise) => {
   if (!ac) return;
   const t = ac.currentTime,

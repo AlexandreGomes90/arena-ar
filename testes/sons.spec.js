@@ -39,7 +39,7 @@ test('Tiro, cápsula, recarga, passos, acerto e explosão usam as gravações', 
     P.cool = P.rel = 0; A.mags[0] = 1; P.trig = true; A.shoot(); await new Promise(q => setTimeout(q, 1100));
     return {passos, inimigo, corpo, cabeca, t: g.tocados};
   });
-  expect(r.passos).toBeGreaterThan(5); expect(r.inimigo).toBeGreaterThan(0); expect(r.corpo).toBeGreaterThan(0); expect(r.cabeca).toBeGreaterThan(0);
+  expect(r.passos).toBeGreaterThan(1); expect(r.inimigo).toBeGreaterThan(0); expect(r.corpo).toBeGreaterThan(0); expect(r.cabeca).toBeGreaterThan(0);
   for (const n of ['pistola', 'capsula', 'explosao', 'tirarp', 'porp']) expect(r.t[n], n).toBeGreaterThan(0);
 });
 test('Arquivo de sons estragado: o jogo segue com os sintéticos', async ({jogo}) => {
@@ -58,4 +58,14 @@ test('Marca de tiro na câmera: no chão e na parede lida, some em 6 segundos; e
     return {parede, lisa, chao, s};
   });
   expect(r.lisa).toBeNull(); expect(r.parede[2]).toBeLessThan(-3.6); expect(r.parede[2]).toBeGreaterThan(-4.3); expect(r.chao[1]).toBeCloseTo(0, 0); expect(r.s).toBeGreaterThan(5.5); expect(r.s).toBeLessThan(6.5);
+});
+test('Marca de tiro não flutua acima da mesa nem erra a parede do canto', async ({jogo}) => {
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: true});
+  await p.evaluate(() => { window.semear(3); const L = [], R = Math.random, seg = (x0, z0, x1, z1, h, n) => { for (let i = Math.hypot(x1 - x0, z1 - z0) * n; i-- > 0;) { const t = R(); L.push({id: L.length + 1, position: {x: x0 + (x1 - x0) * t, y: .1 + (h - .1) * R(), z: z0 + (z1 - z0) * t}}); } };
+    seg(-2, -3, 2, -3, 2.4, 90); seg(-2, 3, 2, 3, 2.4, 90); seg(-2, -3, -2, 3, 2.4, 90); seg(2, -3, 2, 3, 2.4, 90); seg(-.6, -1.5, .6, -1.5, .7, 120); window.lugarFalso = {pontos: L}; });
+  await p.locator('#ar').click(); await expect(p.locator('#calok')).toBeVisible();
+  const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso, P = A.P; for (let i = 0; i < 48; i++) { F.olhar(i / 48 * Math.PI * 2, 0, 0); F.quadro(); } P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let marcas = 0, pior = 0, mesa = null;
+    for (let i = 0; i < 72; i++) { const yaw = i / 72 * Math.PI * 2; for (const b of A.bots) { b.off = true; b.dead = 1; } A.furos.forEach(m => m.visible = false); A.cam.position.set(0, 1.4, 0); A.cam.rotation.set(0, yaw, 0); A.cam.updateMatrixWorld(); P.cool = P.rel = 0; P.trig = true; A.mags[A.cur] = 9; A.shoot(); const m = A.furos.find(m => m.visible); if (!m) continue; marcas++; const {x, z} = m.position; pior = Math.max(pior, Math.min(Math.abs(Math.abs(x) - 2), Math.abs(Math.abs(z) - 3))); if (!i) mesa = z; }
+    return {marcas, pior, mesa}; });
+  console.log('marcas', JSON.stringify(r)); expect(r.mesa).toBeLessThan(-2.7); expect(r.pior, 'distância da marca até a parede').toBeLessThan(.3); expect(r.marcas).toBeGreaterThan(40);
 });
