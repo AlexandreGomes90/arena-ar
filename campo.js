@@ -13,6 +13,7 @@ export function createField() {
     seen = new Uint8Array(N);
   let cx = 0,
     cz = 0,
+    bom = null,
     fresh = true;
   const f = {
     N,
@@ -24,6 +25,7 @@ export function createField() {
       free.fill(0);
       seen.fill(0);
       fresh = true;
+      bom = null;
       f.known = 0;
     },
     // pts: pontos {x,y,z} com o chão em y=0
@@ -116,6 +118,14 @@ export function createField() {
       }
       fresh = false;
       medir();
+      // Uma leitura ruim no mesmo lugar não apaga o espaço que estava bom há poucos segundos
+      if (f.perfil.limite) bom = {free: free.slice(), cabe: cabe.slice(), perfil: f.perfil, cx, cz, q: 0};
+      else if (bom && ++bom.q <= 5 && Math.hypot(cx - bom.cx, cz - bom.cz) < 1) {
+        free.set(bom.free);
+        cabe.set(bom.cabe);
+        f.perfil = bom.perfil;
+        [cx, cz] = [bom.cx, bom.cz];
+      }
     },
     // Espaço livre na direção do ponto, considerando a largura do corpo
     at(x, z, corpo = 0.3) {

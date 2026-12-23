@@ -16,7 +16,7 @@ test('Qualidade automática: 30 fixos corta pouco, abaixo disso corta até acomp
 });
 test('Pontos da câmera: a memória tem limite e o espaço livre lido continua o mesmo', async ({jogo}) => {
   const p = await jogo({parado: true});
-  const r = await p.evaluate(async () => { const {enxuga} = await import('/jogo/ambiente.js?v=' + document.querySelector('script[src*="entrada"]').src.split('v=')[1]), {createField} = await import('/campo.js'); semear(9); const m = new Map(); let id = 0; const pt = (x, y, z) => m.set(++id, {x, y, z});
+  const r = await p.evaluate(async () => { const {enxuga} = await import('/nuvem.js'), {createField} = await import('/campo.js'); semear(9); const m = new Map(); let id = 0; const pt = (x, y, z) => m.set(++id, {x, y, z});
     for (let i = 0; i < 30000; i++) { const a = Math.random() * 6.283, d = 3.5 + Math.sin(a * 3) * .8; pt(Math.sin(a) * d + Math.random() * .1, Math.random() * 2, -Math.cos(a) * d); if (i % 3 === 0) { const e = Math.random() * d; pt(Math.sin(a) * e, Math.random() * .05, -Math.cos(a) * e); } if (i % 10 === 0) pt(20 + Math.random(), 1, 0); }
     const mede = () => { const f = createField(); f.update(m.values(), 0, 0); return {...f.perfil, free: [...f.free]}; }, antes = mede(), n0 = m.size, t0 = performance.now(); enxuga(m, 0, 0); const ms = performance.now() - t0, depois = mede(); return {n0, n: m.size, ms, tipo: [antes.tipo, depois.tipo], limite: [antes.limite, depois.limite], pior: Math.max(...antes.free.map((v, i) => Math.abs(v - depois.free[i])))}; });
   console.log('pontos', JSON.stringify(r)); expect(r.n).toBeLessThanOrEqual(5000); expect(r.tipo[1]).toBe(r.tipo[0]); expect(r.limite[1]).toBe(r.limite[0]); expect(r.pior).toBeLessThan(.25);

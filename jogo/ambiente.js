@@ -1,6 +1,7 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
 import {createField} from '../campo.js?v=19';
+import {limpa, esquece, chaoLido} from '../nuvem.js?v=19';
 import {$, V, clamp} from './base.js?v=19';
 import {E, P, xr, liga} from './estado.js?v=19';
 import {C} from './ajustes.js?v=19';
@@ -110,30 +111,53 @@ export const ambienteTexto = () => {
       : 'Ainda não vi espaço livre: aponte para o chão e para os objetos em volta.'
     : `${{pequeno: 'Lugar pequeno', médio: 'Lugar médio', aberto: 'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`;
 };
-// Os pontos lidos se acumulam enquanto a pessoa anda. Passou do limite, fica o mais novo de cada cubinho, e some o que está longe demais para importar
-const TETO = 5000;
-let folga = TETO;
-export function enxuga(pts, x, z) {
-  if (pts.size <= folga) return;
-  for (const lado of [0.1, 0.16, 0.25]) {
-    const cubos = new Set();
-    for (const [id, p] of [...pts].reverse()) {
-      const k =
-        Math.round(p.x / lado) * 73856093 + Math.round(p.y / lado) * 19349663 + Math.round(p.z / lado) * 83492791;
-      if (cubos.has(k) || p.y > 2.3 || Math.hypot(p.x - x, p.z - z) > 14) pts.delete(id);
-      else cubos.add(k);
-    }
-    if (pts.size <= TETO) break;
+// Régua do rastreio. Ele não sabe o tamanho das coisas: mede tudo a partir da altura do celular no instante em que a câmera abre.
+// Quem abre com o celular baixo e depois ergue para jogar vê os inimigos encolhidos. Aqui a altura de jogo, durante a leitura, acerta a escala
+export const regua = {k: 1, chao: 0, y: []};
+export function acerta(final) {
+  const r = regua;
+  // Chão fora do zero: corrige aos poucos
+  const c = chaoLido(xr.pts);
+  if (c !== null && Math.abs(c) < 0.6 && Math.abs(c) > 0.03) {
+    const d = E.cal === 'ler' ? c : c * 0.3;
+    r.chao += d;
+    P.p.y -= d;
+    for (const p of xr.pts.values()) p.y -= d;
   }
-  folga = Math.max(TETO, pts.size * 1.3);
+  if (E.cal !== 'ler' && !final) return;
+  const l = r.y.slice(-90).sort((a, b) => a - b),
+    alto = l[l.length >> 1] - r.chao / r.k;
+  if (l.length < 20 || !(alto > 0.3)) return;
+  let k = clamp(C.altura / alto, 0.45, 2.2);
+  if (Math.abs(k - 1) < 0.06) k = 1;
+  const m = k / r.k;
+  if (Math.abs(m - 1) < 0.03) return;
+  r.k = k;
+  r.chao *= m;
+  P.p.multiplyScalar(m);
+  for (const p of xr.pts.values()) {
+    p.x *= m;
+    p.y *= m;
+    p.z *= m;
+  }
+  campo.reset();
 }
+let limpou = 0,
+  vazio = 0;
 export function readEnv(force) {
   if (!xr.on || E.duel) return;
   const now = performance.now();
   if (!force && now - (xr.last || 0) < 900) return;
   xr.last = now;
-  enxuga(xr.pts, P.p.x, P.p.z);
-  const pts = [...xr.pts.values()];
+  acerta();
+  const pts = limpa(xr.pts, P.p, limpou);
+  // Alguns segundos sem espaço: esquece o que está perto e lê de novo
+  if (campo.perfil.limite || E.cal === 'ler') vazio = now;
+  else if (now - vazio > 3500) {
+    esquece(xr.pts, P.p, now - 4000);
+    vazio = now;
+  }
+  limpou = now;
   cloud.visible = E.cal === 'ler';
   if (cloud.visible)
     cloud.geometry.setAttribute(

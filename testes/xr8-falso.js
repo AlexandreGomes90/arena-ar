@@ -3,8 +3,8 @@
 (() => {
   let mods = [], canvas = null, vivo = false;
   const F = window.xrFalso = {
-    pos: {x: 0, y: 1.4, z: 0}, yaw: 0, status: 'NORMAL', recentros: 0,
-    olhar(yaw, x = F.pos.x, z = F.pos.z) { F.yaw = yaw; F.pos = {x, y: 1.4, z}; },
+    pos: {x: 0, y: 1.4, z: 0}, yaw: 0, status: 'NORMAL', recentros: 0, alto: 1.4,
+    olhar(yaw, x = F.pos.x, z = F.pos.z) { F.yaw = yaw; F.pos = {x, y: F.alto, z}; },
     quadro() {
       if (!vivo) return;
       const asp = canvas.width / canvas.height, f = 1 / Math.tan(Math.PI / 6), n = .01, l = 1000;

@@ -22,7 +22,7 @@ const olha = (p, op) => p.evaluate(async ({arq, brilho = 1, naMao = true, s = 7}
     if (r.box) { com++; primeiro ??= +((performance.now() - t0) / 1000).toFixed(1); const [a, b, e, f] = r.box; if (a < .5 && e > .5 && b < .55 && f > .5) dentro++; } }
   w.terminate(); return {n, com, dentro, primeiro, ms: Math.round(ms / n)};
 }, {arq: ARQ, ...op});
-async function prepara(jogo) { const p = await jogo({parado: true}); await p.setViewportSize({width: 844, height: 390}); await p.locator('#vb').click(); await p.locator('#go').click(); await p.evaluate(() => { for (let i = 0; i < 30; i++) window.arena.step(1 / 40); }); return p; }
+async function prepara(jogo) { const p = await jogo({parado: true}); await p.setViewportSize({width: 844, height: 390}); await p.locator('#vb').click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible({timeout: 60000}); await p.evaluate(() => { for (let i = 0; i < 30; i++) window.arena.step(1 / 40); }); return p; }
 
 test('Sozinho na imagem e com o celular na mão: reconhece perto, longe e com pouca luz', async ({jogo}) => {
   const p = await prepara(jogo);

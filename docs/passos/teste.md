@@ -56,3 +56,5 @@ Abra o endereço com `#medir` no fim para ver o medidor.
 - [ ] Print do medidor no fim da missão.
 - [ ] A missão termina sem precisar sair do lugar.
 - [ ] A imagem continua nítida o bastante.
+- [ ] Altura: em pé, a cabeça do inimigo fica acima da linha dos seus olhos, e não na cintura.
+- [ ] No mesmo lugar por 3 minutos, os inimigos continuam vindo, sem o aviso de falta de espaço.

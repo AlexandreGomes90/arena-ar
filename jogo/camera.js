@@ -6,7 +6,8 @@ import {R, cam} from './cena.js?v=19';
 import {fp} from './carga.js?v=19';
 import {locais} from './lugares.js?v=19';
 import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=19';
-import {luz} from './ambiente.js?v=19';
+import {ve} from '../nuvem.js?v=19';
+import {luz, regua} from './ambiente.js?v=19';
 
 const step0 = {g: 9.8, e: 0};
 // Passos: energia do balanço do aparelho, para a arma acompanhar quem anda
@@ -196,7 +197,12 @@ export async function startXR() {
             }
             for (let i = 0; i < 16; i++) cam.projectionMatrix.elements[i] = y.intrinsics[i];
             cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-            cam.position.copy(y.position);
+            if (E.cal === 'ler') {
+              regua.y.push(y.position.y);
+              if (regua.y.length > 240) regua.y.splice(0, 120);
+            }
+            cam.position.copy(y.position).multiplyScalar(regua.k);
+            cam.position.y -= regua.chao;
             cam.quaternion.copy(y.rotation);
             const d = V(0, 0, -1).applyQuaternion(cam.quaternion);
             if (Math.hypot(d.x, d.z) > 0.05) P.yaw = Math.atan2(-d.x, -d.z);
@@ -204,10 +210,7 @@ export async function startXR() {
             xr.st = y.trackingStatus;
             xr.why = y.trackingReason;
             if (y.worldPoints && y.trackingStatus !== 'LIMITED')
-              for (const w of y.worldPoints) {
-                xr.pts.delete(w.id); // volta para o fim da fila: o mais novo fica por último
-                xr.pts.set(w.id, w.position);
-              }
+              ve(xr.pts, y.worldPoints, regua.k, regua.chao, performance.now());
           },
           onRender: () => {
             if (xr.on) {

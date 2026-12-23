@@ -8,7 +8,7 @@ import {tone} from './som.js?v=19';
 import {say} from './interface.js?v=19';
 import {net} from './rede.js?v=19';
 import {ori} from './reconhecimento.js?v=19';
-import {campo, seenYaw, cloud, readEnv} from './ambiente.js?v=19';
+import {campo, seenYaw, cloud, readEnv, regua, acerta} from './ambiente.js?v=19';
 import {ground} from './granadas.js?v=19';
 import {rest, ai} from './inimigos.js?v=19';
 import {size} from './camera.js?v=19';
@@ -40,6 +40,7 @@ export function scan() {
   drop();
   clean();
   xr.pts.clear();
+  Object.assign(regua, {k: 1, chao: 0, y: []});
   campo.reset();
   seenYaw.clear();
   B.length = 0;
@@ -51,7 +52,7 @@ export function scan() {
   $('cal').hidden = false;
   $('calh').textContent = 'Lendo o ambiente';
   $('calp').textContent =
-    'Fique longe de rua, escada e piscina. Aponte para o chão e os móveis e mova o celular devagar.';
+    'Fique longe de rua, escada e piscina. Em pé, segure o celular na altura de jogo e gire devagar, mostrando o chão.';
   $('calskip').hidden = true;
   $('calok').className = 'main';
   $('calok').textContent = 'Começar';
@@ -83,11 +84,12 @@ export function begin() {
   say('Aponte a câmera para o rival', 2.6);
 }
 export function startXRgame() {
+  acerta(true);
   E.cal = null;
   $('cal').hidden = true;
   $('hud').classList.remove('cal');
   cloud.visible = C.leitura;
-  readEnv(true);
+  readEnv(true); // última leitura já com a escala acertada
   campo.base = [P.p.x, P.p.z];
   place();
   if (!E.car.on) say('Eles vêm de todos os lados', 2.2);

@@ -16,7 +16,7 @@ import {net} from './rede.js?v=19';
 import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=19';
 import {hurtMe, hurtBot} from './dano.js?v=19';
 import {pick, shoot, reload} from './armas.js?v=19';
-import {luz, campo, readEnv, aviso} from './ambiente.js?v=19';
+import {luz, campo, readEnv, aviso, regua} from './ambiente.js?v=19';
 import {boom, target, launch, use} from './granadas.js?v=19';
 import {wake, call, ai} from './inimigos.js?v=19';
 import {size, ritmo, startXR} from './camera.js?v=19';
@@ -257,6 +257,7 @@ window.arena = {
   med,
   falta,
   aviso,
+  regua,
   turma,
   liga,
   som: {gravados, toca, bang},

@@ -204,8 +204,10 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
   // Se o reforço do chefe não achar lugar em 8 segundos, desiste, para o escudo não ficar preso
   c.step = (dt, vivos) => {
     if (!J || c.fim) return;
-    J.t += dt;
     const m = c.m;
+    // Sem espaço para inimigo, o tempo de resistir espera. Até 60 s no total, para a missão nunca ficar sem fim
+    if (m.tipo === 'tempo' && !vivos && !limite() && (J.parado = (J.parado || 0) + dt) < 60) return;
+    J.t += dt;
     if (m.tipo === 'tempo' && J.t >= m.meta) return fim(true);
     J.wait -= dt;
     if (m.tipo === 'chefe') {

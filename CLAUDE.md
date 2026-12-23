@@ -12,6 +12,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `jogo/` | O jogo, um assunto por arquivo. Ver a seção Módulos |
 | `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
 | `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
+| `nuvem.js` | Modo câmera: memória dos pontos lidos. Esquece erro de leitura e gente que passou; acha o chão |
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |

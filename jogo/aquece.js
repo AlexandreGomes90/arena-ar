@@ -133,8 +133,8 @@ export function aquece() {
 aquece.total = 0;
 export const falta = () => fila.length;
 function passo() {
-  if (fila.length) desenha(fila.shift());
-  if (fila.length) return requestAnimationFrame(passo);
+  if (fila.length && !document.hidden) desenha(fila.shift());
+  if (fila.length) return setTimeout(() => requestAnimationFrame(passo), espera.length ? 0 : 40); // no menu, deixa a tela e a rede respirarem
   rodando = false;
   espera.splice(0).forEach(f => f());
 }
