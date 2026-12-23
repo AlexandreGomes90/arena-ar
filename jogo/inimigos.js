@@ -120,7 +120,9 @@ export function wake(b, at) {
     vis: -9,
     esc: 0,
   });
-  b.hp = b.max;
+  // Quem saiu de campo ferido, por falha de leitura, volta com a vida que tinha
+  b.hp = b.max * (b.resto || 1);
+  b.resto = 0;
   b.p.set(w[0], 0, w[1]);
   b.v.set(0, 0, 0);
   b.yaw = Math.atan2(-(P.p.x - w[0]), -(P.p.z - w[1]));
@@ -145,6 +147,7 @@ export const rest = b => {
   b.off = true;
   b.dead = 1;
   b.arr = 0;
+  b.resto = 0;
   if (b.tipo === 'granadeiro') bola.visible = false;
   b.g.visible = false;
   b.el.style.display = 'none';
@@ -152,6 +155,7 @@ export const rest = b => {
 export const call = tipo => {
   if (xr.on && xr.st === 'LIMITED') return null;
   const b =
+    ai.find(o => o.tipo === tipo && o.off && o.resto) ||
     ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => !SO_CARREIRA.includes(o.tipo) && o.off));
   return b ? wake(b) : null;
 };
@@ -538,9 +542,11 @@ export function stepBots(dt) {
         b.fora = ruim || perde > 0.5;
         b.ruim = ruim && !lost ? (b.ruim || 0) + dt : 0;
         // Escondido por falta de espaço não pode contar como vivo: prendia o escudo do Titã e a chegada dos outros
-        b.sumido = b.fora ? (b.sumido || 0) + dt : 0;
+        b.sumido = b.fora && !lost ? (b.sumido || 0) + dt : 0;
         if (b.sumido > 2.5 && b.tipo !== 'chefe') {
+          const resto = b.hp / b.max;
           rest(b);
+          b.resto = resto;
           b.wait = 0.5;
           continue;
         }

@@ -3,9 +3,9 @@ import * as T from 'three';
 import {createField} from '../campo.js?v=20';
 import {limpa, esquece, chaoLido} from '../nuvem.js?v=20';
 import {$, V, clamp} from './base.js?v=20';
-import {E, P, xr, bots, liga} from './estado.js?v=20';
+import {E, P, xr, bots, things, liga} from './estado.js?v=20';
 import {C} from './ajustes.js?v=20';
-import {scene, L, B, lineM} from './cena.js?v=20';
+import {scene, cam, L, B, lineM} from './cena.js?v=20';
 import {fp} from './carga.js?v=20';
 import {say} from './interface.js?v=20';
 
@@ -124,20 +124,33 @@ export function acerta(final) {
     P.p.y -= d;
     for (const p of xr.pts.values()) p.y -= d;
   }
-  // Depois de começar, a escala ainda se ajusta por 15 s, só sem inimigo em campo: há quem erga o celular depois
+  // A partida começa sozinha, e há quem só erga o celular depois. Por 15 s a escala ainda se acerta, só para quem ergueu:
+  // abaixar não conta, para quem se agacha não mudar o tamanho de tudo. O que está em campo muda junto e continua no mesmo ponto da tela
   const tarde = E.cal !== 'ler' && !final;
-  if (tarde && (performance.now() - r.t0 > 15000 || bots.some(b => !b.off && !b.dead))) return;
+  if (tarde && performance.now() - r.t0 > 15000) return;
   const l = r.y.slice(-90).sort((a, b) => a - b),
     alto = l[l.length >> 1] - r.chao / r.k;
   if (l.length < 20 || !(alto > 0.3)) return;
   let k = clamp(C.altura / alto, 0.45, 2.2);
   if (Math.abs(k - 1) < 0.06) k = 1;
   const m = k / r.k;
-  if (Math.abs(m - 1) < (tarde ? 0.12 : 0.03)) return;
+  if (tarde ? m > 0.92 : Math.abs(m - 1) < 0.03) return;
   r.k = k;
   r.chao *= m;
   P.p.multiplyScalar(m);
   campo.base = campo.base.map(v => v * m);
+  if (tarde) {
+    cam.position.multiplyScalar(m);
+    for (const b of bots) {
+      b.p.x *= m;
+      b.p.z *= m;
+      if (b.go) b.go = null;
+      b.gt = 0;
+      b.firme = null;
+    }
+    for (const o of things) o.p.multiplyScalar(m);
+    if (liga.reescala) liga.reescala(m);
+  }
   for (const p of xr.pts.values()) {
     p.x *= m;
     p.y *= m;

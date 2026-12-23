@@ -195,3 +195,81 @@ test('A mira no meio do peito que aparece na tela acerta, com a escala corrigida
   expect(r.tiros).toBeGreaterThanOrEqual(5);
   expect(r.acertos).toBe(r.tiros);
 });
+
+test('Celular erguido só depois que a partida começou: a altura se acerta com inimigo em campo', async ({jogo}) => {
+  const p = await entra(jogo, 'quintal', 0, 1.4); // a câmera abriu a 1 m do chão
+  const r = await p.evaluate(() => {
+    const A = arena, F = xrFalso, o = {salto: 0, comInimigo: false};
+    F.alto = 1.4;
+    comeca();
+    let k = A.regua.k;
+    o.k0 = k;
+    for (let i = 0; i < 360; i++) {
+      F.alto = 1.4 * (1 + 0.4 * Math.min(1, Math.max(0, (i - 30) / 30))); // ergue entre 1 e 2 s de partida
+      A.P.hp = 100;
+      const b = A.bots.find(b => !b.off && !b.dead && !b.fora), dir = () => Math.atan2(b.p.x - A.P.p.x, b.p.z - A.P.p.z), a = b && dir();
+      quadro(0);
+      if (A.regua.k !== k) {
+        k = A.regua.k;
+        o.comInimigo = o.comInimigo || !!b;
+        if (b) o.salto = Math.max(o.salto, Math.abs(dir() - a));
+      }
+      A.step(1 / 30);
+    }
+    return {...o, k, olho: A.cam.position.y};
+  });
+  console.log('ergueu depois', JSON.stringify(r));
+  expect(r.k0, 'no começo a escala ainda está errada').toBeCloseTo(1, 1);
+  expect(r.comInimigo).toBe(true);
+  expect(r.k).toBeCloseTo(1 / 1.4, 1);
+  expect(r.olho).toBeLessThan(1.55);
+  expect(r.salto, 'o inimigo não muda de direção na tela').toBeLessThan(0.05);
+});
+
+test('Leitura falha no meio da luta: o inimigo fica à vista, leva tiro e nunca recupera vida', async ({jogo}) => {
+  const p = await entra(jogo, 'quintal', 0);
+  const r = await p.evaluate(() => {
+    const A = arena, F = xrFalso, o = {};
+    comeca();
+    A.car.stop();
+    A.startXRgame();
+    const anda = (seg, falha) => {
+      let v = 0;
+      for (let i = 0; i < seg * 30; i++) {
+        A.P.hp = 100;
+        quadro(0);
+        if (falha) {
+          A.campo.free.fill(0);
+          A.campo.perfil = {...A.campo.perfil, limite: 0, tipo: 'fechado'};
+        }
+        A.step(1 / 30);
+        if (A.bots.some(b => !b.off && !b.dead && b.g.visible)) v++;
+      }
+      return v / (seg * 30);
+    };
+    anda(4);
+    for (const b of A.bots) if (!b.off) b.hp = b.max * 0.1;
+    const feridos = A.bots.filter(b => !b.off && !b.dead);
+    o.antes = feridos.length;
+    o.visivel = anda(4, true);
+    const vida = () => Math.max(...feridos.map(b => (b.off || b.dead ? 0 : b.hp / b.max)));
+    o.vida1 = vida();
+    anda(7, true); // falha longa: saem de campo
+    o.saiu = feridos.every(b => b.off);
+    anda(8);
+    o.voltou = feridos.some(b => !b.off);
+    o.vida2 = vida();
+    F.status = 'LIMITED';
+    anda(4);
+    F.status = 'NORMAL';
+    anda(5);
+    o.vida3 = vida();
+    return o;
+  });
+  console.log('falha', JSON.stringify(r));
+  expect(r.antes).toBeGreaterThan(0);
+  expect(r.visivel, 'parte do tempo com inimigo à vista').toBeGreaterThan(0.95);
+  expect(r.saiu).toBe(true);
+  expect(r.voltou).toBe(true);
+  for (const v of [r.vida1, r.vida2, r.vida3]) expect(v).toBeLessThan(0.15);
+});

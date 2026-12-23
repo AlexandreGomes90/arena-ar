@@ -1,7 +1,7 @@
 // Itens de campo da carreira: kit de vida, colete e munição. Pega apontando a câmera por 1 segundo, sem andar
 import * as T from 'three';
 import {$, V, clamp} from './base.js?v=20';
-import {E, P, xr} from './estado.js?v=20';
+import {E, P, xr, liga} from './estado.js?v=20';
 import {G, ARM, mags} from './ajustes.js?v=20';
 import {scene, B, L} from './cena.js?v=20';
 import {fp} from './carga.js?v=20';
@@ -109,6 +109,11 @@ export function poe(k, p = lugar()) {
   say(ITEM[k].n + ' por perto. Aponte para pegar', 1.8);
   return campoItens.item;
 }
+// A escala do lugar mudou: o item acompanha, para continuar no mesmo ponto
+liga.reescala = m => {
+  const o = campoItens.item;
+  if (o) o.g.position.copy(o.p.multiplyScalar(m));
+};
 function pega(k) {
   if (k === 'kit') P.hp = Math.min(100, P.hp + 40);
   else if (k === 'colete') P.colete = 50;
