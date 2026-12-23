@@ -13,7 +13,7 @@ Meta: 30% das pessoas voltam no dia seguinte.
 
 ## Falta
 - B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido nas versões 12 e 13, e a chegada passou a depender do ambiente na 14; falta confirmar no celular, em lugar escuro e perto de vidro.
-- B3: recarga ativa, itens de campo, granadeiro.
+- B3: recarga ativa, itens de campo, granadeiro e equilíbrio. Plano e medição em `B3.md`.
 - B4: capítulo 2.
 - B5: missão do dia e ajuda do primeiro jogo.
 - B6: medição de uso anônima. Hoje nada sai do aparelho, então a meta não pode ser medida.

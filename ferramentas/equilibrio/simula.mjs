@@ -1,0 +1,55 @@
+// Mede a dificuldade: joga cada missão muitas vezes com um jogador mediano (acerta perto de 35% dos tiros)
+// Uso: node ferramentas/equilibrio/simula.mjs [partidas=200] [missões=0,1,2] [níveis=0,1,2] [ajuste.js]
+// ajuste.js é opcional: código que roda na página antes das partidas, para testar números sem mexer no jogo
+import {spawn} from 'node:child_process';
+import fs from 'node:fs';
+import {chromium} from '@playwright/test';
+import {prepara, abre, LIBERADO} from '../../testes/apoio.js';
+
+const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
+  ERRO = +(process.env.ERRO || 0.63), ABAS = +(process.env.ABAS || 2);
+// Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada
+function lote({missao, nivel, de, ate, erro}) {
+  const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
+  const dentro = (o, d, b) => { let a = 0, z = 1; const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z]; for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < b[i] || O[i] > b[i + 3]) return false; continue; } let p = (b[i] - O[i]) / D[i], q = (b[i + 3] - O[i]) / D[i]; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); } return a < z; };
+  return (async () => {
+    c.S.nivel = nivel; c.sel = missao; await A.vai(c.local()); const sai = [];
+    for (let s = de; s < ate; s++) {
+      window.semear(s * 7919 + missao * 101 + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
+      let t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
+      for (; t < 420 && !c.fim; t += dt) {
+        if ((mt -= dt) <= 0) { mt = .8 + Math.random() * 1.6; mv = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1; } A.mover(mv, 0);
+        if (!P.dead) {
+          let m = null, md = 1e9;
+          for (const b of A.bots) { if (b.off || b.dead || b.fora || b.born > 0) continue; const v = {x: b.p.x - P.p.x, y: 1.05 - P.p.y, z: b.p.z - P.p.z}, livre = !A.B.some(q => dentro(P.p, v, q)), n = Math.hypot(v.x, v.z) + (livre ? 0 : 30) + (b.escudo ? 20 : 0) - (b === alvo ? 1.5 : 0); if (n < md) { md = n; m = {b, v, livre}; } }
+          if (m) {
+            if (m.b !== alvo) { alvo = m.b; visto = 0; } visto = m.livre ? visto + dt : 0;
+            if ((et -= dt) <= 0) { et = .22; e = [G() * erro, G() * erro]; }
+            const h = Math.hypot(m.v.x, m.v.z), qy = Math.atan2(-m.v.x, -m.v.z) + Math.atan2(e[0], h), qp = Math.atan2(m.v.y + e[1], h);
+            let d = (qy - P.yaw) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319;
+            P.yaw += Math.max(-3.5 * dt, Math.min(3.5 * dt, d)); P.pitch += Math.max(-2 * dt, Math.min(2 * dt, qp - P.pitch));
+            A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld();
+            if (visto > .45 && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
+          } else alvo = null;
+        }
+        A.cam.parent.updateMatrixWorld(true); A.step(dt);
+      }
+      const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills}); A.mover(0, 0); c.stop();
+    }
+    return sai;
+  })();
+}
+const srv = spawn('node', ['testes/servidor.js'], {stdio: 'ignore'}); await new Promise(r => setTimeout(r, 1500));
+const nav = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']}), erros = [];
+const abas = [];
+for (let i = 0; i < ABAS; i++) {
+  const x = await nav.newContext({baseURL: 'http://127.0.0.1:8765', viewport: {width: 320, height: 160}}); await prepara(x, erros, {guardado: {'arena-carreira': LIBERADO}, parado: true});
+  const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
+  if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
+}
+const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: i, ate: Math.min(+N, i + L), erro: ERRO}); }
+await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
+const med = (l, k) => l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1];
+console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');
+for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length}`); }
+if (erros.length) console.log('ERROS', erros.slice(0, 5)); await nav.close(); srv.kill();

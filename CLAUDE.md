@@ -15,6 +15,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
+| `ferramentas/equilibrio/` | Mede a dificuldade: joga cada missão centenas de vezes com um jogador mediano simulado |
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
 | `sons/` | Gravações em um arquivo só. `jogo/sons.js` diz onde está cada uma; os dois saem de `ferramentas/sons/monta.py` |
