@@ -143,6 +143,8 @@ export function wake(b, at) {
 export const rest = b => {
   b.off = true;
   b.dead = 1;
+  b.arr = 0;
+  if (b.tipo === 'granadeiro') bola.visible = false;
   b.g.visible = false;
   b.el.style.display = 'none';
 };
@@ -269,6 +271,7 @@ const bola = nadeBody('ex');
 bola.add(brilho());
 bola.scale.multiplyScalar(1.3);
 bola.visible = false;
+bola.name = 'granada-na-mao';
 scene.add(bola);
 function naMao(b) {
   if (b.tipo !== 'granadeiro') return;
@@ -280,6 +283,12 @@ function naMao(b) {
 }
 // Voo em arco até a frente do jogador. Tiro no ar ou no braço dele resolve; sem defesa, estoura perto
 liga.voa = (o, dt) => {
+  if (E.car.fim) return true; // missão encerrada: não fere mais ninguém
+  // Rastreio fraco para os inimigos, e a granada também espera
+  if (xr.on && xr.st === 'LIMITED') {
+    o.t -= dt;
+    return false;
+  }
   const u = Math.min(1, o.t / o.voo);
   o.p.copy(o.de).lerp(o.ate, u);
   o.p.y += 3.4 * u * (1 - u);
@@ -316,6 +325,7 @@ liga.solta = b => {
   estoura(V(b.p.x, 0.4, b.p.z));
 };
 export function stepBots(dt) {
+  bola.visible = false; // só volta se alguém estiver com o braço erguido
   if (E.duel) {
     for (const b of bots) stepFoe(b, dt);
     return;
@@ -323,7 +333,6 @@ export function stepBots(dt) {
   const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0,
     lost = xr.on && xr.st === 'LIMITED';
   let vivos = 0;
-  bola.visible = false; // só volta se alguém estiver com o braço erguido
   for (const b of bots) if (!b.off && !b.dead) vivos++;
   if (E.car.on) E.car.step(dt, vivos);
   for (const b of bots) {

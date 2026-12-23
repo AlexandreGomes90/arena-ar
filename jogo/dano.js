@@ -32,7 +32,8 @@ export function hurtBot(b, d, src, quiet, cab) {
     else if (!liga.abate(b, cab)) say(b.n + ' eliminado');
     tone(300, 900, 0.2, 'triangle', 0.15);
   }
-  if (preparava && src === 'tiro' && (b.dead || ++b.golpes >= 2)) liga.solta(b);
+  // Dois tiros, uma explosão ou a queda dele interrompem o arremesso
+  if (preparava && (b.dead || src !== 'tiro' || ++b.golpes >= 2)) liga.solta(b);
 }
 export function hurtMe(d, de) {
   if (de && d > 0 && !P.dead) {

@@ -29,6 +29,8 @@ export function boom(q, dano, raio, src) {
     const l = c.distanceTo(p);
     return l < raio && clear(p, c) ? Math.round(dano * (1 - l / raio)) : 0;
   };
+  // Qualquer explosão perto destrói a granada do inimigo no ar
+  for (const o of things) if (o.k === 'gb' && o.p.distanceTo(p) < raio) o.boom = true;
   // distância horizontal: quem está em pé sobre o centro recebe o dano cheio
   for (const b of bots) hurtBot(b, dm(V(b.p.x, p.y, b.p.z)), src);
   if (!E.duel) hurtMe(dm(V(P.p.x, p.y, P.p.z)));
@@ -458,7 +460,9 @@ export function stepThings(dt) {
       const hit = fly(o.p, o.v, dt);
       if (
         o.impact &&
-        (hit || bots.some(b => !b.dead && Math.hypot(b.p.x - o.p.x, b.p.z - o.p.z) < 0.35 && o.p.y < 1.85))
+        (hit ||
+          bots.some(b => !b.dead && Math.hypot(b.p.x - o.p.x, b.p.z - o.p.z) < 0.35 && o.p.y < 1.85) ||
+          things.some(m => m.k === 'gb' && m.p.distanceTo(o.p) < 0.55))
       ) {
         popped(o);
         boom(o.p, C.exDano, C.exRaio, 'ex');

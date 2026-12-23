@@ -57,3 +57,25 @@ test('Granadeiro só entra na carreira: nunca no treino livre', async ({jogo}) =
   const p = await jogo({parado: true}); await p.locator('#vb').click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible();
   expect(await p.evaluate(() => { const A = window.arena, v = new Set(); for (let i = 0; i < 1200; i++) { A.P.hp = 100; A.step(1 / 40); for (const b of A.bots) if (!b.off) v.add(b.tipo); if (i % 200 === 199) A.bots.forEach(b => { b.off || (b.hp = 1, A.hurtBot(b, 9, 'tiro')); }); } return [...v].sort(); })).toEqual(['assalto', 'atirador', 'invasor']);
 });
+test('Granadeiro: o lança-granadas também defende, no ar e no braço erguido', async ({jogo}) => {
+  const p = await entra(jogo, 1, 2);
+  const r = await p.evaluate(() => { const A = window.arena, P = A.P, c = A.car, o = []; for (const quando of ['ar', 'homem']) for (let s = 0; s < 6; s++) { window.semear(s * 31 + 7); A.setMode('sala'); c.start(); c.step = () => {}; A.itens.prox = 99; A.pick(5); A.mags[5] = 3; const b = A.wake(A.ai.find(b => b.tipo === 'granadeiro')); b.hp = b.max = 400; let lancou = 0, tiro = 0;
+      for (let i = 0; i < 2400; i++) { P.last = 1e9; const gb = A.things.find(q => q.k === 'gb'), q = gb ? gb.p : {x: b.p.x, y: 1.3, z: b.p.z}, v = {x: q.x - P.p.x, y: q.y - P.p.y, z: q.z - P.p.z}, d = Math.hypot(v.x, v.z); P.yaw = Math.atan2(-v.x, -v.z); P.pitch = Math.atan2(v.y + (d * d) * .029 - d / 13 * .3, d); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld();
+        if (gb) lancou = 1; if (!tiro && (quando === 'ar' ? gb && gb.t > .5 : b.arr > 0)) { P.trig = true; P.cool = 0; A.shoot(); tiro = 1; } A.step(1 / 40); if (P.hp < 100 || (tiro && !b.arr && !A.things.length)) break; }
+      o.push([quando, lancou, P.hp]); } return o; });
+  console.log('lançador', JSON.stringify(r)); expect(r.filter(a => a[2] === 100).length).toBeGreaterThanOrEqual(10); expect(r.filter(a => a[0] === 'homem' && a[1]).length).toBeLessThanOrEqual(1);
+});
+test('Granadeiro: nada sobra ao sair, e a granada não fere depois do fim nem com rastreio fraco', async ({jogo}) => {
+  const p = await entra(jogo, 1, 1);
+  const r = await p.evaluate(() => { const A = window.arena, P = A.P, c = A.car, o = {}, passo = c.step, acha = () => A.cam.parent.getObjectByName('granada-na-mao').visible;
+    const ate = f => { for (let i = 0; i < 2400 && !f(); i++) { P.hp = 100; const b = A.ai.find(b => b.tipo === 'granadeiro'); P.yaw = Math.atan2(P.p.x - b.p.x, P.p.z - b.p.z); A.step(1 / 40); } }, nova = () => { c.step = passo; A.setMode('sala'); c.start(); c.step = () => {}; A.itens.prox = 99; return A.wake(A.ai.find(b => b.tipo === 'granadeiro')); };
+    let b = nova(); ate(() => b.arr > 0 && b.arr < .8); o.naMao = acha(); document.getElementById('exit').click(); o.menu = acha(); A.setDuel(true); A.step(1 / 40); o.duelo = acha(); A.setDuel(false);
+    b = nova(); ate(() => A.things.some(q => q.k === 'gb')); c.fim = true; P.hp = 10; for (let i = 0; i < 120; i++) A.step(1 / 40); o.fim = [P.hp >= 10, P.deaths, A.things.length]; c.fim = false;
+    b = nova(); ate(() => A.things.some(q => q.k === 'gb')); A.xr.on = true; A.xr.st = 'LIMITED'; P.hp = 100; for (let i = 0; i < 120; i++) A.step(1 / 40); o.fraco = [P.hp, A.things.length]; A.xr.on = false; A.xr.st = ''; return o; });
+  console.log('sobras', JSON.stringify(r)); expect(r).toEqual({naMao: true, menu: false, duelo: false, fim: [true, 0, 0], fraco: [100, 1]});
+});
+test('Itens na câmera sem rastreio: ficam dentro da sala medida', async ({jogo}) => {
+  const p = await entra(jogo, 1, 0);
+  const r = await p.evaluate(() => { const A = window.arena, P = A.P; A.car.step = () => {}; A.setMode('ar'); A.B.length = 0; Object.assign(A.L, {x0: -1.8, x1: 1.8, z0: -1.8, z1: 1.8}); P.p.set(0, 1.4, 0); let n = 0, fora = 0; for (let i = 0; i < 300; i++) { P.yaw = i * .3; const q = A.poe('kit'); if (!q) continue; n++; if (Math.abs(q.p.x) > 1.6 || Math.abs(q.p.z) > 1.6) fora++; } return {n, fora}; });
+  console.log('sala medida', JSON.stringify(r)); expect(r.n).toBeGreaterThan(200); expect(r.fora).toBe(0);
+});

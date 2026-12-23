@@ -76,7 +76,7 @@ function lugar() {
       z = P.p.z - Math.cos(a) * d;
     if (xr.on) {
       if (campo.at(x, z, 0.25) < d + 0.15) continue;
-    } else if (E.mode === 'sala') {
+    } else {
       if (x < L.x0 + 0.5 || x > L.x1 - 0.5 || z < L.z0 + 0.5 || z > L.z1 - 0.5) continue;
       if (B.some(b => b[1] < 1.2 && x > b[0] - 0.3 && x < b[3] + 0.3 && z > b[2] - 0.3 && z < b[5] + 0.3)) continue;
       if (!clear(P.p, V(x, ALTO, z))) continue;
@@ -148,7 +148,7 @@ export function stepItens(dt, olhar) {
     ao = alvo.dot(olhar),
     fora = Math.sqrt(Math.max(0, d * d - ao * ao));
   // Folga maior de perto, porque o celular treme. Apontar e atirar ao mesmo tempo é permitido
-  const nele = !P.dead && ao > 0 && fora < 0.3 && (xr.on || E.mode !== 'sala' || clear(P.p, V(o.p.x, ALTO, o.p.z)));
+  const nele = !P.dead && ao > 0 && fora < 0.3 && (xr.on || clear(P.p, V(o.p.x, ALTO, o.p.z)));
   o.mira = clamp(o.mira + (nele ? dt : -dt * 1.5), 0, SEGURA);
   o.g.caixa.rotation.y += dt * 1.4;
   o.g.caixa.position.y = ALTO + Math.sin(o.t * 2.6) * 0.04;
