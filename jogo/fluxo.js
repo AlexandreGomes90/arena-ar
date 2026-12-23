@@ -12,6 +12,7 @@ import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=17';
 import {net} from './rede.js?v=17';
 import {pick} from './armas.js?v=17';
 import {aviso, campo} from './ambiente.js?v=17';
+import {limpaItens} from './itens.js?v=17';
 import {rest, call, ai} from './inimigos.js?v=17';
 import {size, stopXR} from './camera.js?v=17';
 import {save} from './painel.js?v=17';
@@ -112,6 +113,7 @@ export function clean() {
   ARM.forEach((a, i) => (mags[i] = a.m));
   Object.assign(P, {hp: 100, rel: 0, relF: 0, relOk: 0, dead: 0, blind: 0, last: 0, kills: 0, deaths: 0});
   $('hurt').style.opacity = 0;
+  limpaItens();
   refill();
 }
 export const place = () => {

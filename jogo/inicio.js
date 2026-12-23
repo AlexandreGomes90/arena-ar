@@ -14,7 +14,7 @@ import {thumbs, wheelArms} from './modelos.js?v=17';
 import {locais, vai, ambiente, furos} from './lugares.js?v=17';
 import {net} from './rede.js?v=17';
 import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=17';
-import './dano.js?v=17';
+import {hurtMe, hurtBot} from './dano.js?v=17';
 import {pick, shoot, reload} from './armas.js?v=17';
 import {luz, campo, readEnv} from './ambiente.js?v=17';
 import {boom, target, launch, use} from './granadas.js?v=17';
@@ -25,6 +25,7 @@ import './painel.js?v=17';
 import {setDuel, sala, enter} from './duelo.js?v=17';
 import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=17';
 import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=17';
+import {poe, campoItens} from './itens.js?v=17';
 import {turma, setTurma, entra} from './turma.js?v=17';
 import {step, hud, draw, frame} from './quadro.js?v=17';
 
@@ -308,6 +309,10 @@ window.arena = {
   ARM,
   pick,
   reload,
+  hurtMe,
+  hurtBot,
+  poe,
+  itens: campoItens,
   G,
   get cur() {
     return E.cur;

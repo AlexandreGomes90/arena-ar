@@ -14,6 +14,7 @@ import {olho, glance, boxHit} from './reconhecimento.js?v=17';
 import {shoot, naFaixa} from './armas.js?v=17';
 import {luz, seenYaw, readEnv} from './ambiente.js?v=17';
 import {inf, preview, stepThings} from './granadas.js?v=17';
+import {stepItens, hudItens, campoItens} from './itens.js?v=17';
 import {stepBots, lz} from './inimigos.js?v=17';
 import {lensFx, pose, ritmo} from './camera.js?v=17';
 import {netTick} from './duelo.js?v=17';
@@ -65,6 +66,7 @@ export function step(dt) {
   }
   stepBots(dt);
   stepThings(dt);
+  stepItens(dt, cam.getWorldDirection(V()));
   E.lzT -= dt;
   lz.visible = E.lzT > 0;
   E.frameN++;
@@ -112,6 +114,7 @@ function radar() {
     if (o.k === 'mi' && !o.rem) dot(o.p.x, o.p.z, '#ffc23d', 1);
     if (o.on > 0) dot(o.p.x, o.p.z, o.rem ? '#ff5a3c' : '#57e0c8');
   });
+  if (campoItens.item) dot(campoItens.item.p.x, campoItens.item.p.z, '#4fd07a', 1);
   c.restore();
 }
 export function hud(dt) {
@@ -198,6 +201,7 @@ export function hud(dt) {
     }
   }
   radar();
+  hudItens();
   {
     const o = P.dir && P.dir[1] > 0 ? Math.min(1, P.dir[1] * 2) : 0,
       e = $('dir');

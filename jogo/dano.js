@@ -39,7 +39,10 @@ export function hurtMe(d, de) {
   }
   if (P.dead || P.safe > 0 || d <= 0) return;
   if (navigator.vibrate) navigator.vibrate(50);
-  P.hp -= d;
+  // O colete recebe primeiro
+  const c = Math.min(P.colete || 0, d);
+  P.colete = (P.colete || 0) - c;
+  P.hp -= d - c;
   P.last = E.time;
   jolt(0.35 + d / 160);
   toca('corpo', {vol: 0.75, tom: 0.8});
@@ -47,6 +50,7 @@ export function hurtMe(d, de) {
   if (P.hp <= 0) {
     P.hp = 0;
     P.dead = 2.5;
+    P.colete = 0;
     P.deaths++;
     stow();
     menus();

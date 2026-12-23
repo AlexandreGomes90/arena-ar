@@ -1,8 +1,8 @@
 // Modo carreira: missões, níveis de combate, experiência e liberação de armas. Tudo guardado só neste aparelho.
 export const NIVEIS = [
-  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.85, vel: 0.85, xp: 1, faixa: 0.36},
-  {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28},
-  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22},
+  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.85, vel: 0.85, xp: 1, faixa: 0.36, itens: 20},
+  {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25},
+  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30},
 ];
 export const MISSOES = [
   {
