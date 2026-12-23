@@ -19,7 +19,10 @@ test('Nenhum arquivo do jogo depende de outro em círculo', () => {
   for (const f of jogo) visita(f, []);
 });
 test('Só a entrada espera carregamento no topo do arquivo', () => {
-  for (const f of jogo) if (f !== 'entrada.js') expect(le('jogo/' + f), f).not.toMatch(/^(?:export )?(?:const \w+ = |let \w+ = )?await /m);
+  // Sem import e export, o arquivo vira o corpo de uma função comum: await fora de função assíncrona não compila, nem escondido em um laço
+  const topo = t => { try { new Function(t.replace(/^import[^;]*;/gm, '').replace(/^export /gm, '')); return ''; } catch (e) { return e.message; } };
+  expect(topo('for (const a of [1]) {\n  await a;\n}')).not.toBe('');
+  for (const f of jogo) if (f !== 'entrada.js') expect(topo(le('jogo/' + f)), f).toBe('');
 });
 test('Todo arquivo do jogo é baixado de antemão pela página', () => {
   const pagina = le('index.html');

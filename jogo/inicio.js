@@ -15,7 +15,7 @@ import {locais, vai, ambiente, furos} from './lugares.js?v=17';
 import {net} from './rede.js?v=17';
 import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=17';
 import './dano.js?v=17';
-import {pick, shoot} from './armas.js?v=17';
+import {pick, shoot, reload} from './armas.js?v=17';
 import {luz, campo, readEnv} from './ambiente.js?v=17';
 import {boom, target, launch, use} from './granadas.js?v=17';
 import {wake, call, ai} from './inimigos.js?v=17';
@@ -307,6 +307,7 @@ window.arena = {
   mags,
   ARM,
   pick,
+  reload,
   G,
   get cur() {
     return E.cur;

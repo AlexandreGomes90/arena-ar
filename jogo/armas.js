@@ -29,6 +29,8 @@ export function pick(i) {
   $('wep').setAttribute('aria-label', ARM[i].n + '. Toque recarrega, segurar troca');
   tone(500, 300, 0.08, 'square', 0.04);
 }
+const ATRASO = 0.6;
+let dica = 2; // quantas vezes ainda explica a recarga ativa
 // Recarga em duas partes: tirar e pôr. Na escopeta, cartucho e bomba
 const RECARGA = [
   ['tirarp', 'porp'],
@@ -38,11 +40,43 @@ const RECARGA = [
   ['tirar', 'por'],
   ['cartucho', 'por'],
 ];
+// Recarga ativa: uma faixa perto da metade. Tocar no botão da arma dentro dela termina na hora; fora, atrasa. Uma tentativa por recarga
+export const naFaixa = () => {
+  const t = P.relT - P.rel;
+  return !!P.rel && !P.relF && t >= P.relZ[0] && t <= P.relZ[1];
+};
+export function ativa() {
+  // Dois toques seguidos para recarregar não podem contar como erro
+  if (!P.rel || P.relF || P.relT - P.rel < 0.25) return;
+  const ok = naFaixa();
+  P.relF = 1;
+  if (!ok) {
+    P.rel += ATRASO;
+    P.relT += ATRASO;
+    fp.atrasa(ATRASO);
+    tone(210, 120, 0.16, 'square', 0.06);
+    return;
+  }
+  dica = 0;
+  P.rel = 0;
+  P.relOk = 0.35;
+  mags[E.cur] = ARM[E.cur].m;
+  P.cool = Math.min(P.cool, 0.08);
+  fp.cancel();
+  toca(RECARGA[E.cur][1], {vol: 0.8}) || tone(2600, 500, 0.06, '', 0.25, 0, true);
+  tone(1100, 1500, 0.07, 'triangle', 0.08);
+}
 export function reload() {
   const w = ARM[E.cur];
-  if (!P.rel && mags[E.cur] < w.m) {
-    P.rel = w.r;
+  if (P.rel) return ativa();
+  if (mags[E.cur] < w.m) {
+    P.rel = P.relT = w.r;
+    P.relF = P.relOk = 0;
+    const l = (!E.duel && E.car.on && E.car.nivel.faixa) || 0.28,
+      m = w.r * (0.45 + Math.random() * 0.12);
+    P.relZ = [m - l / 2, m + l / 2];
     fp.reload(w.r);
+    if (dica-- > 0) say('Toque na arma quando a marca entrar na faixa', 2);
     const i = E.cur;
     setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), w.r * 280);
     setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), w.r * 690);

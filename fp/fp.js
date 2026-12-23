@@ -720,6 +720,10 @@ export async function createFP(loader, env) {
       st.re = 1e-4;
       st.reT = sec;
     },
+    // Errou a recarga ativa: o gesto continua de onde está, mais devagar
+    atrasa(s) {
+      if (st.re) st.reT = (st.reT * (1 - st.re) + s) / (1 - st.re);
+    },
     toss() {
       st.dip = 1;
     },

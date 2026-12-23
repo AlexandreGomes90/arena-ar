@@ -110,7 +110,7 @@ export function clean() {
   fx.splice(0).forEach(f => scene.remove(f.o));
   parts.splice(0).forEach(q => scene.remove(q.m));
   ARM.forEach((a, i) => (mags[i] = a.m));
-  Object.assign(P, {hp: 100, rel: 0, dead: 0, blind: 0, last: 0, kills: 0, deaths: 0});
+  Object.assign(P, {hp: 100, rel: 0, relF: 0, relOk: 0, dead: 0, blind: 0, last: 0, kills: 0, deaths: 0});
   $('hurt').style.opacity = 0;
   refill();
 }

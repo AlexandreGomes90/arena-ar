@@ -11,7 +11,7 @@ import {gun, views, held} from './modelos.js?v=17';
 import {furos} from './lugares.js?v=17';
 import {net} from './rede.js?v=17';
 import {olho, glance, boxHit} from './reconhecimento.js?v=17';
-import {shoot} from './armas.js?v=17';
+import {shoot, naFaixa} from './armas.js?v=17';
 import {luz, seenYaw, readEnv} from './ambiente.js?v=17';
 import {inf, preview, stepThings} from './granadas.js?v=17';
 import {stepBots, lz} from './inimigos.js?v=17';
@@ -146,6 +146,20 @@ export function hud(dt) {
       b = $('gren');
     b.style.setProperty('--c', w.toFixed(2));
     b.classList.toggle('wait', w > 0);
+  }
+  {
+    const r = P.rel && !P.dead;
+    P.relOk = Math.max(0, (P.relOk || 0) - dt);
+    $('rec').hidden = !r;
+    if (r) {
+      const e = $('rec'),
+        z = P.relZ.map(v => (v / P.relT) * 100);
+      e.firstElementChild.style.cssText = `left:${z[0].toFixed(1)}%;width:${(z[1] - z[0]).toFixed(1)}%`;
+      e.lastElementChild.style.left = clamp((1 - P.rel / P.relT) * 100, 0, 100).toFixed(1) + '%';
+      e.classList.toggle('errou', !!P.relF);
+    }
+    $('wep').classList.toggle('agora', naFaixa());
+    $('wep').classList.toggle('ok', P.relOk > 0);
   }
   if (E.duel)
     $('cross').classList.toggle(

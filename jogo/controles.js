@@ -4,7 +4,7 @@ import {E, P} from './estado.js?v=17';
 import {C, G, ARM, kinds} from './ajustes.js?v=17';
 import {tone} from './som.js?v=17';
 import {icon, wheel, say, paused, menus} from './interface.js?v=17';
-import {pick, reload, shoot} from './armas.js?v=17';
+import {pick, reload, shoot, naFaixa, ativa} from './armas.js?v=17';
 import {inf, lob, use} from './granadas.js?v=17';
 
 export function gshow() {
@@ -132,7 +132,7 @@ drag(
   },
 );
 // Rodas: tocar e escolher, ou segurar o botão e deslizar na direção do item
-function wheelUI(btn, el, keys, choose, tap) {
+function wheelUI(btn, el, keys, choose, tap, antes) {
   const mark = k => el.querySelectorAll('svg>g').forEach(g => g.classList.toggle('on', g.dataset.g === k)),
     dir = (x, y, min) => {
       const K = keys();
@@ -154,6 +154,7 @@ function wheelUI(btn, el, keys, choose, tap) {
     btn,
     e => {
       clearTimeout(to);
+      if (antes && antes()) return (o = null);
       const was = !el.hidden;
       menus();
       o = P.dead || was ? null : {x: e.clientX, y: e.clientY};
@@ -218,6 +219,8 @@ wheelUI(
   () => ARM.map((a, i) => String(i)),
   k => pick(+k),
   reload,
+  // Recarga ativa: o acerto conta quando o dedo encosta. O erro só conta quando solta, para segurar e trocar de arma continuar livre
+  () => naFaixa() && (ativa(), true),
 );
 function cancelAim() {
   E.aim = null;

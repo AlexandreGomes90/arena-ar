@@ -22,7 +22,7 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe']) {
   $('tags').append(el);
   const g = kit({cor: t.cor, luz: t.luz, k: t.k || 1});
   scene.add(g);
-  await g.arm('AR_3');
+  g.arm('AR_3');
   g.visible = false;
   bots.push({
     tipo,
