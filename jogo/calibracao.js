@@ -1,19 +1,19 @@
 // Leitura do ambiente e medição manual
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=17';
-import {E, P, xr} from './estado.js?v=17';
-import {C} from './ajustes.js?v=17';
-import {L, B, arG, lineM} from './cena.js?v=17';
-import {tone} from './som.js?v=17';
-import {say} from './interface.js?v=17';
-import {net} from './rede.js?v=17';
-import {ori} from './reconhecimento.js?v=17';
-import {campo, seenYaw, cloud, readEnv} from './ambiente.js?v=17';
-import {ground} from './granadas.js?v=17';
-import {rest, ai} from './inimigos.js?v=17';
-import {size} from './camera.js?v=17';
-import {drop} from './controles.js?v=17';
-import {home, clean, place} from './fluxo.js?v=17';
+import {$, V, clamp} from './base.js?v=18';
+import {E, P, xr} from './estado.js?v=18';
+import {C} from './ajustes.js?v=18';
+import {L, B, arG, lineM} from './cena.js?v=18';
+import {tone} from './som.js?v=18';
+import {say} from './interface.js?v=18';
+import {net} from './rede.js?v=18';
+import {ori} from './reconhecimento.js?v=18';
+import {campo, seenYaw, cloud, readEnv} from './ambiente.js?v=18';
+import {ground} from './granadas.js?v=18';
+import {rest, ai} from './inimigos.js?v=18';
+import {size} from './camera.js?v=18';
+import {drop} from './controles.js?v=18';
+import {home, clean, place} from './fluxo.js?v=18';
 
 function grid() {
   const w = [];

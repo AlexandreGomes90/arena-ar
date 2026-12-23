@@ -1,7 +1,7 @@
 // Paredes, móveis, fumaça e trajetória
-import {clamp} from './base.js?v=17';
-import {E, smokes} from './estado.js?v=17';
-import {L, B} from './cena.js?v=17';
+import {clamp} from './base.js?v=18';
+import {E, smokes} from './estado.js?v=18';
+import {L, B} from './cena.js?v=18';
 
 export function rayBox(o, d, b, max) {
   let t0 = 0,

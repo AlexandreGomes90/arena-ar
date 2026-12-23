@@ -40,3 +40,11 @@ Um contra um, só os dois na imagem:
 - [ ] Com o rival andando de lado devagar, o tiro conta.
 - [ ] Com outra pessoa à vista, sem celular, ela não é marcada.
 - [ ] Celular do rival na mesa: ele não é marcado.
+
+## Versão 18: carreira
+- [ ] Recarga: dá para acertar a faixa tocando no botão da arma, sem tirar o olho do jogo.
+- [ ] Segurar o botão da arma ainda abre a roda para trocar.
+- [ ] Itens: aparecem perto e em lugar livre, com câmera e sem. Apontar por 1 segundo pega.
+- [ ] Granadeiro (Cerco e Titã): dá para ver e ouvir o aviso, e dá tempo de acertar nele ou na granada.
+- [ ] Cerco e Titã no Recruta: difíceis, mas dá para vencer em poucas tentativas.
+- [ ] No Soldado: a derrota parece justa.

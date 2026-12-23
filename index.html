@@ -143,7 +143,7 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
   <p id="cred">Personagens: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT, adaptados. Granada: <a href="https://quaternius.com">Quaternius</a>, CC0. Texturas dos locais: <a href="https://ambientcg.com">ambientCG</a>, CC0. Armas: Service Pistol e Bolt Action Rifle, de Mateusz Sadek (<a href="https://polyhaven.com">Poly Haven</a>), CC0; AKM, de LonesomeDucky, CC0; Vector e Mossberg 500, de Rajil Jose Macatangay, CC0; <a href="https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd">RPG-7</a>, de Tactical_Gamer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adaptado. Braços do jogador: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT. Rastreio da câmera: XR Engine, © 2026 Niantic Spatial, Inc., usado sob o <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, fornecido sem garantias. Reconhecimento, feito só neste aparelho: <a href="https://github.com/Megvii-BaseDetection/YOLOX">YOLOX</a> e <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, Apache 2.0, e <a href="https://onnxruntime.ai">ONNX Runtime</a>, MIT. Conexão: <a href="https://github.com/mqttjs/MQTT.js">MQTT.js</a>, MIT.</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="sala.js?v=17"></script>
+<script src="sala.js?v=18"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
 <!-- Baixa arquivos e modelos ao mesmo tempo, sem esperar um pelo outro. Arquivo novo em jogo/ entra aqui também -->
@@ -152,41 +152,41 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
-<link rel="modulepreload" href="fp/fp.js?v=17">
-<link rel="modulepreload" href="fp/soldado.js?v=17">
-<link rel="modulepreload" href="campo.js?v=17">
-<link rel="modulepreload" href="carreira.js?v=17">
-<link rel="modulepreload" href="cenario.js?v=17">
-<link rel="modulepreload" href="jogo/base.js?v=17">
-<link rel="modulepreload" href="jogo/estado.js?v=17">
-<link rel="modulepreload" href="jogo/ajustes.js?v=17">
-<link rel="modulepreload" href="jogo/cena.js?v=17">
-<link rel="modulepreload" href="jogo/carga.js?v=17">
-<link rel="modulepreload" href="jogo/som.js?v=17">
-<link rel="modulepreload" href="jogo/sons.js?v=17">
-<link rel="modulepreload" href="jogo/colisao.js?v=17">
-<link rel="modulepreload" href="jogo/interface.js?v=17">
-<link rel="modulepreload" href="jogo/efeitos.js?v=17">
-<link rel="modulepreload" href="jogo/rede.js?v=17">
-<link rel="modulepreload" href="jogo/dano.js?v=17">
-<link rel="modulepreload" href="jogo/modelos.js?v=17">
-<link rel="modulepreload" href="jogo/lugares.js?v=17">
-<link rel="modulepreload" href="jogo/reconhecimento.js?v=17">
-<link rel="modulepreload" href="jogo/armas.js?v=17">
-<link rel="modulepreload" href="jogo/granadas.js?v=17">
-<link rel="modulepreload" href="jogo/ambiente.js?v=17">
-<link rel="modulepreload" href="jogo/itens.js?v=17">
-<link rel="modulepreload" href="jogo/inimigos.js?v=17">
-<link rel="modulepreload" href="jogo/camera.js?v=17">
-<link rel="modulepreload" href="jogo/controles.js?v=17">
-<link rel="modulepreload" href="jogo/painel.js?v=17">
-<link rel="modulepreload" href="jogo/duelo.js?v=17">
-<link rel="modulepreload" href="jogo/fluxo.js?v=17">
-<link rel="modulepreload" href="jogo/canal.js?v=17">
-<link rel="modulepreload" href="jogo/turma.js?v=17">
-<link rel="modulepreload" href="jogo/calibracao.js?v=17">
-<link rel="modulepreload" href="jogo/quadro.js?v=17">
-<link rel="modulepreload" href="jogo/inicio.js?v=17">
+<link rel="modulepreload" href="fp/fp.js?v=18">
+<link rel="modulepreload" href="fp/soldado.js?v=18">
+<link rel="modulepreload" href="campo.js?v=18">
+<link rel="modulepreload" href="carreira.js?v=18">
+<link rel="modulepreload" href="cenario.js?v=18">
+<link rel="modulepreload" href="jogo/base.js?v=18">
+<link rel="modulepreload" href="jogo/estado.js?v=18">
+<link rel="modulepreload" href="jogo/ajustes.js?v=18">
+<link rel="modulepreload" href="jogo/cena.js?v=18">
+<link rel="modulepreload" href="jogo/carga.js?v=18">
+<link rel="modulepreload" href="jogo/som.js?v=18">
+<link rel="modulepreload" href="jogo/sons.js?v=18">
+<link rel="modulepreload" href="jogo/colisao.js?v=18">
+<link rel="modulepreload" href="jogo/interface.js?v=18">
+<link rel="modulepreload" href="jogo/efeitos.js?v=18">
+<link rel="modulepreload" href="jogo/rede.js?v=18">
+<link rel="modulepreload" href="jogo/dano.js?v=18">
+<link rel="modulepreload" href="jogo/modelos.js?v=18">
+<link rel="modulepreload" href="jogo/lugares.js?v=18">
+<link rel="modulepreload" href="jogo/reconhecimento.js?v=18">
+<link rel="modulepreload" href="jogo/armas.js?v=18">
+<link rel="modulepreload" href="jogo/granadas.js?v=18">
+<link rel="modulepreload" href="jogo/ambiente.js?v=18">
+<link rel="modulepreload" href="jogo/itens.js?v=18">
+<link rel="modulepreload" href="jogo/inimigos.js?v=18">
+<link rel="modulepreload" href="jogo/camera.js?v=18">
+<link rel="modulepreload" href="jogo/controles.js?v=18">
+<link rel="modulepreload" href="jogo/painel.js?v=18">
+<link rel="modulepreload" href="jogo/duelo.js?v=18">
+<link rel="modulepreload" href="jogo/fluxo.js?v=18">
+<link rel="modulepreload" href="jogo/canal.js?v=18">
+<link rel="modulepreload" href="jogo/turma.js?v=18">
+<link rel="modulepreload" href="jogo/calibracao.js?v=18">
+<link rel="modulepreload" href="jogo/quadro.js?v=18">
+<link rel="modulepreload" href="jogo/inicio.js?v=18">
 <link rel="preload" as="fetch" crossorigin href="m2/soldado.glb">
 <link rel="preload" as="fetch" crossorigin href="m2/Pistol_2.glb">
 <link rel="preload" as="fetch" crossorigin href="m2/SMG_2.glb">
@@ -197,6 +197,6 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <link rel="preload" as="fetch" crossorigin href="m2/Grenade.glb">
 <link rel="preload" as="fetch" crossorigin href="fp/arms_military.glb">
 <link rel="preload" as="fetch" crossorigin href="fp/rifle_ak.glb">
-<script type="module" src="jogo/entrada.js?v=17"></script>
+<script type="module" src="jogo/entrada.js?v=18"></script>
 </body>
 </html>

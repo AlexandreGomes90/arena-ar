@@ -4,6 +4,8 @@ export const NIVEIS = [
   {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
   {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
 ];
+// aj: ajuste da missão em cada nível (Recruta, Soldado, Veterano), por cima dos números de NIVEIS. max: inimigos ao mesmo tempo.
+// Os valores saem de ferramentas/equilibrio: mudou aqui, meça de novo
 export const MISSOES = [
   {
     id: 'c1m1',
@@ -14,6 +16,7 @@ export const MISSOES = [
     meta: 8,
     max: 2,
     fila: ['assalto', 'assalto', 'invasor'],
+    aj: [{}, {max: 3, hit: 0.52, dano: 1.58, react: 0.9}, {max: 3, dano: 1.3}],
   },
   {
     id: 'c1m2',
@@ -24,6 +27,7 @@ export const MISSOES = [
     meta: 90,
     max: 3,
     fila: ['invasor', 'assalto', 'granadeiro', 'invasor', 'atirador'],
+    aj: [{max: 2, dano: 0.85}, {max: 2, hit: 0.39, dano: 0.59}, {max: 2, hit: 0.38, dano: 0.5}],
   },
   {
     id: 'c1m3',
@@ -34,6 +38,7 @@ export const MISSOES = [
     meta: 1,
     max: 2,
     fila: ['assalto', 'granadeiro', 'atirador', 'invasor'],
+    aj: [{hit: 0.32, dano: 0.85}, {hit: 0.36, dano: 0.78}, {hit: 0.42, dano: 0.64}],
   },
 ];
 const PATENTES = [
@@ -95,9 +100,12 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
     fim: false,
     m: null,
     sel: 0,
+    // Na partida, o nível vem com o ajuste daquela missão
     get nivel() {
-      return NIVEIS[S.nivel];
+      return c.nv || NIVEIS[S.nivel];
     },
+    nv: null,
+    missoes: MISSOES,
     get S() {
       return S;
     },
@@ -140,7 +148,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
   // ---- partida
   c.start = () => {
     const m = MISSOES[c.sel];
-    Object.assign(c, {on: true, fim: false, m});
+    Object.assign(c, {on: true, fim: false, m, nv: {...NIVEIS[S.nivel], ...(m.aj ? m.aj[S.nivel] : null)}});
     J = {
       t: 0,
       k: 0,
@@ -163,6 +171,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
   };
   c.stop = () => {
     c.on = false;
+    c.nv = null;
     c.fim = false;
     J = null;
     $('fim').hidden = true;
@@ -230,6 +239,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
       return;
     }
     const faltam = m.tipo === 'abates' ? m.meta - J.k : 99,
+      M = c.nivel.max || m.max,
       max = Math.min(
         faltam,
         limite(),
@@ -237,11 +247,11 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
           ? J.t < 20
             ? 1
             : J.t < 60
-              ? 2
-              : m.max - (S.nivel ? 0 : 1)
+              ? Math.min(2, M)
+              : M
           : J.k < 2 && J.t < 25
             ? 1
-            : m.max,
+            : M,
       );
     if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = 1.4;
   };

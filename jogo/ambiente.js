@@ -1,12 +1,12 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=17';
-import {$, V, clamp} from './base.js?v=17';
-import {E, P, xr, liga} from './estado.js?v=17';
-import {C} from './ajustes.js?v=17';
-import {scene, L, B, lineM} from './cena.js?v=17';
-import {fp} from './carga.js?v=17';
-import {say} from './interface.js?v=17';
+import {createField} from '../campo.js?v=18';
+import {$, V, clamp} from './base.js?v=18';
+import {E, P, xr, liga} from './estado.js?v=18';
+import {C} from './ajustes.js?v=18';
+import {scene, L, B, lineM} from './cena.js?v=18';
+import {fp} from './carga.js?v=18';
+import {say} from './interface.js?v=18';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;

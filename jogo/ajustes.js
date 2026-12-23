@@ -1,5 +1,5 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
-import {P, E} from './estado.js?v=17';
+import {P, E} from './estado.js?v=18';
 
 export const DEF = {
   exDano: 60,

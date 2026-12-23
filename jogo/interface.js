@@ -1,7 +1,7 @@
 // Peças da tela usadas por todos: avisos, rodas e pausa
-import {$} from './base.js?v=17';
-import {E} from './estado.js?v=17';
-import {G} from './ajustes.js?v=17';
+import {$} from './base.js?v=18';
+import {E} from './estado.js?v=18';
+import {G} from './ajustes.js?v=18';
 
 export const icon = k =>
   `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${G.find(g => g[0] === k)[4]}</svg>`;

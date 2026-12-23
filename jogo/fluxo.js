@@ -1,22 +1,22 @@
 // Começar, trocar de modo e sair
 import * as T from 'three';
-import {createCareer} from '../carreira.js?v=17';
-import {$} from './base.js?v=17';
-import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=17';
-import {C, ARM, mags, refill} from './ajustes.js?v=17';
-import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=17';
-import {tone} from './som.js?v=17';
-import {say, stow, menus} from './interface.js?v=17';
-import {parts} from './efeitos.js?v=17';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=17';
-import {net} from './rede.js?v=17';
-import {pick} from './armas.js?v=17';
-import {aviso, campo} from './ambiente.js?v=17';
-import {limpaItens} from './itens.js?v=17';
-import {rest, call, ai} from './inimigos.js?v=17';
-import {size, stopXR} from './camera.js?v=17';
-import {save} from './painel.js?v=17';
-import {spawn} from './duelo.js?v=17';
+import {createCareer} from '../carreira.js?v=18';
+import {$} from './base.js?v=18';
+import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=18';
+import {C, ARM, mags, refill} from './ajustes.js?v=18';
+import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=18';
+import {tone} from './som.js?v=18';
+import {say, stow, menus} from './interface.js?v=18';
+import {parts} from './efeitos.js?v=18';
+import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=18';
+import {net} from './rede.js?v=18';
+import {pick} from './armas.js?v=18';
+import {aviso, campo} from './ambiente.js?v=18';
+import {limpaItens} from './itens.js?v=18';
+import {rest, call, ai} from './inimigos.js?v=18';
+import {size, stopXR} from './camera.js?v=18';
+import {save} from './painel.js?v=18';
+import {spawn} from './duelo.js?v=18';
 
 export const home = () => {
   if (E.duel && E.mode === 'sala') {

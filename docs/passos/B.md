@@ -10,10 +10,10 @@ Meta: 30% das pessoas voltam no dia seguinte.
 - Resumo local de partidas e dias jogados.
 
 - B2 (versão 16): sons gravados de cada arma, recarga em duas partes, cápsula, passo do inimigo, impacto, explosão e zumbido. O som vem do lado certo e abafa com a distância. Tiro na cabeça tem som próprio. Marca de tiro some em 6 segundos, também na câmera, onde o lugar foi lido.
+- B3 (versão 18): recarga ativa, itens de campo, granadeiro e dificuldade ajustada por missão e nível. Números em `B3.md`.
 
 ## Falta
 - B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido nas versões 12 e 13, e a chegada passou a depender do ambiente na 14; falta confirmar no celular, em lugar escuro e perto de vidro.
-- B3: recarga ativa, itens de campo, granadeiro e equilíbrio. Plano e medição em `B3.md`.
 - B4: capítulo 2.
 - B5: missão do dia e ajuda do primeiro jogo.
 - B6: medição de uso anônima. Hoje nada sai do aparelho, então a meta não pode ser medida.

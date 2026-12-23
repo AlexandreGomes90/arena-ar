@@ -1,18 +1,18 @@
 // Um contra um: sala, presença e eventos
-import {$, V, LINK} from './base.js?v=17';
-import {E, P, things, bots, liga} from './estado.js?v=17';
-import {DEF, FORM, C, ARM} from './ajustes.js?v=17';
-import {scene} from './cena.js?v=17';
-import {tone, panTo} from './som.js?v=17';
-import {say, paused} from './interface.js?v=17';
-import {line, bang} from './efeitos.js?v=17';
-import {net, num, LOCAL, sendCfg} from './rede.js?v=17';
-import {inHand, bodyRig, openEye} from './reconhecimento.js?v=17';
-import {hurtMe} from './dano.js?v=17';
-import {boom, smoke} from './granadas.js?v=17';
-import {rest, ai} from './inimigos.js?v=17';
-import {gshow} from './controles.js?v=17';
-import {form} from './painel.js?v=17';
+import {$, V, LINK} from './base.js?v=18';
+import {E, P, things, bots, liga} from './estado.js?v=18';
+import {DEF, FORM, C, ARM} from './ajustes.js?v=18';
+import {scene} from './cena.js?v=18';
+import {tone, panTo} from './som.js?v=18';
+import {say, paused} from './interface.js?v=18';
+import {line, bang} from './efeitos.js?v=18';
+import {net, num, LOCAL, sendCfg} from './rede.js?v=18';
+import {inHand, bodyRig, openEye} from './reconhecimento.js?v=18';
+import {hurtMe} from './dano.js?v=18';
+import {boom, smoke} from './granadas.js?v=18';
+import {rest, ai} from './inimigos.js?v=18';
+import {gshow} from './controles.js?v=18';
+import {form} from './painel.js?v=18';
 
 export function spawn() {
   const f = E.foe && net.foe ? E.foe.p : V(0, 0, (net.me || 'a') < (net.foe || 'b') ? -9 : 9);

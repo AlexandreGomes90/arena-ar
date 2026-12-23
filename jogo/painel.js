@@ -1,12 +1,12 @@
 // Painel de ajustes
-import {$, fmt} from './base.js?v=17';
-import {E, P, xr} from './estado.js?v=17';
-import {DEF, FORM, C, G, S, refill} from './ajustes.js?v=17';
-import {sendCfg} from './rede.js?v=17';
-import {olho} from './reconhecimento.js?v=17';
-import {ambienteTexto, readEnv} from './ambiente.js?v=17';
-import {size} from './camera.js?v=17';
-import {drop} from './controles.js?v=17';
+import {$, fmt} from './base.js?v=18';
+import {E, P, xr} from './estado.js?v=18';
+import {DEF, FORM, C, G, S, refill} from './ajustes.js?v=18';
+import {sendCfg} from './rede.js?v=18';
+import {olho} from './reconhecimento.js?v=18';
+import {ambienteTexto, readEnv} from './ambiente.js?v=18';
+import {size} from './camera.js?v=18';
+import {drop} from './controles.js?v=18';
 
 export function form() {
   $('form').innerHTML = FORM.map(

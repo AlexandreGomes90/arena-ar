@@ -7,7 +7,7 @@ import {chromium} from '@playwright/test';
 import {prepara, abre, LIBERADO} from '../../testes/apoio.js';
 
 const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
-  ERRO = +(process.env.ERRO || 0.63), ABAS = +(process.env.ABAS || 2);
+  ERRO = +(process.env.ERRO || 0.63), ABAS = +(process.env.ABAS || 2), INICIO = +(process.env.INICIO || 0); // INICIO: outra faixa de sorteios, para conferir com partidas novas
 // Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada.
 // Tenta a recarga ativa em 60% das recargas, com erro de tempo; reage a 70% das granadas; busca 60% dos itens, quando dá
 function lote({missao, nivel, de, ate, erro}) {
@@ -53,7 +53,7 @@ for (let i = 0; i < ABAS; i++) {
   const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
-const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: i, ate: Math.min(+N, i + L), erro: ERRO}); }
+const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO}); }
 await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
 const med = (l, k) => l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1];
 console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');

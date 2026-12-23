@@ -1,11 +1,11 @@
 // Dano no inimigo e no jogador
-import {$} from './base.js?v=17';
-import {P, E, liga} from './estado.js?v=17';
-import {S} from './ajustes.js?v=17';
-import {tone, toca} from './som.js?v=17';
-import {say, stow, menus} from './interface.js?v=17';
-import {jolt} from './efeitos.js?v=17';
-import {send} from './rede.js?v=17';
+import {$} from './base.js?v=18';
+import {P, E, liga} from './estado.js?v=18';
+import {S} from './ajustes.js?v=18';
+import {tone, toca} from './som.js?v=18';
+import {say, stow, menus} from './interface.js?v=18';
+import {jolt} from './efeitos.js?v=18';
+import {send} from './rede.js?v=18';
 
 export function hurtBot(b, d, src, quiet, cab) {
   if (b.net) {
