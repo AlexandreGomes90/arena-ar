@@ -62,6 +62,14 @@ test('Bloqueou a tela, a turma acabou e começou outra: quem volta entra na nova
   await a.waitForFunction(id => window.arena.turma.jogo && window.arena.turma.jogo.id === id && window.arena.turma.jogando, nova); await b.waitForTimeout(3000);
   for (const p of [b, c]) expect(await p.evaluate(() => window.arena.turma.jogo.id)).toBe(nova); expect(await b.evaluate(() => window.arena.turma.abates)).toBe(2); expect(await a.evaluate(() => window.arena.turma.abates)).toBe(0);
 });
+for (const meio of [false, true]) test(`Um fica bloqueado ${meio ? 'no meio da' : 'depois da'} segunda partida e os outros reabrem o convite: a partida nova vale para todos`, async ({jogo}) => {
+  const [ps, codigo] = await grupo(jogo, ['Vó', 'Bia', 'Caio']), [a, b, c] = ps; await joga(ps); await a.locator('#tcomeca').click(); for (const p of ps) await jogando(p); await acaba(a); for (const p of ps) await expect(p.locator('#fim ol')).toBeVisible();
+  await a.locator('#fim button').first().click(); for (const p of ps) await jogando(p); if (!meio) { await acaba(a); for (const p of ps) await expect(p.locator('#fim ol')).toBeVisible(); }
+  const some = congela(a, 22000); for (const p of [b, c]) { await p.reload(); await p.waitForFunction(() => window.arenaOk); await p.locator('#vg').click(); await p.locator('#tcod').fill(codigo); await p.locator('#tentra').click(); await p.locator('#go').click(); }
+  await expect(b.locator('#ttitulo')).toHaveText('2 prontos'); await b.locator('#tcomeca').click(); for (const p of [b, c]) await jogando(p); await abate(b, 2); const nova = await b.evaluate(() => window.arena.turma.jogo.id);
+  await some; await descongela(a); await a.waitForFunction(id => window.arena.turma.jogo && window.arena.turma.jogo.id === id, nova); await b.waitForTimeout(2500);
+  for (const p of ps) expect(await p.evaluate(() => window.arena.turma.jogo.id)).toBe(nova); expect(await b.evaluate(() => window.arena.turma.abates)).toBe(2);
+});
 test('Recarregou a página no meio: volta para a mesma partida com os próprios pontos', async ({jogo}) => {
   const [ps, codigo] = await grupo(jogo, ['Ana', 'Bia']), [a, b] = ps; await joga(ps); await b.locator('#tcomeca').click(); for (const p of ps) await jogando(p); await abate(a, 3); await abate(b, 1);
   const id = await b.evaluate(() => window.arena.turma.jogo.id); await a.reload(); await a.waitForFunction(() => window.arenaOk); await a.locator('#vg').click(); await a.locator('#tcod').fill(codigo); await a.locator('#tentra').click(); await a.locator('#go').click(); await jogando(a);

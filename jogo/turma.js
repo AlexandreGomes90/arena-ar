@@ -142,6 +142,8 @@ function surpresa(q, t) {
 }
 
 // ---- partida
+// O número vem do relógio: mesmo que todos saiam e entrem de novo, a partida velha de quem ficou com a tela bloqueada perde da nova
+const proxima = n => Math.max(n + 1, Math.floor(Date.now() / 1000));
 // Ninguém manda no grupo: qualquer um começa. Cada celular carrega a partida atual e a repete para os outros;
 // se alguém some, bloqueia a tela ou recarrega, a partida continua nos demais e ele a recebe ao voltar
 function comeca(modo) {
@@ -149,7 +151,7 @@ function comeca(modo) {
   if (!vivos().length) return say('Procurando a turma...', 1.6);
   if (turma.jogo && !turma.jogo.fim) return;
   const n = vivos().length + 1;
-  inicia({id: novoId(), s: turma.serie + 1, modo, ate: performance.now() + DURA + CONTAGEM, meta: 12 * n, vidas: 2 * n + 1, fim: ''});
+  inicia({id: novoId(), s: proxima(turma.serie), modo, ate: performance.now() + DURA + CONTAGEM, meta: 12 * n, vidas: 2 * n + 1, fim: ''});
   envia();
 }
 function inicia(j) {
@@ -273,7 +275,7 @@ function chega(id, d) {
     if (a.p === eu) surpresa(q, a.t === 'clarao' ? 'clarao' : 'reforco');
   }
   if (Array.isArray(d.mo) && MODOS[d.mo[1]]) {
-    const n = num(d.mo[0], 0, 1e6);
+    const n = num(d.mo[0], 0, 1e12);
     if (n > turma.trocas || (n === turma.trocas && d.mo[1] > turma.modo)) [turma.trocas, turma.modo] = [n, d.mo[1]];
   }
   if (d.j && typeof d.j === 'object') partida(d.j, agora);
@@ -284,7 +286,7 @@ function chega(id, d) {
 function partida(d, agora) {
   if (typeof d.id !== 'string' || !d.id || !MODOS[d.modo]) return;
   const id = d.id.slice(0, 24),
-    s = num(d.s, 0, 1e6),
+    s = num(d.s, 0, 1e12),
     ate = agora + num(d.r, -1e7, DURA + CONTAGEM),
     j = turma.jogo,
     fim = d.fim in PESO ? d.fim : '';
@@ -346,7 +348,7 @@ export function entra(codigo) {
   try {
     localStorage.setItem('arena-nome', turma.nome);
   } catch (e) {}
-  Object.assign(turma, {codigo, ouvi: 0, serie: 0, trocas: 0, aviso: '', rede: false, jogo: null});
+  Object.assign(turma, {codigo, ouvi: 0, serie: 0, trocas: 0, modo: 'disputa', aviso: '', rede: false, jogo: null});
   turma.gente.clear();
   canal = abreCanal({codigo, eu, onMsg: chega, onRede: v => ((turma.rede = v), envia(), tela())});
   relogio = setInterval(pulso, 400);
@@ -460,7 +462,7 @@ $('tinv').onclick = async () => {
 function troca(m) {
   if (m === turma.modo) return;
   turma.modo = m;
-  turma.trocas++;
+  turma.trocas = proxima(turma.trocas);
   envia();
   tela();
 }
