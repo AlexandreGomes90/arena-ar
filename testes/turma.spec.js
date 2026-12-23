@@ -16,7 +16,7 @@ const acaba = p => p.evaluate(() => { window.arena.turma.jogo.ate = performance.
 
 test('Disputa com três: placar comum, surpresa para o líder e o mesmo resultado em todos', async ({jogo}) => {
   const [ps, codigo] = await grupo(jogo, ['Ana', 'Bia', 'Caio']), [a, b, c] = ps; await joga(ps);
-  await expect(a.locator('#ttitulo')).toHaveText('3 prontos'); await expect(b.locator('#tcomeca')).toBeHidden(); await a.locator('#tcomeca').click();
+  await expect(a.locator('#ttitulo')).toHaveText('3 prontos'); await expect(b.locator('#tcomeca')).toBeVisible(); await a.locator('#tcomeca').click();
   for (const p of ps) await jogando(p);
   await abate(b, 2, true); await abate(a, 1);
   for (const p of ps) await expect(p.locator('#tplaca')).toContainText('1. Bia 30');
@@ -36,17 +36,45 @@ test('Juntos: soma dos abates vence, soma das quedas perde', async ({jogo}) => {
   await a.locator('#fim button').first().click(); for (const p of ps) await jogando(p);
   await b.evaluate(() => { for (let i = 0; i < 5; i++) window.arena.liga.queda(); }); for (const p of ps) await expect(p.locator('#fim h2')).toHaveText('Não foi desta vez');
 });
-test('Quem criou sai no meio: outro assume, e quem chega tarde entra no tempo certo', async ({jogo}) => {
+test('Quem criou sai no meio: a partida continua, e quem chega tarde entra no tempo certo', async ({jogo}) => {
   const [ps, codigo] = await grupo(jogo, ['Ana', 'Bia', 'Caio']), [a, b, c] = ps; await joga(ps); await a.locator('#tcomeca').click(); for (const p of ps) await jogando(p);
-  await a.close(); await b.waitForFunction(() => window.arena.turma.dono, null, {timeout: 25000}).catch(() => {});
-  const donos = async () => [await b.evaluate(() => window.arena.turma.dono), await c.evaluate(() => window.arena.turma.dono)].filter(Boolean).length;
-  await expect.poll(donos, {timeout: 25000}).toBe(1);
+  const id = await b.evaluate(() => window.arena.turma.jogo.id); await a.close(); await b.waitForTimeout(10000);
   const d = await jogo({semente: 50, parado: true}); await entraTela(d, 'Duda'); await d.locator('#tcod').fill(codigo); await d.locator('#tentra').click(); await d.locator('#go').click(); await jogando(d);
+  for (const p of [b, c, d]) expect(await p.evaluate(() => window.arena.turma.jogo.id)).toBe(id);
   const falta = p => p.evaluate(() => (window.arena.turma.jogo.ate - performance.now()) / 1000); expect(Math.abs(await falta(d) - await falta(b))).toBeLessThan(2);
+  await acaba(c); for (const p of [b, c, d]) await expect(p.locator('#fim ol')).toBeVisible();
+  await c.locator('#fim button').first().click(); for (const p of [b, c, d]) await jogando(p); // qualquer um recomeça
+});
+// Tela bloqueada: página escondida, sem rede e com o JavaScript parado
+const dorme = p => p.evaluate(() => { window.dorme = true; Object.defineProperty(document, 'hidden', {configurable: true, get: () => window.dorme}); document.dispatchEvent(new Event('visibilitychange')); });
+const acorda = p => p.evaluate(() => { window.dorme = false; document.dispatchEvent(new Event('visibilitychange')); });
+const congela = async (p, ms) => { await dorme(p); await p.context().setOffline(true); await p.evaluate(ms => { const t = Date.now(); while (Date.now() - t < ms); }, ms); };
+const descongela = async p => { await p.context().setOffline(false); await acorda(p); };
+test('Criou, saiu para mandar o convite e voltou: ainda consegue começar', async ({jogo}) => {
+  const [ps, codigo] = await grupo(jogo, ['Pai', 'Bia']), [a, b] = ps; const some = congela(a, 14000);
+  const c = await jogo({semente: 60, parado: true}); await entraTela(c, 'Caio'); await c.locator('#tcod').fill(codigo); await c.locator('#tentra').click(); await some; await descongela(a);
+  await expect(a.locator('#tmsg')).toContainText('Caio'); const todos = [a, b, c]; await joga(todos); await expect(a.locator('#ttitulo')).toHaveText('3 prontos'); await a.locator('#tcomeca').click(); for (const p of todos) await jogando(p);
+});
+test('Bloqueou a tela, a turma acabou e começou outra: quem volta entra na nova sem apagar os pontos', async ({jogo}) => {
+  const [ps] = await grupo(jogo, ['Ana', 'Bia', 'Caio']), [a, b, c] = ps; await joga(ps); await a.locator('#ttroca').click(); await a.locator('#tcomeca').click(); for (const p of ps) await jogando(p); await abate(a, 5);
+  const some = congela(a, 16000); await abate(b, 40); for (const p of [b, c]) await expect(p.locator('#fim h2')).toHaveText('Vocês venceram');
+  await c.locator('#fim button').first().click(); for (const p of [b, c]) await jogando(p); await abate(b, 2); const nova = await b.evaluate(() => window.arena.turma.jogo.id); await some; await descongela(a);
+  await a.waitForFunction(id => window.arena.turma.jogo && window.arena.turma.jogo.id === id && window.arena.turma.jogando, nova); await b.waitForTimeout(3000);
+  for (const p of [b, c]) expect(await p.evaluate(() => window.arena.turma.jogo.id)).toBe(nova); expect(await b.evaluate(() => window.arena.turma.abates)).toBe(2); expect(await a.evaluate(() => window.arena.turma.abates)).toBe(0);
+});
+test('Recarregou a página no meio: volta para a mesma partida com os próprios pontos', async ({jogo}) => {
+  const [ps, codigo] = await grupo(jogo, ['Ana', 'Bia']), [a, b] = ps; await joga(ps); await b.locator('#tcomeca').click(); for (const p of ps) await jogando(p); await abate(a, 3); await abate(b, 1);
+  const id = await b.evaluate(() => window.arena.turma.jogo.id); await a.reload(); await a.waitForFunction(() => window.arenaOk); await a.locator('#vg').click(); await a.locator('#tcod').fill(codigo); await a.locator('#tentra').click(); await a.locator('#go').click(); await jogando(a);
+  expect(await a.evaluate(() => [window.arena.turma.jogo.id, window.arena.turma.pontos])).toEqual([id, 30]); await b.waitForTimeout(1500); expect(await b.evaluate(() => [window.arena.turma.jogo.id, window.arena.turma.pontos])).toEqual([id, 10]);
+});
+test('Dois tocam em Começar juntos: todos ficam na mesma partida', async ({jogo}) => {
+  const [ps] = await grupo(jogo, ['Ana', 'Bia', 'Caio']), [a, b, c] = ps; await joga(ps); await Promise.all([a, b].map(p => p.evaluate(() => document.getElementById('tcomeca').click()))); for (const p of ps) await jogando(p); await a.waitForTimeout(1500);
+  expect(new Set(await Promise.all(ps.map(p => p.evaluate(() => window.arena.turma.jogo.id)))).size).toBe(1);
 });
 test('Partida de verdade: dois inimigos por vez, só depois da contagem, e o jogador pode cair e voltar', async ({jogo}) => {
   const [ps] = await grupo(jogo, ['Ana', 'Bia']), [a] = ps; await joga(ps);
-  const r1 = await a.evaluate(() => { for (let i = 0; i < 400; i++) window.arena.bots.forEach(b => { if (!b.off) throw Error('inimigo antes da hora'); }); return true; }); expect(r1).toBe(true);
+  // Quatro segundos no laço de verdade, com a turma pronta e ninguém começando
+  await a.evaluate(() => { window.arenaStop = 0; }); await a.waitForTimeout(4000); expect(await a.evaluate(() => { window.arenaStop = 1; return window.arena.bots.filter(b => !b.off).length; }), 'inimigo antes da hora').toBe(0);
   await a.locator('#tcomeca').click(); await jogando(a);
   const r = await a.evaluate(() => { const A = window.arena; let max = 0, tiros = 0; semear(4); for (let i = 0; i < 3600; i++) { A.cam.parent.updateMatrixWorld(true); A.step(1 / 40); max = Math.max(max, A.bots.filter(b => !b.off && !b.dead).length); } return {max, quedas: A.turma.quedas, chefe: !A.bots.find(b => b.tipo === 'chefe').off}; });
   console.log('partida', JSON.stringify(r)); expect(r.max).toBe(2); expect(r.chefe).toBe(false); expect(r.quedas).toBeGreaterThan(0);

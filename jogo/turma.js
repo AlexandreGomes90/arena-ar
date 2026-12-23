@@ -19,6 +19,7 @@ const MODOS = {
   disputa: 'Disputa: quem faz mais pontos em 3 minutos. A cada 3 abates, o líder recebe uma surpresa.',
   juntos: 'Juntos: a turma soma abates para bater a meta, com vidas divididas.',
 };
+const PESO = {tempo: 0, perdeu: 1, ganhou: 2};
 const num = (v, a, b) => (typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, Math.floor(v))) : a),
   limpo = v =>
     String(v ?? '')
@@ -39,9 +40,10 @@ export const turma = {
   eu,
   nome: '',
   codigo: '',
-  dono: false,
   rede: false,
-  desde: 0,
+  ouvi: 0, // quando a primeira mensagem de outra pessoa chegou
+  serie: 0, // número da partida mais nova já vista: só cresce, então a mais nova sempre vence
+  trocas: 0, // o mesmo, para a escolha do modo
   aviso: '',
   modo: 'disputa',
   gente: new Map(),
@@ -88,11 +90,25 @@ function placar() {
 const soma = () => placar().reduce((s, q) => ({abates: s.abates + q.abates, quedas: s.quedas + q.quedas}), {abates: 0, quedas: 0});
 
 // ---- pontos
+// Guarda a própria pontuação: quem recarrega a página no meio volta com ela
+function anota() {
+  try {
+    sessionStorage.setItem('arena-turma', JSON.stringify([turma.jogo.id, turma.pontos, turma.abates, turma.quedas]));
+  } catch (e) {}
+}
+function lembra(id) {
+  try {
+    const a = JSON.parse(sessionStorage.getItem('arena-turma') || '[]');
+    if (a[0] === id) return {pontos: num(a[1], 0, 99999), abates: num(a[2], 0, 9999), quedas: num(a[3], 0, 999)};
+  } catch (e) {}
+  return {pontos: 0, abates: 0, quedas: 0};
+}
 liga.abate = (b, cabeca) => {
   if (!E.turma || !turma.jogando) return false;
   const p = (PONTOS[b.tipo] || 10) + (cabeca ? 5 : 0);
   turma.pontos += p;
   turma.abates++;
+  anota();
   say((cabeca ? 'Tiro na cabeça' : b.n + ' eliminado') + '  +' + p, 1.2);
   if (turma.jogo.modo === 'disputa' && turma.abates % 3 === 0) {
     const alvo = placar().find(q => !q.eu && vivos().includes(q));
@@ -111,6 +127,7 @@ liga.queda = () => {
   if (!E.turma || !turma.jogando) return;
   turma.quedas++;
   if (turma.jogo.modo === 'disputa') turma.pontos = Math.max(0, turma.pontos - 5);
+  anota();
 };
 function surpresa(q, t) {
   const agora = performance.now();
@@ -125,14 +142,20 @@ function surpresa(q, t) {
 }
 
 // ---- partida
+// Ninguém manda no grupo: qualquer um começa. Cada celular carrega a partida atual e a repete para os outros;
+// se alguém some, bloqueia a tela ou recarrega, a partida continua nos demais e ele a recebe ao voltar
 function comeca(modo) {
+  // Sem ouvir a turma não começa: pode haver partida em andamento
+  if (!vivos().length) return say('Procurando a turma...', 1.6);
+  if (turma.jogo && !turma.jogo.fim) return;
   const n = vivos().length + 1;
-  inicia({id: novoId(), modo, ate: performance.now() + DURA + CONTAGEM, meta: 12 * n, vidas: 2 * n + 1, fim: ''});
+  inicia({id: novoId(), s: turma.serie + 1, modo, ate: performance.now() + DURA + CONTAGEM, meta: 12 * n, vidas: 2 * n + 1, fim: ''});
   envia();
 }
 function inicia(j) {
   turma.jogo = j;
-  Object.assign(turma, {pontos: 0, abates: 0, quedas: 0, mandados: []});
+  turma.serie = j.s;
+  Object.assign(turma, lembra(j.id), {mandados: []});
   contagem = -1;
   $('fim').hidden = true;
   if (E.run && E.cal === null) {
@@ -143,14 +166,22 @@ function inicia(j) {
 }
 function termina(como) {
   const j = turma.jogo;
-  if (!j || j.fim) return;
+  if (!j) return;
+  if (j.fim) {
+    // Dois celulares podem fechar a conta no mesmo instante: vale o melhor resultado, em todos
+    if (PESO[como] > PESO[j.fim]) {
+      j.fim = como;
+      if (!$('fim').hidden) resultado(true);
+    }
+    return;
+  }
   j.fim = como;
   E.firing = false;
-  if (turma.dono) envia();
+  envia();
   // Espera os últimos pontos chegarem antes de mostrar o resultado
   setTimeout(() => turma.jogo === j && E.turma && E.run && resultado(), 1300);
 }
-function resultado() {
+function resultado(refaz) {
   const j = turma.jogo,
     l = placar(),
     q = soma(),
@@ -187,12 +218,12 @@ function resultado() {
     b.onclick = f;
     ln.append(b);
   };
-  if (turma.dono) bt('Jogar de novo', () => comeca(turma.modo), 'main');
-  bt(turma.dono ? 'Trocar o modo' : 'Esperar a próxima', () => (($('fim').hidden = true), tela()), turma.dono ? '' : 'main');
+  bt('Jogar de novo', () => comeca(turma.modo), 'main');
+  bt('Trocar o modo', () => (($('fim').hidden = true), tela()));
   d.append(h, ol, p, ln);
   $('fim').replaceChildren(d);
   $('fim').hidden = false;
-  tone(420, 880, 0.5, 'triangle', 0.14);
+  if (!refaz) tone(420, 880, 0.5, 'triangle', 0.14);
 }
 
 // ---- rede
@@ -207,24 +238,25 @@ function envia() {
     k: turma.abates,
     m: turma.quedas,
     at: turma.mandados,
-    ...(turma.dono
-      ? {h: 1, j: j ? {id: j.id, modo: j.modo, r: Math.round(j.ate - performance.now()), meta: j.meta, vidas: j.vidas, fim: j.fim} : null}
-      : {}),
+    mo: [turma.trocas, turma.modo],
+    j: j ? {id: j.id, s: j.s, modo: j.modo, r: Math.round(j.ate - performance.now()), meta: j.meta, vidas: j.vidas, fim: j.fim} : null,
   });
 }
 function chega(id, d) {
   const agora = performance.now();
+  turma.ouvi = turma.ouvi || agora;
   let q = turma.gente.get(id);
   if (!q) {
     if (turma.gente.size >= 24) return;
     // Quem chega com a turma cheia é que sai, não quem já estava
     if (vivos().length >= MAX - 1) {
-      if (agora - turma.desde < 4000 && !turma.dono) sai('Esse grupo já tem 8 pessoas.');
+      if (agora - turma.ouvi < 4000) sai('Esse grupo já tem 8 pessoas.');
       return;
     }
     q = {id, surpresas: Math.max(0, ...(Array.isArray(d.at) ? d.at.map(a => num(a && a.i, 0, 1e15)) : [0]))};
     turma.gente.set(id, q);
   }
+  const antes = q.pontos + ':' + q.abates + ':' + q.quedas;
   Object.assign(q, {
     nome: limpo(d.nome) || 'Jogador',
     pronto: d.pr === 1,
@@ -232,7 +264,6 @@ function chega(id, d) {
     pontos: num(d.p, 0, 99999),
     abates: num(d.k, 0, 9999),
     quedas: num(d.m, 0, 999),
-    dono: d.h === 1,
     visto: agora,
   });
   for (const a of Array.isArray(d.at) ? d.at.slice(0, 6) : []) {
@@ -241,31 +272,39 @@ function chega(id, d) {
     q.surpresas = i;
     if (a.p === eu) surpresa(q, a.t === 'clarao' ? 'clarao' : 'reforco');
   }
-  if (q.dono && turma.dono && id < eu) turma.dono = false; // dois donos: fica um só
-  if (q.dono && !turma.dono) {
-    const j = d.j;
-    if (j && typeof j.id === 'string' && MODOS[j.modo]) {
-      const ate = agora + num(j.r, -60000, DURA + CONTAGEM);
-      if (!turma.jogo || turma.jogo.id !== j.id) {
-        // Partida que já acabou não começa para quem entrou agora
-        if (!j.fim && ate > agora) inicia({id: j.id.slice(0, 24), modo: j.modo, ate, meta: num(j.meta, 1, 9999), vidas: num(j.vidas, 1, 999), fim: ''});
-      } else {
-        if (Math.abs(turma.jogo.ate - ate) > 1500 && !turma.jogo.fim) turma.jogo.ate = ate;
-        if (j.fim) termina(['ganhou', 'perdeu'].includes(j.fim) ? j.fim : 'tempo');
-      }
-    }
+  if (Array.isArray(d.mo) && MODOS[d.mo[1]]) {
+    const n = num(d.mo[0], 0, 1e6);
+    if (n > turma.trocas || (n === turma.trocas && d.mo[1] > turma.modo)) [turma.trocas, turma.modo] = [n, d.mo[1]];
   }
+  if (d.j && typeof d.j === 'object') partida(d.j, agora);
+  if (!$('fim').hidden && turma.jogo && turma.jogo.fim && q.jogo === turma.jogo.id && antes !== q.pontos + ':' + q.abates + ':' + q.quedas)
+    resultado(true); // os últimos pontos chegaram depois do resultado
+}
+// A partida que outro celular está jogando
+function partida(d, agora) {
+  if (typeof d.id !== 'string' || !d.id || !MODOS[d.modo]) return;
+  const id = d.id.slice(0, 24),
+    s = num(d.s, 0, 1e6),
+    ate = agora + num(d.r, -1e7, DURA + CONTAGEM),
+    j = turma.jogo,
+    fim = d.fim in PESO ? d.fim : '';
+  if (j && j.id === id) {
+    // Atraso de rede e celular que dormiu só empurram o fim para depois: o menor é o certo
+    if (!j.fim && ate < j.ate) j.ate = ate;
+    if (fim) termina(fim);
+    return;
+  }
+  // Dois toques em Começar ao mesmo tempo dão o mesmo número: o maior id vale em todos
+  if (s < turma.serie || (s === turma.serie && j && id < j.id)) return;
+  turma.serie = s;
+  if (!fim && ate > agora) inicia({id, s, modo: d.modo, ate, meta: num(d.meta, 1, 9999), vidas: num(d.vidas, 1, 999), fim: ''});
+  else if (j && !j.fim) turma.jogo = null; // fiquei em uma partida que a turma já deixou para trás
 }
 function pulso() {
   const agora = performance.now(),
     j = turma.jogo;
-  // O dono sumiu: assume quem tiver o menor número, igual em todos os celulares
-  if (canal && !turma.dono && agora - turma.desde > SUMIU) {
-    const v = vivos();
-    if (!v.some(q => q.dono) && v.length && v.every(q => eu < q.id)) turma.dono = true;
-  }
   if (j && !j.fim) {
-    if (turma.dono && j.modo === 'juntos' && turma.jogando) {
+    if (j.modo === 'juntos' && turma.jogando) {
       const q = soma();
       if (q.abates >= j.meta) termina('ganhou');
       else if (q.quedas >= j.vidas) termina('perdeu');
@@ -289,7 +328,11 @@ setInterval(() => {
   contagem = Math.max(0, c);
   tela();
 }, 100);
-export function entra(codigo, dono) {
+// Voltou do bloqueio de tela: ouve a turma antes de poder começar qualquer coisa
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) for (const q of turma.gente.values()) q.visto = -1e9;
+});
+export function entra(codigo) {
   sai();
   turma.nome = limpo($('tnome').value) || turma.nome;
   if (!turma.nome) {
@@ -303,7 +346,7 @@ export function entra(codigo, dono) {
   try {
     localStorage.setItem('arena-nome', turma.nome);
   } catch (e) {}
-  Object.assign(turma, {codigo, dono, desde: performance.now(), aviso: '', rede: false, jogo: null});
+  Object.assign(turma, {codigo, ouvi: 0, serie: 0, trocas: 0, aviso: '', rede: false, jogo: null});
   turma.gente.clear();
   canal = abreCanal({codigo, eu, onMsg: chega, onRede: v => ((turma.rede = v), envia(), tela())});
   relogio = setInterval(pulso, 400);
@@ -313,7 +356,7 @@ export function sai(aviso = '') {
   clearInterval(relogio);
   if (canal) canal.fecha();
   canal = null;
-  Object.assign(turma, {codigo: '', dono: false, rede: false, jogo: null, aviso, pontos: 0, abates: 0, quedas: 0, mandados: []});
+  Object.assign(turma, {codigo: '', rede: false, jogo: null, aviso, pontos: 0, abates: 0, quedas: 0, mandados: []});
   turma.gente.clear();
   if (E.turma && E.run) $('exit').click();
   tela();
@@ -333,7 +376,6 @@ function tela() {
   $('turma').hidden = !on;
   $('tfora').hidden = !!turma.codigo;
   $('tdentro').hidden = !turma.codigo;
-  $('tmodo').hidden = !turma.dono;
   put('tcodigo', turma.codigo);
   put(
     'tmsg',
@@ -345,7 +387,7 @@ function tela() {
           : 'No grupo: ' + [turma.nome, ...v.map(q => q.nome)].join(', ') + '.'),
   );
   for (const m in MODOS) $('t' + m).setAttribute('aria-pressed', turma.modo === m);
-  put('texplica', turma.dono ? MODOS[turma.modo] : 'Quem criou o grupo escolhe o modo e começa.');
+  put('texplica', MODOS[turma.modo]);
   const espera = on && E.run && E.cal === null && !turma.jogando && $('fim').hidden;
   $('tespera').hidden = !espera;
   if (espera) {
@@ -356,16 +398,16 @@ function tela() {
       'ttexto',
       conta
         ? MODOS[j.modo]
-        : turma.dono
-          ? v.length
-            ? v.some(q => !q.pronto)
-              ? 'Faltam: ' + v.filter(q => !q.pronto).map(q => q.nome).join(', ')
-              : 'Todos prontos. ' + MODOS[turma.modo]
-            : 'Ninguém entrou ainda. Código ' + turma.codigo
-          : 'Quem criou o grupo vai começar.',
+        : v.length
+          ? (v.some(q => !q.pronto)
+              ? 'Faltam: ' + v.filter(q => !q.pronto).map(q => q.nome).join(', ') + '. '
+              : 'Todos prontos. ') + MODOS[turma.modo]
+          : turma.gente.size
+            ? 'Procurando a turma...'
+            : 'Ninguém entrou ainda. Código ' + turma.codigo,
     );
-    $('tcomeca').hidden = !turma.dono || !!conta || !v.length;
-    $('ttroca').hidden = !turma.dono || !!conta;
+    $('tcomeca').hidden = !!conta || !v.length;
+    $('ttroca').hidden = !!conta;
     put('ttroca', turma.modo === 'disputa' ? 'Mudar para Juntos' : 'Mudar para Disputa');
   }
   const mostra = on && E.run && turma.jogando;
@@ -391,7 +433,7 @@ export function setTurma(on) {
   } else if (turma.codigo) sai();
   tela();
 }
-$('tcria').onclick = () => entra(String((crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000), true);
+$('tcria').onclick = () => entra(String((crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000));
 $('tentra').onclick = () => {
   const c = $('tcod').value.replace(/\D/g, '');
   document.activeElement && document.activeElement.blur();
@@ -399,7 +441,7 @@ $('tentra').onclick = () => {
     turma.aviso = 'O código tem 6 números.';
     return tela();
   }
-  entra(c, false);
+  entra(c);
 };
 $('tsai').onclick = () => sai();
 $('tinv').onclick = async () => {
@@ -415,15 +457,15 @@ $('tinv').onclick = async () => {
   }
   setTimeout(() => ($('tinv').textContent = 'Convidar'), 4000);
 };
-for (const m in MODOS)
-  $('t' + m).onclick = () => {
-    turma.modo = m;
-    tela();
-  };
-$('ttroca').onclick = () => {
-  turma.modo = turma.modo === 'disputa' ? 'juntos' : 'disputa';
+function troca(m) {
+  if (m === turma.modo) return;
+  turma.modo = m;
+  turma.trocas++;
+  envia();
   tela();
-};
+}
+for (const m in MODOS) $('t' + m).onclick = () => troca(m);
+$('ttroca').onclick = () => troca(turma.modo === 'disputa' ? 'juntos' : 'disputa');
 $('tcomeca').onclick = () => {
   toca('por', {vol: 0.5});
   comeca(turma.modo);

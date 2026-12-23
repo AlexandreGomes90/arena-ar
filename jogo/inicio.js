@@ -236,7 +236,7 @@ if (/^#g\d{6}$/.test(location.hash)) {
   history.replaceState(null, '', LINK);
   $('vg').onclick();
   $('tcod').value = c;
-  if (turma.nome) entra(c, false);
+  if (turma.nome) entra(c);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) drop();
