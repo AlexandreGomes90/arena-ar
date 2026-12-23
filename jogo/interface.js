@@ -1,7 +1,7 @@
 // Peças da tela usadas por todos: avisos, rodas e pausa
-import {$} from './base.js?v=16';
-import {E} from './estado.js?v=16';
-import {G} from './ajustes.js?v=16';
+import {$} from './base.js?v=17';
+import {E} from './estado.js?v=17';
+import {G} from './ajustes.js?v=17';
 
 export const icon = k =>
   `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${G.find(g => g[0] === k)[4]}</svg>`;
@@ -40,7 +40,7 @@ export const put = (i, v) => {
   if (last[i] !== v) $(i).textContent = last[i] = v;
 };
 const upright = matchMedia('(orientation:portrait) and (pointer:coarse)');
-export const paused = () => upright.matches || !$('panel').hidden || !$('fim').hidden || document.hidden;
+export const paused = () => upright.matches || !$('panel').hidden || !$('fim').hidden || document.hidden || (!!E.turma && E.cal === null && !E.turma.jogando);
 export function stow() {
   E.nade = null;
   E.aim = null;

@@ -1,31 +1,32 @@
 // Liga os botões do começo e inicia o jogo
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {$, LINK} from './base.js?v=16';
-import {E, smokes, P, things, bots, xr} from './estado.js?v=16';
-import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=16';
-import {cam, L, B} from './cena.js?v=16';
-import {fp} from './carga.js?v=16';
-import {ac, sound, gravados, toca} from './som.js?v=16';
-import {fly} from './colisao.js?v=16';
-import {say} from './interface.js?v=16';
-import {parts, jolt, blast, bang} from './efeitos.js?v=16';
-import {thumbs, wheelArms} from './modelos.js?v=16';
-import {locais, vai, ambiente, furos} from './lugares.js?v=16';
-import {net} from './rede.js?v=16';
-import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=16';
-import './dano.js?v=16';
-import {pick, shoot} from './armas.js?v=16';
-import {luz, campo, readEnv} from './ambiente.js?v=16';
-import {boom, target, launch, use} from './granadas.js?v=16';
-import {wake, call, ai} from './inimigos.js?v=16';
-import {size, ritmo, startXR} from './camera.js?v=16';
-import {gshow, hold, drop} from './controles.js?v=16';
-import './painel.js?v=16';
-import {setDuel, sala, enter} from './duelo.js?v=16';
-import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=16';
-import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=16';
-import {step, hud, draw, frame} from './quadro.js?v=16';
+import {$, LINK} from './base.js?v=17';
+import {E, smokes, P, things, bots, xr, liga} from './estado.js?v=17';
+import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=17';
+import {cam, L, B} from './cena.js?v=17';
+import {fp} from './carga.js?v=17';
+import {ac, sound, gravados, toca} from './som.js?v=17';
+import {fly} from './colisao.js?v=17';
+import {say} from './interface.js?v=17';
+import {parts, jolt, blast, bang} from './efeitos.js?v=17';
+import {thumbs, wheelArms} from './modelos.js?v=17';
+import {locais, vai, ambiente, furos} from './lugares.js?v=17';
+import {net} from './rede.js?v=17';
+import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=17';
+import './dano.js?v=17';
+import {pick, shoot} from './armas.js?v=17';
+import {luz, campo, readEnv} from './ambiente.js?v=17';
+import {boom, target, launch, use} from './granadas.js?v=17';
+import {wake, call, ai} from './inimigos.js?v=17';
+import {size, ritmo, startXR} from './camera.js?v=17';
+import {gshow, hold, drop} from './controles.js?v=17';
+import './painel.js?v=17';
+import {setDuel, sala, enter} from './duelo.js?v=17';
+import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=17';
+import {scan, begin, startXRgame, measure, calUI} from './calibracao.js?v=17';
+import {turma, setTurma, entra} from './turma.js?v=17';
+import {step, hud, draw, frame} from './quadro.js?v=17';
 
 // As outras armas chegam em segundo plano; depois, as miniaturas passam a ser delas
 (async () => {
@@ -83,6 +84,7 @@ if (window.claude && claude.use)
 $('tip').hidden = !/iPhone|iPod/.test(navigator.userAgent) || navigator.standalone === true;
 $('go').disabled = false;
 $('go').onclick = async () => {
+  if (E.turma && !liga.turmaPode()) return;
   full();
   sound();
   if (!E.duel) await vai(alvoLocal());
@@ -96,11 +98,12 @@ $('go').onclick = async () => {
   E.run = true;
   net.ready = true;
   place();
-  if (!E.car.on) say('Toque na tela para atirar', 2.4);
+  if (!E.car.on && !E.turma) say('Toque na tela para atirar', 2.4);
 };
 $('ar').textContent = 'Jogar com a câmera';
 $('ar').disabled = false;
 $('ar').onclick = async () => {
+  if (E.turma && !liga.turmaPode()) return;
   // No iPhone, o pedido de movimento precisa sair direto do toque
   const granted = k => st[k] === 'granted';
   let mo = null;
@@ -193,12 +196,22 @@ $('ar').onclick = async () => {
   measure();
   calUI('O rastreio de posição não abriu (' + xr.err + '). Dá para jogar parado, só girando.');
 };
+$('vg').onclick = () => {
+  if (E.turma) return;
+  E.car.want = false;
+  setDuel(false);
+  setTurma(true);
+  $('loc').hidden = false;
+  previa();
+};
 $('vb').onclick = () => {
+  setTurma(false);
   E.car.want = false;
   setDuel(false);
   previa();
 };
 $('vc').onclick = () => {
+  setTurma(false);
   E.car.want = true;
   setDuel(false);
   E.car.menu();
@@ -208,11 +221,22 @@ E.car.muda = previa;
 menuLoc();
 setDuel(false);
 if (!/^#\d{6}$/.test(location.hash)) previa();
-$('vp').onclick = () => E.duel || setDuel(true);
+$('vp').onclick = () => {
+  if (E.duel) return;
+  setTurma(false);
+  setDuel(true);
+};
 if (/^#\d{6}$/.test(location.hash)) {
   setDuel(true);
   enter(location.hash.slice(1), false);
   history.replaceState(null, '', LINK);
+}
+if (/^#g\d{6}$/.test(location.hash)) {
+  const c = location.hash.slice(2);
+  history.replaceState(null, '', LINK);
+  $('vg').onclick();
+  $('tcod').value = c;
+  if (turma.nome) entra(c, false);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) drop();
@@ -225,6 +249,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 window.arena = {
+  turma,
+  liga,
   som: {gravados, toca, bang},
   furos,
   get lugar() {

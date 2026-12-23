@@ -1,19 +1,19 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=16';
-import {E, P, things, bots, xr, liga} from './estado.js?v=16';
-import {ARM, mags} from './ajustes.js?v=16';
-import {scene, cam, mat} from './cena.js?v=16';
-import {fp} from './carga.js?v=16';
-import {tone, toca} from './som.js?v=16';
-import {rayBox, wallDist, inSmoke} from './colisao.js?v=16';
-import {say, stow} from './interface.js?v=16';
-import {line, bang, spark, jolt} from './efeitos.js?v=16';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=16';
-import {casca, furo} from './lugares.js?v=16';
-import {send, tell} from './rede.js?v=16';
-import {boxHit} from './reconhecimento.js?v=16';
-import {hurtBot} from './dano.js?v=16';
+import {$, V} from './base.js?v=17';
+import {E, P, things, bots, xr, liga} from './estado.js?v=17';
+import {ARM, mags} from './ajustes.js?v=17';
+import {scene, cam, mat} from './cena.js?v=17';
+import {fp} from './carga.js?v=17';
+import {tone, toca} from './som.js?v=17';
+import {rayBox, wallDist, inSmoke} from './colisao.js?v=17';
+import {say, stow} from './interface.js?v=17';
+import {line, bang, spark, jolt} from './efeitos.js?v=17';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=17';
+import {casca, furo} from './lugares.js?v=17';
+import {send, tell} from './rede.js?v=17';
+import {boxHit} from './reconhecimento.js?v=17';
+import {hurtBot} from './dano.js?v=17';
 
 export function pick(i) {
   if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);

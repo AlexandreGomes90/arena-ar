@@ -1,5 +1,5 @@
 // Estado do jogo. O que muda durante a partida e é escrito por mais de um arquivo fica em E
-import {V} from './base.js?v=16';
+import {V} from './base.js?v=17';
 
 export const E = {
   nade: null,
@@ -40,6 +40,7 @@ export const E = {
   lugar: null,
   foe: null,
   car: null,
+  turma: null,
 };
 // Ligações: funções de arquivos carregados depois, que os de antes também chamam. Evitam importação em círculo
 export const liga = {};

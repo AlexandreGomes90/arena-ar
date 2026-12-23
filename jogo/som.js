@@ -1,7 +1,7 @@
 // Sons: gravações de sons/sons.wav e, de reserva, sons sintéticos
-import {clamp} from './base.js?v=16';
-import {P} from './estado.js?v=16';
-import {FAIXAS} from './sons.js?v=16';
+import {clamp} from './base.js?v=17';
+import {P} from './estado.js?v=17';
+import {FAIXAS} from './sons.js?v=17';
 
 export let ac;
 // Tudo passa por um limitador, para tiro e explosão juntos não estourarem
@@ -24,7 +24,7 @@ async function carregarSons() {
   if (gravados.estado !== 'espera') return;
   gravados.estado = 'baixando';
   try {
-    const r = await fetch('sons/sons.wav?v=16');
+    const r = await fetch('sons/sons.wav?v=17');
     if (!r.ok) throw Error('sons ' + r.status);
     const b = await r.arrayBuffer();
     gravados.buffer = await new Promise((ok, no) => {

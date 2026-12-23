@@ -1,21 +1,21 @@
 // Começar, trocar de modo e sair
 import * as T from 'three';
-import {createCareer} from '../carreira.js?v=16';
-import {$} from './base.js?v=16';
-import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=16';
-import {C, ARM, mags, refill} from './ajustes.js?v=16';
-import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=16';
-import {tone} from './som.js?v=16';
-import {say, stow, menus} from './interface.js?v=16';
-import {parts} from './efeitos.js?v=16';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=16';
-import {net} from './rede.js?v=16';
-import {pick} from './armas.js?v=16';
-import {aviso, campo} from './ambiente.js?v=16';
-import {rest, call, ai} from './inimigos.js?v=16';
-import {size, stopXR} from './camera.js?v=16';
-import {save} from './painel.js?v=16';
-import {spawn} from './duelo.js?v=16';
+import {createCareer} from '../carreira.js?v=17';
+import {$} from './base.js?v=17';
+import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=17';
+import {C, ARM, mags, refill} from './ajustes.js?v=17';
+import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=17';
+import {tone} from './som.js?v=17';
+import {say, stow, menus} from './interface.js?v=17';
+import {parts} from './efeitos.js?v=17';
+import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=17';
+import {net} from './rede.js?v=17';
+import {pick} from './armas.js?v=17';
+import {aviso, campo} from './ambiente.js?v=17';
+import {rest, call, ai} from './inimigos.js?v=17';
+import {size, stopXR} from './camera.js?v=17';
+import {save} from './painel.js?v=17';
+import {spawn} from './duelo.js?v=17';
 
 export const home = () => {
   if (E.duel && E.mode === 'sala') {
@@ -73,7 +73,18 @@ E.car = createCareer({
 });
 E.car.want = true;
 // Tela cheia: o Android permite pelo toque; no iPhone, só abrindo pelo ícone na Tela de Início
+// A tela não apaga no meio do jogo
+let acesa = null;
+const manterAcesa = () => {
+  if (navigator.wakeLock && !document.hidden && (!acesa || acesa.released))
+    navigator.wakeLock
+      .request('screen')
+      .then(l => (acesa = l))
+      .catch(() => {});
+};
+document.addEventListener('visibilitychange', () => E.run && manterAcesa());
 export function full() {
+  manterAcesa();
   const d = document.documentElement;
   if (d.requestFullscreen && !document.fullscreenElement)
     d.requestFullscreen({navigationUI: 'hide'})

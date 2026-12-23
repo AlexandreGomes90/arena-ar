@@ -46,13 +46,13 @@ export function createPlaces(R, quality) {
     }));
   async function load(nome) {
     const [buf, luz, dir, sinais] = await Promise.all([
-      fetch(url(nome + '.bin?v=16')).then(r => {
+      fetch(url(nome + '.bin?v=17')).then(r => {
         if (!r.ok) throw Error('local ' + nome);
         return r.arrayBuffer();
       }),
-      L.loadAsync(url(nome + '-luz.jpg?v=16')),
-      L.loadAsync(url(nome + '-dir.jpg?v=16')),
-      tex('sinais.png?v=16', true, false),
+      L.loadAsync(url(nome + '-luz.jpg?v=17')),
+      L.loadAsync(url(nome + '-dir.jpg?v=17')),
+      tex('sinais.png?v=17', true, false),
     ]);
     const n = new Uint32Array(buf, 0, 1)[0],
       h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))),
@@ -81,7 +81,7 @@ export function createPlaces(R, quality) {
       if (q.m === 'luz') m = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.5, 1.5, 1.5)});
       else if (q.m === 'neon')
         m = new T.MeshBasicMaterial({
-          map: await tex('neon.jpg?v=16', true, false),
+          map: await tex('neon.jpg?v=17', true, false),
           blending: T.AdditiveBlending,
           transparent: true,
           depthWrite: false,

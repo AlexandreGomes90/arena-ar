@@ -1,23 +1,23 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=16';
-import {E, P, things, bots, xr, liga} from './estado.js?v=16';
-import {C, ARM, mags, refill} from './ajustes.js?v=16';
-import {R, scene, cam, proj} from './cena.js?v=16';
-import {fp} from './carga.js?v=16';
-import {tone, toca} from './som.js?v=16';
-import {clear, inSmoke, push} from './colisao.js?v=16';
-import {say, last, put, paused} from './interface.js?v=16';
-import {gun, views, held} from './modelos.js?v=16';
-import {furos} from './lugares.js?v=16';
-import {net} from './rede.js?v=16';
-import {olho, glance, boxHit} from './reconhecimento.js?v=16';
-import {shoot} from './armas.js?v=16';
-import {luz, seenYaw, readEnv} from './ambiente.js?v=16';
-import {inf, preview, stepThings} from './granadas.js?v=16';
-import {stepBots, lz} from './inimigos.js?v=16';
-import {lensFx, pose, ritmo} from './camera.js?v=16';
-import {netTick} from './duelo.js?v=16';
-import {home} from './fluxo.js?v=16';
+import {$, V, clamp, eye, chest} from './base.js?v=17';
+import {E, P, things, bots, xr, liga} from './estado.js?v=17';
+import {C, ARM, mags, refill} from './ajustes.js?v=17';
+import {R, scene, cam, proj} from './cena.js?v=17';
+import {fp} from './carga.js?v=17';
+import {tone, toca} from './som.js?v=17';
+import {clear, inSmoke, push} from './colisao.js?v=17';
+import {say, last, put, paused} from './interface.js?v=17';
+import {gun, views, held} from './modelos.js?v=17';
+import {furos} from './lugares.js?v=17';
+import {net} from './rede.js?v=17';
+import {olho, glance, boxHit} from './reconhecimento.js?v=17';
+import {shoot} from './armas.js?v=17';
+import {luz, seenYaw, readEnv} from './ambiente.js?v=17';
+import {inf, preview, stepThings} from './granadas.js?v=17';
+import {stepBots, lz} from './inimigos.js?v=17';
+import {lensFx, pose, ritmo} from './camera.js?v=17';
+import {netTick} from './duelo.js?v=17';
+import {home} from './fluxo.js?v=17';
 
 export function step(dt) {
   E.time += dt;
@@ -122,7 +122,9 @@ export function hud(dt) {
       ? `${P.kills} × ${P.deaths}`
       : E.car.on
         ? E.car.hud()
-        : P.kills + (P.kills === 1 ? ' abate' : ' abates'),
+        : E.turma
+          ? E.turma.hud()
+          : P.kills + (P.kills === 1 ? ' abate' : ' abates'),
   );
   {
     const t = P.rel ? '...' : String(mags[E.cur]),

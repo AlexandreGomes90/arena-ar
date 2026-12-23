@@ -55,6 +55,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #fix{position:absolute;left:14px;bottom:14px;max-width:190px;margin:0;padding:8px 12px;border-radius:12px;background:#0b2928b3;font-weight:600;font-size:15px;line-height:1.2}
 
 #sala{margin-bottom:10px}#sala .ln{display:flex;gap:6px}#sala button{min-height:46px;padding:0 14px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#sala #inv{flex:1;background:var(--sun);color:#1b1300}#sala input{flex:1;width:80px;min-height:46px;border:2px solid #fff6e666;border-radius:12px;background:var(--deep2);color:var(--ink);font:600 18px "Barlow",sans-serif;text-align:center;-webkit-user-select:text;user-select:text}
+#turma .ln{display:flex;gap:6px;margin-bottom:8px;align-items:center}#turma button{min-height:46px;padding:0 14px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#turma button.main,#turma button[aria-pressed=true]{background:var(--sun);color:#1b1300}#turma #tmodo button,#turma #tinv{flex:1}#turma input{flex:1;width:80px;min-height:46px;border:2px solid #fff6e666;border-radius:12px;background:var(--deep2);color:var(--ink);font:600 18px "Barlow",sans-serif;text-align:center;-webkit-user-select:text;user-select:text}#turma p{margin:0 0 8px}#tcodigo{font:700 30px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:2px}
+#tplaca{position:absolute;left:14px;top:32px;white-space:pre;font:700 17px/1.25 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 5px #000c}
+#tespera{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,80%);text-align:center;background:#0b2928e6;border-radius:18px;padding:16px;pointer-events:auto}#tespera b{display:block;font:700 40px/1.1 "Barlow Semi Condensed",sans-serif}#tespera p{margin:6px 0 10px}#tespera button{min-height:52px;width:100%;border-radius:12px;background:var(--sun);color:#1b1300;font-weight:700}#fim ol{margin:4px 0 10px;padding-left:24px;font-size:19px}#fim ol li.on::before{content:""}
 #seg{display:flex;gap:6px;background:#0b2928b3;border-radius:14px;padding:5px;margin:12px 0 10px}#seg button{flex:1;min-height:46px;border-radius:10px;font-weight:600;line-height:1.15;touch-action:manipulation}#seg button[aria-pressed=true]{background:var(--ink);color:#1b1300}
 #car .pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#car .pt b{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif}#car .bar,#boss i{display:block;height:8px;border-radius:4px;background:#0b2928b3;overflow:hidden;margin:4px 0 10px}#car .bar i,#boss b{display:block;height:100%;background:var(--sun);transform-origin:left}
 #car .niv{display:flex;gap:6px;margin-bottom:8px}#car .niv button{flex:1;min-height:40px;border-radius:10px;background:#ffffff1f;font-weight:600;touch-action:manipulation}#car .niv button[aria-pressed=true]{background:var(--ink);color:#1b1300}#car button:disabled{opacity:.45}
@@ -88,6 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <p id="fix" role="status" hidden></p>
   <button id="wep"><img alt=""><span></span><b id="ammo">25<small></small></b></button>
   <div id="wheel" class="wheel" hidden></div>  <div id="arms" class="wheel" hidden></div>
+  <div id="tplaca" hidden></div><div id="tespera" hidden><b id="ttitulo"></b><p id="ttexto"></p><button id="tcomeca" hidden>Começar</button></div>
   <div id="cal" hidden><h2 id="calh"></h2><p id="calp"></p><div><button id="calskip"></button><button id="calok" class="main"></button></div></div>
 </div>
 <style>
@@ -116,7 +120,7 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <section id="start"><div>
   <div><h1>Arena AR</h1>
   <p id="intro">Missões contra inimigos que aparecem no lugar onde você está. Ganhe experiência e libere armas.</p>
-  <div id="seg"><button id="vc" aria-pressed="true">Carreira</button><button id="vb" aria-pressed="false">Treino livre</button><button id="vp" aria-pressed="false">Um contra um</button></div><div id="sala" hidden><div class="ln"><button id="mk">Criar sala</button><input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código da sala"><button id="in">Entrar</button></div><div class="ln"><button id="inv" hidden>Copiar convite</button><button id="sai" hidden>Sair da sala</button></div></div><p id="lob" role="status" hidden></p><p id="tip" hidden>Para tela cheia no iPhone: Compartilhar, depois Adicionar à Tela de Início, e abra o jogo pelo ícone.</p></div>
+  <div id="seg"><button id="vc" aria-pressed="true">Carreira</button><button id="vb" aria-pressed="false">Treino livre</button><button id="vp" aria-pressed="false">Um contra um</button><button id="vg" aria-pressed="false">Em grupo</button></div><div id="turma" hidden><div id="tfora"><div class="ln"><input id="tnome" maxlength="10" autocomplete="off" placeholder="Seu nome" aria-label="Seu nome"><button id="tcria">Criar grupo</button></div><div class="ln"><input id="tcod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código do grupo"><button id="tentra">Entrar</button></div></div><div id="tdentro" hidden><div class="ln"><b id="tcodigo"></b><button id="tinv" class="main">Convidar</button><button id="tsai">Sair</button></div><div class="ln" id="tmodo"><button id="tdisputa" aria-pressed="true">Disputa</button><button id="tjuntos" aria-pressed="false">Juntos</button></div><p id="texplica"></p></div><p id="tmsg" role="status"></p></div><div id="sala" hidden><div class="ln"><button id="mk">Criar sala</button><input id="cod" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="Código" aria-label="Código da sala"><button id="in">Entrar</button></div><div class="ln"><button id="inv" hidden>Copiar convite</button><button id="sai" hidden>Sair da sala</button></div></div><p id="lob" role="status" hidden></p><p id="tip" hidden>Para tela cheia no iPhone: Compartilhar, depois Adicionar à Tela de Início, e abra o jogo pelo ícone.</p></div>
   <div><div id="car"></div><div id="loc"></div><ul id="tips">
     <li>Toque na tela para atirar. Segure para rajada.</li>
     <li>Granada e arma: um toque usa, segurar troca. Tocar na arma recarrega.</li>
@@ -137,7 +141,7 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
   <p id="cred">Personagens: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT, adaptados. Granada: <a href="https://quaternius.com">Quaternius</a>, CC0. Texturas dos locais: <a href="https://ambientcg.com">ambientCG</a>, CC0. Armas: Service Pistol e Bolt Action Rifle, de Mateusz Sadek (<a href="https://polyhaven.com">Poly Haven</a>), CC0; AKM, de LonesomeDucky, CC0; Vector e Mossberg 500, de Rajil Jose Macatangay, CC0; <a href="https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd">RPG-7</a>, de Tactical_Gamer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, adaptado. Braços do jogador: <a href="https://github.com/microsoft/Microsoft-Rocketbox">Microsoft Rocketbox</a>, MIT. Rastreio da câmera: XR Engine, © 2026 Niantic Spatial, Inc., usado sob o <a href="https://github.com/8thwall/engine/blob/main/LICENSE">XR Engine License Agreement</a>, fornecido sem garantias. Reconhecimento, feito só neste aparelho: <a href="https://github.com/Megvii-BaseDetection/YOLOX">YOLOX</a> e <a href="https://github.com/google-ai-edge/mediapipe">MediaPipe</a>, Apache 2.0, e <a href="https://onnxruntime.ai">ONNX Runtime</a>, MIT. Conexão: <a href="https://github.com/mqttjs/MQTT.js">MQTT.js</a>, MIT.</p>
 </div></section>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="sala.js?v=16"></script>
+<script src="sala.js?v=17"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
 <!-- Baixa arquivos e modelos ao mesmo tempo, sem esperar um pelo outro. Arquivo novo em jogo/ entra aqui também -->
@@ -146,38 +150,40 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
-<link rel="modulepreload" href="fp/fp.js?v=16">
-<link rel="modulepreload" href="fp/soldado.js?v=16">
-<link rel="modulepreload" href="campo.js?v=16">
-<link rel="modulepreload" href="carreira.js?v=16">
-<link rel="modulepreload" href="cenario.js?v=16">
-<link rel="modulepreload" href="jogo/base.js?v=16">
-<link rel="modulepreload" href="jogo/estado.js?v=16">
-<link rel="modulepreload" href="jogo/ajustes.js?v=16">
-<link rel="modulepreload" href="jogo/cena.js?v=16">
-<link rel="modulepreload" href="jogo/carga.js?v=16">
-<link rel="modulepreload" href="jogo/som.js?v=16">
-<link rel="modulepreload" href="jogo/sons.js?v=16">
-<link rel="modulepreload" href="jogo/colisao.js?v=16">
-<link rel="modulepreload" href="jogo/interface.js?v=16">
-<link rel="modulepreload" href="jogo/efeitos.js?v=16">
-<link rel="modulepreload" href="jogo/rede.js?v=16">
-<link rel="modulepreload" href="jogo/dano.js?v=16">
-<link rel="modulepreload" href="jogo/modelos.js?v=16">
-<link rel="modulepreload" href="jogo/lugares.js?v=16">
-<link rel="modulepreload" href="jogo/reconhecimento.js?v=16">
-<link rel="modulepreload" href="jogo/armas.js?v=16">
-<link rel="modulepreload" href="jogo/granadas.js?v=16">
-<link rel="modulepreload" href="jogo/ambiente.js?v=16">
-<link rel="modulepreload" href="jogo/inimigos.js?v=16">
-<link rel="modulepreload" href="jogo/camera.js?v=16">
-<link rel="modulepreload" href="jogo/controles.js?v=16">
-<link rel="modulepreload" href="jogo/painel.js?v=16">
-<link rel="modulepreload" href="jogo/duelo.js?v=16">
-<link rel="modulepreload" href="jogo/fluxo.js?v=16">
-<link rel="modulepreload" href="jogo/calibracao.js?v=16">
-<link rel="modulepreload" href="jogo/quadro.js?v=16">
-<link rel="modulepreload" href="jogo/inicio.js?v=16">
+<link rel="modulepreload" href="fp/fp.js?v=17">
+<link rel="modulepreload" href="fp/soldado.js?v=17">
+<link rel="modulepreload" href="campo.js?v=17">
+<link rel="modulepreload" href="carreira.js?v=17">
+<link rel="modulepreload" href="cenario.js?v=17">
+<link rel="modulepreload" href="jogo/base.js?v=17">
+<link rel="modulepreload" href="jogo/estado.js?v=17">
+<link rel="modulepreload" href="jogo/ajustes.js?v=17">
+<link rel="modulepreload" href="jogo/cena.js?v=17">
+<link rel="modulepreload" href="jogo/carga.js?v=17">
+<link rel="modulepreload" href="jogo/som.js?v=17">
+<link rel="modulepreload" href="jogo/sons.js?v=17">
+<link rel="modulepreload" href="jogo/colisao.js?v=17">
+<link rel="modulepreload" href="jogo/interface.js?v=17">
+<link rel="modulepreload" href="jogo/efeitos.js?v=17">
+<link rel="modulepreload" href="jogo/rede.js?v=17">
+<link rel="modulepreload" href="jogo/dano.js?v=17">
+<link rel="modulepreload" href="jogo/modelos.js?v=17">
+<link rel="modulepreload" href="jogo/lugares.js?v=17">
+<link rel="modulepreload" href="jogo/reconhecimento.js?v=17">
+<link rel="modulepreload" href="jogo/armas.js?v=17">
+<link rel="modulepreload" href="jogo/granadas.js?v=17">
+<link rel="modulepreload" href="jogo/ambiente.js?v=17">
+<link rel="modulepreload" href="jogo/inimigos.js?v=17">
+<link rel="modulepreload" href="jogo/camera.js?v=17">
+<link rel="modulepreload" href="jogo/controles.js?v=17">
+<link rel="modulepreload" href="jogo/painel.js?v=17">
+<link rel="modulepreload" href="jogo/duelo.js?v=17">
+<link rel="modulepreload" href="jogo/fluxo.js?v=17">
+<link rel="modulepreload" href="jogo/canal.js?v=17">
+<link rel="modulepreload" href="jogo/turma.js?v=17">
+<link rel="modulepreload" href="jogo/calibracao.js?v=17">
+<link rel="modulepreload" href="jogo/quadro.js?v=17">
+<link rel="modulepreload" href="jogo/inicio.js?v=17">
 <link rel="preload" as="fetch" crossorigin href="m2/soldado.glb">
 <link rel="preload" as="fetch" crossorigin href="m2/Pistol_2.glb">
 <link rel="preload" as="fetch" crossorigin href="m2/SMG_2.glb">
@@ -188,6 +194,6 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <link rel="preload" as="fetch" crossorigin href="m2/Grenade.glb">
 <link rel="preload" as="fetch" crossorigin href="fp/arms_military.glb">
 <link rel="preload" as="fetch" crossorigin href="fp/rifle_ak.glb">
-<script type="module" src="jogo/entrada.js?v=16"></script>
+<script type="module" src="jogo/entrada.js?v=17"></script>
 </body>
 </html>

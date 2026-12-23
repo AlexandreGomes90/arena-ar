@@ -1,11 +1,11 @@
 // Dano no inimigo e no jogador
-import {$} from './base.js?v=16';
-import {P, E} from './estado.js?v=16';
-import {S} from './ajustes.js?v=16';
-import {tone, toca} from './som.js?v=16';
-import {say, stow, menus} from './interface.js?v=16';
-import {jolt} from './efeitos.js?v=16';
-import {send} from './rede.js?v=16';
+import {$} from './base.js?v=17';
+import {P, E, liga} from './estado.js?v=17';
+import {S} from './ajustes.js?v=17';
+import {tone, toca} from './som.js?v=17';
+import {say, stow, menus} from './interface.js?v=17';
+import {jolt} from './efeitos.js?v=17';
+import {send} from './rede.js?v=17';
 
 export function hurtBot(b, d, src, quiet, cab) {
   if (b.net) {
@@ -27,7 +27,8 @@ export function hurtBot(b, d, src, quiet, cab) {
     b.mira = 0;
     P.kills++;
     if (src !== 'tiro') S[src].abate++;
-    E.car.on ? E.car.kill(b, cab) : say(b.n + ' eliminado');
+    if (E.car.on) E.car.kill(b, cab);
+    else if (!liga.abate(b, cab)) say(b.n + ' eliminado');
     tone(300, 900, 0.2, 'triangle', 0.15);
   }
 }
@@ -51,5 +52,6 @@ export function hurtMe(d, de) {
     menus();
     say('Você caiu. Voltando em instantes', 2.3);
     if (E.car.on) E.car.down();
+    else liga.queda();
   }
 }

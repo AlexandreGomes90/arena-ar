@@ -1,12 +1,12 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=16';
-import {$, V, clamp} from './base.js?v=16';
-import {E, P, xr, liga} from './estado.js?v=16';
-import {C} from './ajustes.js?v=16';
-import {scene, L, B, lineM} from './cena.js?v=16';
-import {fp} from './carga.js?v=16';
-import {say} from './interface.js?v=16';
+import {createField} from '../campo.js?v=17';
+import {$, V, clamp} from './base.js?v=17';
+import {E, P, xr, liga} from './estado.js?v=17';
+import {C} from './ajustes.js?v=17';
+import {scene, L, B, lineM} from './cena.js?v=17';
+import {fp} from './carga.js?v=17';
+import {say} from './interface.js?v=17';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
@@ -173,3 +173,4 @@ liga.superficie = (o, q) => {
     k: clamp(luz.m * 1.3, 0.15, 1),
   };
 };
+liga.cabe = () => campo.perfil.limite > 0;

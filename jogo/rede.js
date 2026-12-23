@@ -1,7 +1,7 @@
 // Um contra um: fila de eventos para o outro celular
-import {clamp} from './base.js?v=16';
-import {E} from './estado.js?v=16';
-import {C} from './ajustes.js?v=16';
+import {clamp} from './base.js?v=17';
+import {E} from './estado.js?v=17';
+import {C} from './ajustes.js?v=17';
 
 export const net = {room: null, ready: false, foe: null, out: [], n: 0, seen: 0, sent: 0, state: 'off'};
 export const rd = v => Math.round(v * 100) / 100,

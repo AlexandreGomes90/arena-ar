@@ -1,18 +1,18 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=16';
-import {PERTO} from '../campo.js?v=16';
-import {$, V, clamp, eye, rnd} from './base.js?v=16';
-import {E, P, things, bots, xr} from './estado.js?v=16';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=16';
-import {scene, cam, proj} from './cena.js?v=16';
-import {tone, panTo, toca} from './som.js?v=16';
-import {clear, sees, push} from './colisao.js?v=16';
-import {tracer, bang, part, smokeT} from './efeitos.js?v=16';
-import {kit} from './modelos.js?v=16';
-import {stepFoe} from './reconhecimento.js?v=16';
-import {hurtMe} from './dano.js?v=16';
-import {aviso, luz, campo, corB} from './ambiente.js?v=16';
+import {ADD} from '../fp/fp.js?v=17';
+import {PERTO} from '../campo.js?v=17';
+import {$, V, clamp, eye, rnd} from './base.js?v=17';
+import {E, P, things, bots, xr} from './estado.js?v=17';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=17';
+import {scene, cam, proj} from './cena.js?v=17';
+import {tone, panTo, toca} from './som.js?v=17';
+import {clear, sees, push} from './colisao.js?v=17';
+import {tracer, bang, part, smokeT} from './efeitos.js?v=17';
+import {kit} from './modelos.js?v=17';
+import {stepFoe} from './reconhecimento.js?v=17';
+import {hurtMe} from './dano.js?v=17';
+import {aviso, luz, campo, corB} from './ambiente.js?v=17';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe']) {
   const t = TIPO[tipo],
@@ -95,7 +95,7 @@ export function wake(b, at) {
   }
   b.fora = false;
   b.ruim = 0;
-  const D = E.car.on ? E.car.nivel : DUEL0;
+  const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0;
   Object.assign(b, {
     off: false,
     dead: 0,
@@ -213,7 +213,7 @@ export function stepBots(dt) {
     for (const b of bots) stepFoe(b, dt);
     return;
   }
-  const D = E.car.on ? E.car.nivel : DUEL0,
+  const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0,
     lost = xr.on && xr.st === 'LIMITED';
   let vivos = 0;
   for (const b of bots) if (!b.off && !b.dead) vivos++;
@@ -462,11 +462,12 @@ export function stepBots(dt) {
     }
   }
   if (!E.car.on && xr.on && !campo.perfil.limite) aviso();
+  const cabem = E.turma ? E.turma.limite() : xr.on ? campo.perfil.limite : 9;
   if (!E.car.on)
     for (const b of bots)
       if (b.off && b.tipo !== 'chefe') {
         b.wait = (b.wait ?? 0) - dt;
-        if (b.wait <= 0 && (!xr.on || vivos < campo.perfil.limite) && wake(b)) vivos++;
+        if (b.wait <= 0 && vivos < cabem && wake(b)) vivos++;
       }
 }
 const rndR = ([a, b]) => a + Math.random() * (b - a),
