@@ -1,20 +1,20 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=20';
-import {PERTO} from '../campo.js?v=20';
-import {$, V, clamp, eye, rnd} from './base.js?v=20';
-import {E, P, things, bots, xr, liga} from './estado.js?v=20';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=20';
-import {scene, cam, proj} from './cena.js?v=20';
-import {tone, panTo, toca} from './som.js?v=20';
-import {clear, sees, push} from './colisao.js?v=20';
-import {say} from './interface.js?v=20';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=20';
-import {kit} from './modelos.js?v=20';
-import {stepFoe} from './reconhecimento.js?v=20';
-import {boom, nadeBody} from './granadas.js?v=20';
-import {hurtMe, hurtBot} from './dano.js?v=20';
-import {aviso, luz, campo, corB} from './ambiente.js?v=20';
+import {ADD} from '../fp/fp.js?v=21';
+import {PERTO} from '../campo.js?v=21';
+import {$, V, clamp, eye, rnd} from './base.js?v=21';
+import {E, P, things, bots, xr, liga} from './estado.js?v=21';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=21';
+import {scene, cam, proj, B} from './cena.js?v=21';
+import {tone, panTo, toca} from './som.js?v=21';
+import {clear, sees, push} from './colisao.js?v=21';
+import {say} from './interface.js?v=21';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=21';
+import {kit} from './modelos.js?v=21';
+import {stepFoe} from './reconhecimento.js?v=21';
+import {boom, nadeBody} from './granadas.js?v=21';
+import {hurtMe, hurtBot} from './dano.js?v=21';
+import {aviso, luz, campo, corB} from './ambiente.js?v=21';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
@@ -116,7 +116,16 @@ export function wake(b, at) {
     arr: 0,
     ergue: 0,
     rest: 0,
-    escudo: false,
+    low: 0,
+    manca: 0,
+    treme: 0,
+    livre: 0,
+    salto: 0,
+    mirado: 0,
+    ferido: 0,
+    reagiu: 0,
+    deOnde: null,
+    tat: D.tat ?? 0.3,
     vis: -9,
     esc: 0,
   });
@@ -159,34 +168,44 @@ export const call = tipo => {
     ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => !SO_CARREIRA.includes(o.tipo) && o.off));
   return b ? wake(b) : null;
 };
-// Abrigo: depois de atirar, o inimigo pode se esconder e voltar. Caminho bloqueado por peça vale menos
+// Abrigo: escondido em pé vale mais; agachado atrás de mesa ou mureta também serve. Caminho bloqueado por peça vale menos
+const baixo = (x, z) => !clear(V(x, 0.7, z), P.p); // agachado, some da vista?
 function cob(b, w) {
   const v = clear(V(w[0], 1.5, w[1]), P.p),
     anda = clear(V(b.p.x, 0.45, b.p.z), V(w[0], 0.45, w[1]));
-  return (b.esc > 0 ? (v ? 3.2 : -1.6) : v ? 0 : 1.3) + (anda ? 0 : 2.4);
+  let s = v ? 0 : 1.3;
+  if (b.esc > 0) s = !v ? -1.6 : baixo(w[0], w[1]) ? -1 : 3.2;
+  // Espia por outro lado: volta a aparecer em um ponto diferente daquele de onde atirou
+  else if (b.tat > 0.35 && b.deOnde && Math.hypot(w[0] - b.deOnde.x, w[1] - b.deOnde.z) < 1.2) s += 1.6 * b.tat;
+  // Quem é esperto atira de onde metade do corpo fica coberta
+  if (b.esc <= 0 && v && b.tat > 0.3 && baixo(w[0], w[1])) s -= 1.5 * b.tat;
+  return s + (anda ? 0 : 2.4);
 }
+const angulo = (x, z) => Math.atan2(x - P.p.x, z - P.p.z),
+  entre = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 function goal(b) {
   const t = TIPO[b.tipo],
     [f0, f1] = alcanceDe(t),
     min = xr.on ? campo.perfil.perto - 0.1 : 1.8,
-    A = Math.atan2(b.p.x - P.p.x, b.p.z - P.p.z);
+    A = angulo(b.p.x, b.p.z),
+    // Cerco: os espertos evitam vir do mesmo lado que um companheiro
+    outros = b.tat > 0.3 ? bots.filter(o => o !== b && !o.dead && !o.off).map(o => angulo(o.p.x, o.p.z)) : [],
+    abriga = B.length && (E.mode === 'sala' || xr.on);
   let best = null,
     bs = 1e9;
   for (const w of E.WP) {
-    const x = w[0] - P.p.x,
-      z = w[1] - P.p.z,
-      d = Math.hypot(x, z),
+    const d = Math.hypot(w[0] - P.p.x, w[1] - P.p.z),
       m = Math.hypot(w[0] - b.p.x, w[1] - b.p.z);
     if (m < 0.5 || d < min) continue;
-    let a = Math.abs(Math.atan2(x, z) - A);
-    if (a > Math.PI) a = Math.PI * 2 - a;
-    const out = d < f0 ? f0 - d : d > f1 ? d - f1 : 0,
+    const g = angulo(w[0], w[1]),
+      out = d < f0 ? f0 - d : d > f1 ? d - f1 : 0,
       s =
-        out * 2 +
-        a * 0.9 +
-        m * 0.15 +
+        out * (b.esc > 0 ? 0.6 : 2) +
+        entre(g, A) * (b.esc > 0 ? 0.3 : 0.9 - 0.6 * b.tat) +
+        m * (b.esc > 0 ? 0.45 : 0.15) +
         Math.random() * 1.4 +
-        (E.mode === 'sala' ? cob(b, w) : 0) +
+        (abriga ? cob(b, w) : 0) +
+        outros.reduce((n, a) => n + Math.max(0, 0.9 - entre(g, a)) * 2 * b.tat, 0) +
         (bots.some(o => o !== b && !o.dead && o.go && Math.hypot(o.go.x - w[0], o.go.z - w[1]) < 0.9)
           ? 2
           : 0);
@@ -197,12 +216,42 @@ function goal(b) {
   }
   return best ? V(best[0], 0, best[1]) : null;
 }
+// Esconder-se por um tempo. Devolve se começou
+function recua(b, seg) {
+  if (!B.length || b.arr > 0 || b.mira || E.time < (b.livre || 0)) return false;
+  b.deOnde = {x: b.p.x, z: b.p.z};
+  b.esc = seg;
+  b.gt = 0;
+  b.rest = 0;
+  b.livre = E.time + seg + 2.2; // depois disso fica um tempo exposto: o jogador precisa ter chance
+  return true;
+}
+// Sair da mira: um passo para o lado
+const frenteP = V();
+function esquiva(b, dt) {
+  cam.getWorldDirection(frenteP);
+  const x = b.p.x - P.p.x,
+    z = b.p.z - P.p.z,
+    d = Math.hypot(x, z) || 1,
+    lado = (x * frenteP.z - z * frenteP.x) / d, // quanto a mira passa ao lado dele
+    frente = (x * frenteP.x + z * frenteP.z) / d;
+  b.mirado = frente > 0 && Math.abs(lado) * d < 0.35 ? (b.mirado || 0) + dt : 0;
+  if (b.mirado < 1.1 - 0.7 * b.tat || E.time < (b.salto || 0) || b.tat < 0.3) return;
+  b.salto = E.time + 3.2 - 1.4 * b.tat;
+  b.mirado = 0;
+  if (Math.random() > b.tat) return;
+  const s = Math.random() < 0.5 ? 1 : -1,
+    p = V(b.p.x + (-z / d) * s * 1.1, 0, b.p.z + (x / d) * s * 1.1);
+  if (xr.on && Math.hypot(p.x - P.p.x, p.z - P.p.z) > campo.at(p.x, p.z)) return;
+  b.go = p;
+  b.gt = 0.9;
+}
 // Tiro do inimigo: sai da arma dele, e a chance de acertar depende do nível, da distância e de o jogador ter saído do lugar
 function enemyShot(b, t, D, sure) {
   const m = b.g.muzzle(V()),
     d = m.distanceTo(P.p),
     moved = b.lock ? Math.hypot(P.p.x - b.lock.x, P.p.z - b.lock.z) : 0,
-    p = sure ? (moved > 0.35 ? 0 : 1) : D.hit * clamp(1.25 - d * 0.07, 0.6, 1.1) * (moved > 0.3 ? 0.5 : 1),
+    p = sure ? (moved > 0.35 ? 0 : 1) : D.hit * clamp(1.25 - d * 0.07, 0.6, 1.1) * (moved > 0.3 ? 0.5 : 1) * (E.time < (b.treme || 0) ? 0.5 : 1),
     hit = Math.random() < p,
     e = P.p.clone();
   b.g.fire();
@@ -372,13 +421,20 @@ export function stepBots(dt) {
       if (b.esc <= 0) b.gt = 0;
     }
     let look = P.p,
-      sp = t.v * D.vel,
+      sp = t.v * D.vel * (E.time < (b.manca || 0) ? 0.45 : 1) * (b.esc > 0 ? 1.25 : 1),
       go = b.go,
       low = 0;
     const d = things.find(o => o.on > 0 && !o.rem && o.p.distanceTo(b.p) < C.deRaio),
       dist = Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z),
       ve = !P.dead && !lost && !b.fora && sees(eye(b), P.p);
     b.st = '';
+    b.tat = D.tat ?? 0.3;
+    // Levou tiro: quem é esperto procura abrigo na hora
+    if (b.ferido > (b.reagiu || 0)) {
+      b.reagiu = b.ferido;
+      if (!b.dead && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
+    }
+    if (ve && !(b.esc > 0) && b.tipo !== 'chefe') esquiva(b, dt);
     if (b.arr && (!ve || b.blind || d)) b.arr = 0;
     if (b.blind) {
       b.st = 'Cego';
@@ -405,7 +461,7 @@ export function stepBots(dt) {
       }
     } else if (ve) {
       b.see += dt;
-      if (inf_fire() && b.see > D.react && b.born <= 0) {
+      if (inf_fire() && b.see > D.react && b.born <= 0 && !(b.esc > 0)) {
         if (b.tipo === 'granadeiro') {
           if (granadeiro(b, t, D, dt)) {
             go = null;
@@ -446,8 +502,7 @@ export function stepBots(dt) {
               if (!--b.rest) {
                 b.cool = rndR(t.pausa);
                 b.gt = 0;
-                if (E.lugar && E.mode === 'sala' && b.tipo !== 'chefe' && Math.random() < 0.5)
-                  b.esc = 1.4 + Math.random() * 1.4;
+                if (Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
               }
             }
           }
@@ -541,7 +596,7 @@ export function stepBots(dt) {
         }
         b.fora = ruim || perde > 0.5;
         b.ruim = ruim && !lost ? (b.ruim || 0) + dt : 0;
-        // Escondido por falta de espaço não pode contar como vivo: prendia o escudo do Titã e a chegada dos outros
+        // Escondido por falta de espaço não pode contar como vivo: prendia a chegada dos outros
         b.sumido = b.fora && !lost ? (b.sumido || 0) + dt : 0;
         if (b.sumido > 2.5 && b.tipo !== 'chefe') {
           const resto = b.hp / b.max;
@@ -585,11 +640,14 @@ export function stepBots(dt) {
       if (q < -Math.PI) q += Math.PI * 2;
       b.yaw += clamp(q, -4 * dt, 4 * dt);
     }
+    // Agacha atrás de mesa ou mureta enquanto se esconde
+    if (b.esc > 0 && b.v.length() < 0.5 && baixo(b.p.x, b.p.z)) low = 1.8;
+    b.low = (b.low || 0) + (low - (b.low || 0)) * (1 - Math.exp(-dt * 8));
     b.g.position.set(b.p.x, 0, b.p.z);
     b.g.rotation.y = b.yaw;
     b.g.step(dt, Math.hypot(b.v.x, b.v.z), {
       aim: Math.atan2(P.p.y - 1.42 * b.hk, Math.max(dist, 1)) * 0.8,
-      low,
+      low: b.low,
       ergue: (b.ergue += ((b.arr ? 1 : 0) - b.ergue) * (1 - Math.exp(-dt * 11))),
     });
     naMao(b);

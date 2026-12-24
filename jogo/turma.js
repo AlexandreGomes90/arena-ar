@@ -1,12 +1,12 @@
 // Modo Em grupo: cada um enfrenta inimigos na própria tela, com placar comum. Ninguém precisa reconhecer ninguém pela câmera
-import {$, LINK} from './base.js?v=20';
-import {E, P, xr, liga} from './estado.js?v=20';
-import {C} from './ajustes.js?v=20';
-import {tone, toca} from './som.js?v=20';
-import {say, put} from './interface.js?v=20';
-import {call} from './inimigos.js?v=20';
-import {clean, home, place} from './fluxo.js?v=20';
-import {abreCanal, novoId} from './canal.js?v=20';
+import {$, LINK} from './base.js?v=21';
+import {E, P, xr, liga} from './estado.js?v=21';
+import {C} from './ajustes.js?v=21';
+import {tone, toca} from './som.js?v=21';
+import {say, put} from './interface.js?v=21';
+import {call} from './inimigos.js?v=21';
+import {clean, home, place} from './fluxo.js?v=21';
+import {abreCanal, novoId} from './canal.js?v=21';
 
 const MAX = 8,
   DURA = 180000,

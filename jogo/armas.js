@@ -1,19 +1,19 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=20';
-import {E, P, things, bots, xr, liga} from './estado.js?v=20';
-import {ARM, mags} from './ajustes.js?v=20';
-import {scene, cam, mat} from './cena.js?v=20';
-import {fp} from './carga.js?v=20';
-import {tone, toca} from './som.js?v=20';
-import {rayBox, wallDist, inSmoke} from './colisao.js?v=20';
-import {say, stow} from './interface.js?v=20';
-import {line, bang, spark, jolt} from './efeitos.js?v=20';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=20';
-import {casca, furo} from './lugares.js?v=20';
-import {send, tell} from './rede.js?v=20';
-import {boxHit} from './reconhecimento.js?v=20';
-import {hurtBot} from './dano.js?v=20';
+import {$, V} from './base.js?v=21';
+import {E, P, things, bots, xr, liga} from './estado.js?v=21';
+import {ARM, PARTE, mags} from './ajustes.js?v=21';
+import {scene, cam, mat} from './cena.js?v=21';
+import {fp} from './carga.js?v=21';
+import {tone, toca} from './som.js?v=21';
+import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=21';
+import {say, stow} from './interface.js?v=21';
+import {line, bang, spark, jolt} from './efeitos.js?v=21';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=21';
+import {casca, furo} from './lugares.js?v=21';
+import {send, tell} from './rede.js?v=21';
+import {boxHit} from './reconhecimento.js?v=21';
+import {hurtBot} from './dano.js?v=21';
 
 export function pick(i) {
   if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
@@ -134,6 +134,7 @@ export function shoot() {
   }
 
   const zs = 1 - 0.6 * fp.ads,
+    corpos = new Map(), // partes do corpo de cada inimigo neste tiro
     got = new Map(),
     ends = [];
   let blocked = false,
@@ -152,7 +153,8 @@ export function shoot() {
       .normalize();
     let far = Math.min(wallDist(o, q, ALC), casca(o, q), ALC),
       who = null,
-      head = false;
+      head = false,
+      zona = '';
     for (const b of bots)
       if (!b.dead && !b.fora) {
         if (b.net) {
@@ -164,18 +166,22 @@ export function shoot() {
           }
           continue;
         }
-        const x = b.p.x,
-          z = b.p.z,
-          K = b.hk || 1,
-          W = 0.27,
-          t = rayBox(o, q, [x - W, 0, z - W, x + W, 1.5 * K, z + W], ALC),
-          h = rayBox(o, q, [x - 0.15, 1.5 * K, z - 0.15, x + 0.15, 1.82 * K, z + 0.15], ALC),
-          u = Math.min(t, h);
-        if (u < far) {
-          far = u;
-          who = b;
-          head = h < t;
+        // Longe da linha do tiro: nem calcula as partes
+        const K = b.hk || 1,
+          c = V(b.p.x, 0.95 * K, b.p.z).sub(o),
+          ao = c.dot(q);
+        if (ao < -1 || c.lengthSq() - ao * ao > 1.5) continue;
+        const partes = corpos.get(b) || b.g.corpo();
+        corpos.set(b, partes);
+        for (const [parte, de, ate, r] of partes) {
+          const u = raioParte(o, q, de, ate, r, far);
+          if (u < far) {
+            far = u;
+            who = b;
+            zona = parte;
+          }
         }
+        head = who === b ? zona === 'cabeca' : head;
       }
     for (const m of things)
       if (m.k === 'mi') {
@@ -227,8 +233,8 @@ export function shoot() {
     }
     spark(end, 5, 0xff7a4a);
     {
-      const q = got.get(who) || [0, 0];
-      got.set(who, [q[0] + w.d * (head ? 2 : 1), q[1] || head]);
+      const q = got.get(who) || [0, 0, ''];
+      got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona]), q[1] || head, head ? 'cabeca' : zona]);
     }
   }
   if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0);
@@ -248,7 +254,7 @@ export function shoot() {
       tone(1700, 1750, 0.05, 'square', 0.05);
       tone(2500, 2550, 0.12, 'triangle', 0.09);
     } else tone(900, 1300, 0.05, 'square', 0.04);
-    got.forEach(([v, h], b) => hurtBot(b, v, 'tiro', 0, h));
+    got.forEach(([v, h, z], b) => hurtBot(b, v, 'tiro', 0, h, z));
   }
   if (!mags[E.cur]) reload();
 }

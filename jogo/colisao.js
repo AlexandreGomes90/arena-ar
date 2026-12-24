@@ -1,7 +1,7 @@
 // Paredes, móveis, fumaça e trajetória
-import {clamp} from './base.js?v=20';
-import {E, smokes} from './estado.js?v=20';
-import {L, B} from './cena.js?v=20';
+import {clamp} from './base.js?v=21';
+import {E, smokes} from './estado.js?v=21';
+import {L, B} from './cena.js?v=21';
 
 export function rayBox(o, d, b, max) {
   let t0 = 0,
@@ -21,6 +21,23 @@ export function rayBox(o, d, b, max) {
     if (t0 > t1) return Infinity;
   }
   return t0;
+}
+// Raio contra um segmento com espessura (braço, perna, tronco). Devolve a distância até ele, ou infinito
+export function raioParte(o, d, a, b, r, max) {
+  const u = b.clone().sub(a),
+    w = o.clone().sub(a),
+    B1 = d.dot(u),
+    C1 = u.lengthSq() || 1e-9,
+    D1 = d.dot(w),
+    E1 = u.dot(w),
+    m = C1 - B1 * B1;
+  let s = m > 1e-9 ? clamp((E1 - B1 * D1) / m, 0, 1) : 0;
+  const t = Math.max(0, B1 * s - D1);
+  s = clamp((E1 + B1 * t) / C1, 0, 1);
+  const p = o.clone().addScaledVector(d, t),
+    q = a.clone().addScaledVector(u, s),
+    e = p.distanceTo(q);
+  return e < r && t < max + r ? Math.max(0, t - Math.sqrt(r * r - e * e)) : Infinity;
 }
 export const wallDist = (o, d, max) => B.reduce((m, b) => Math.min(m, rayBox(o, d, b, max)), Infinity);
 export const clear = (a, b) => {

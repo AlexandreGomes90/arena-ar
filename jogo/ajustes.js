@@ -1,5 +1,5 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
-import {P, E} from './estado.js?v=20';
+import {P, E} from './estado.js?v=21';
 
 export const DEF = {
   exDano: 60,
@@ -94,6 +94,8 @@ export const ARM = [
   {id: 'Sniper_1', n: 'Precisão', d: 85, c: 1.3, m: 5, r: 2.4, s: 0, p: 1, vs: 0.17, x: -0.1},
   {id: 'Grenade_1', n: 'Lança-granadas', d: 0, c: 1, m: 3, r: 2.6, s: 0, p: 1, gl: 1, vs: 0.18, x: 0},
 ];
+// Quanto vale o tiro em cada parte do corpo dos inimigos. Cabeça: um tiro de rifle ou pistola, dois de SMG
+export const PARTE = {cabeca: 4.5, tronco: 1.35, braco: 0.75, perna: 0.75};
 export const S = {};
 G.forEach(g => (S[g[0]] = {uso: 0, efeito: 0, abate: 0}));
 export const DUO = ['ex', 'fu', 'fl', 'de'],
@@ -108,7 +110,7 @@ export const TIPO = {
     arma: 'AR_3',
     cor: [0x8a9070, 0x5c6150, 0x5c6150, 0x8a8f7a],
     luz: 0xff6a30,
-    hp: 100,
+    hp: 75,
     v: 1.15,
     zona: [0.2, 0.8],
     faixa: [2.8, 5],
@@ -121,7 +123,7 @@ export const TIPO = {
     arma: 'SMG_2',
     cor: [0xc4a878, 0x7d6a4a, 0x8a7550, 0xb09a74],
     luz: 0x2fd0d8,
-    hp: 75,
+    hp: 55,
     v: 2,
     zona: [0, 0.45],
     faixa: [2.1, 3.4],
@@ -134,7 +136,7 @@ export const TIPO = {
     arma: 'Sniper_1',
     cor: [0x6d7885, 0x3a4048, 0x3a4048, 0x6d7885],
     luz: 0xffc02e,
-    hp: 80,
+    hp: 60,
     v: 0.9,
     zona: [0.55, 1],
     faixa: [4, 8],
@@ -148,7 +150,7 @@ export const TIPO = {
     arma: 'SMG_2',
     cor: [0x6b5a44, 0xa8481c, 0x3b342c, 0x54483a],
     luz: 0xff5a10,
-    hp: 90,
+    hp: 65,
     v: 1,
     zona: [0.6, 1],
     faixa: [4, 7],
@@ -161,7 +163,7 @@ export const TIPO = {
     arma: 'AR_3',
     cor: [0x8d8478, 0x5a4a44, 0x7a2f28, 0x6a625c],
     luz: 0xff2a2a,
-    hp: 1300,
+    hp: 480,
     v: 0.95,
     zona: [0.15, 0.6],
     faixa: [2.8, 5],
@@ -174,4 +176,4 @@ export const TIPO = {
 export const RAIO = {ex: 'exRaio', fu: 'fuRaio', fl: 'flRaio', mi: 'miRaio', de: 'deRaio'};
 // Um contra um: um toque lança. Com o rival reconhecido, a granada vai nele; senão, vai para onde a mira aponta
 export const GWAIT = {ex: 5, fl: 6, fu: 12, de: 8};
-export const DUEL0 = {hit: 0.3, dano: 1, react: 1.1, hp: 1, vel: 1};
+export const DUEL0 = {hit: 0.3, dano: 1, react: 1.1, hp: 1, vel: 1, tat: 0.35};

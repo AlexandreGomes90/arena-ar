@@ -1,13 +1,13 @@
 // Dano no inimigo e no jogador
-import {$} from './base.js?v=20';
-import {P, E, liga} from './estado.js?v=20';
-import {S} from './ajustes.js?v=20';
-import {tone, toca} from './som.js?v=20';
-import {say, stow, menus} from './interface.js?v=20';
-import {jolt} from './efeitos.js?v=20';
-import {send} from './rede.js?v=20';
+import {$} from './base.js?v=21';
+import {P, E, liga} from './estado.js?v=21';
+import {S} from './ajustes.js?v=21';
+import {tone, toca} from './som.js?v=21';
+import {say, stow, menus} from './interface.js?v=21';
+import {jolt} from './efeitos.js?v=21';
+import {send} from './rede.js?v=21';
 
-export function hurtBot(b, d, src, quiet, cab) {
+export function hurtBot(b, d, src, quiet, cab, parte) {
   if (b.net) {
     if (d > 0 && !b.down && b.held !== false && performance.now() - b.at < 2500 && b.at) {
       send({t: 'h', d, b: src === 'tiro' ? 0 : 1});
@@ -16,17 +16,14 @@ export function hurtBot(b, d, src, quiet, cab) {
     return;
   }
   if (b.dead || d <= 0) return;
-  if (b.escudo) {
-    d *= 0.3;
-    // Tiro no escudo soa e aparece diferente, e o jogo diz o que fazer
-    if (!(E.time - (b.avisoEsc ?? -9) < 3)) {
-      b.avisoEsc = E.time;
-      say('Titã com escudo: derrube os reforços', 1.8);
-    }
-    tone(2100, 1500, 0.07, 'triangle', 0.09);
-  }
   b.hp -= d;
   b.vis = E.time;
+  b.ferido = E.time;
+  // Perna: manca. Braço: a pontaria piora. O Titã aguenta
+  if (b.tipo !== 'chefe') {
+    if (parte === 'perna') b.manca = E.time + 2.5;
+    if (parte === 'braco') b.treme = E.time + 2.5;
+  }
   b.g.flinch(Math.min(1, d / 45) * (b.tipo === 'chefe' ? 0.35 : 1));
   if (src !== 'tiro' && !quiet) S[src].efeito++;
   const preparava = b.arr > 0;

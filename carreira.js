@@ -1,8 +1,8 @@
 // Modo carreira: missões, níveis de combate, experiência e liberação de armas. Tudo guardado só neste aparelho.
 export const NIVEIS = [
-  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.85, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
+  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.9, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
   {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
-  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.25, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
+  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.1, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
 ];
 // aj: ajuste da missão em cada nível (Recruta, Soldado, Veterano), por cima dos números de NIVEIS. max: inimigos ao mesmo tempo.
 // Os valores saem de ferramentas/equilibrio: mudou aqui, meça de novo
@@ -16,7 +16,7 @@ export const MISSOES = [
     meta: 8,
     max: 2,
     fila: ['assalto', 'assalto', 'invasor'],
-    aj: [{}, {max: 3, hit: 0.52, dano: 1.58, react: 0.9}, {max: 3, dano: 1.3}],
+    aj: [{}, {max: 3, hit: 0.52, dano: 1.6, react: 0.85}, {max: 3, dano: 1.85}],
   },
   {
     id: 'c1m2',
@@ -27,7 +27,7 @@ export const MISSOES = [
     meta: 90,
     max: 3,
     fila: ['invasor', 'assalto', 'granadeiro', 'invasor', 'atirador'],
-    aj: [{max: 2, dano: 0.85}, {max: 2, hit: 0.39, dano: 0.59}, {max: 2, hit: 0.38, dano: 0.5}],
+    aj: [{max: 2, dano: 1.1}, {max: 2, hit: 0.42, dano: 0.7}, {max: 2, hit: 0.42, dano: 0.6}],
   },
   {
     id: 'c1m3',
@@ -38,7 +38,7 @@ export const MISSOES = [
     meta: 1,
     max: 2,
     fila: ['assalto', 'granadeiro', 'atirador', 'invasor'],
-    aj: [{hit: 0.32, dano: 0.85}, {hit: 0.36, dano: 0.78}, {hit: 0.42, dano: 0.64}],
+    aj: [{hit: 0.36, dano: 1.7}, {hit: 0.42, dano: 1.6}, {hit: 0.5, dano: 1.5}],
   },
 ];
 const PATENTES = [
@@ -56,6 +56,9 @@ const PATENTES = [
 // Patente em que cada arma é liberada, na ordem do arsenal: pistola, SMG, rifle, escopeta, precisão, lança-granadas
 const LIBERA = [1, 2, 1, 3, 4, 5],
   ARMAS = ['Pistola', 'SMG', 'Rifle', 'Escopeta', 'Precisão', 'Lança-granadas'];
+// Esperteza dos inimigos, de 0 a 1: cresce com a patente do jogador e com o nível de combate. Quem começa enfrenta gente que erra;
+// de Tenente para cima, eles se cobrem, espiam por outro lado, cercam e saem da mira
+export const tatica = (patente, nivel) => Math.min(1, 0.1 + (patente - 1) * 0.065 + nivel * 0.16);
 const custo = p => 120 * p * (p - 1),
   KEY = 'arena-carreira',
   PTS = {assalto: 20, invasor: 25, atirador: 35, granadeiro: 35, chefe: 200};
@@ -148,7 +151,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
   // ---- partida
   c.start = () => {
     const m = MISSOES[c.sel];
-    Object.assign(c, {on: true, fim: false, m, nv: {...NIVEIS[S.nivel], ...(m.aj ? m.aj[S.nivel] : null)}});
+    Object.assign(c, {on: true, fim: false, m, nv: {...NIVEIS[S.nivel], ...(m.aj ? m.aj[S.nivel] : null), tat: tatica(pat(), S.nivel)}});
     J = {
       t: 0,
       k: 0,
@@ -201,7 +204,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
     } else say('Última chance. A próxima queda encerra a missão', 2.6);
   };
   // Entrada dos inimigos: poucos por vez, espaçados, e mais apertado conforme a missão avança. O ambiente limita quantos cabem.
-  // Se o reforço do chefe não achar lugar em 8 segundos, desiste, para o escudo não ficar preso
+  // Se o reforço do chefe não achar lugar em 8 segundos, desiste
   c.step = (dt, vivos) => {
     if (!J || c.fim) return;
     const m = c.m;
@@ -227,20 +230,11 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
       if (J.fase < 2 && f < (J.fase ? 0.34 : 0.67)) {
         J.fase++;
         J.wait = 0;
-        J.esc = 0;
-        J.furou = 0;
+        b.esc = 3.5; // recua e se protege enquanto o reforço chega
+        b.gt = 0;
         J.ref = 2;
         say('Reforços chegando', 1.8);
       }
-      // Escudo só com reforço em campo, e por no máximo 12 segundos por fase: o jogador precisa ver o Titã cair
-      const quer = J.fase > 0 && (J.ref > 0 || vivos > 1);
-      J.esc = quer ? (J.esc || 0) + dt : 0;
-      if (J.esc >= 12 && !J.furou) {
-        J.furou = J.fase;
-        say('O escudo do Titã caiu. Atire nele', 2);
-      }
-      b.escudo = quer && J.furou !== J.fase;
-      $('boss').classList.toggle('esc', b.escudo);
       if (J.ref > 0 && J.wait < -8) J.ref = 0;
       if (J.ref > 0 && J.wait <= 0 && vivos < Math.max(2, limite()) && spawn(m.fila[J.n++ % m.fila.length])) {
         J.ref--;

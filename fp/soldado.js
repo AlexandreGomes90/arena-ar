@@ -1,7 +1,7 @@
 // Inimigos: soldado realista (Microsoft Rocketbox, MIT) segurando as mesmas armas do jogador.
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {makeArms, VIEW, ADD} from './fp.js?v=20';
+import {makeArms, VIEW, ADD} from './fp.js?v=21';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro
@@ -229,6 +229,29 @@ export function soldierKit(gltf, fp) {
       g.lit = -1;
       return g;
     };
+    // Onde o tiro pega: cada parte segue o osso animado, então vale agachado, andando ou com o braço erguido. [parte, de, até, raio]
+    const osso = n => bone(n).getWorldPosition(V());
+    g.corpo = () => {
+      g.updateMatrixWorld(true);
+      const h = osso('Head'),
+        p = osso('Neck'),
+        q = osso('Hips'),
+        cima = h.clone().sub(p).normalize(),
+        o = [
+          // O osso da cabeça fica na nuca: o meio do capacete está 9 cm acima
+          ['cabeca', h.clone().addScaledVector(cima, 0.03 * k), h.clone().addScaledVector(cima, 0.13 * k), 0.135 * k],
+          ['tronco', q, osso('Chest'), 0.19 * k],
+          ['tronco', osso('Chest'), p, 0.17 * k],
+          ['tronco', osso('UpperArmL'), osso('UpperArmR'), 0.1 * k],
+        ];
+      for (const s of ['L', 'R']) {
+        const c = osso('LowerArm' + s),
+          j = osso('Calf' + s);
+        o.push(['braco', osso('UpperArm' + s), c, 0.07 * k], ['braco', c, osso('Wrist' + s), 0.06 * k]);
+        o.push(['perna', osso('Thigh' + s), j, 0.105 * k], ['perna', j, osso('Foot' + s), 0.08 * k]);
+      }
+      return o;
+    };
     g.muzzle = o => gun.localToWorld(o.copy(muz));
     g.fire = () => {
       fl = 0.06;
@@ -309,7 +332,8 @@ export function soldierKit(gltf, fp) {
         }
       if (kn > 0.01) {
         const h = bone('Hips');
-        h.position.y -= kn * 0.2;
+        // Coxa e canela dobradas encurtam a perna: o quadril desce o mesmo tanto, e o pé fica no chão
+        h.position.y -= 0.42 * (2 - Math.cos(kn * 0.75) - Math.cos(kn * 0.57));
       }
       fl = Math.max(0, fl - dt);
       flash.visible = fl > 0;

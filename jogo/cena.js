@@ -1,7 +1,7 @@
 // Cena 3D: desenho, luzes e a sala virtual
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {$, V} from './base.js?v=20';
+import {$, V} from './base.js?v=21';
 
 export const HX = 5,
   HZ = 4.5,
