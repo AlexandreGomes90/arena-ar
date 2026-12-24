@@ -184,7 +184,7 @@ function entende() {
   const volta = sabe.volta ? 12 : cerca(xr.pts, P.p, 0, 0.12 * h);
   if (volta >= 8) sabe.volta = true;
   // A medida e a forma se vigiam: o sensor pode errar um terço, e um degrau de jardim viraria mesa
-  sabe.chao = metro ? real > 0.76 || (sabe.volta && real > 0.55) : sabe.volta || !!regua.negado || tampoAcima(0, h);
+  sabe.chao = metro ? real > 0.76 || (sabe.volta && real > 0.55) : sabe.volta || !!regua.negado || tampoAcima(0, h) || cercado(h);
   let duvida = 0;
   // Celular a mais de 2,4 m da superfície lida: ela é o jardim visto da varanda, e o piso da pessoa ninguém leu ainda
   const alta = metro && fita.notas > 2 && real > 2.4;
@@ -212,7 +212,7 @@ function entende() {
         // Desnível raso ou fundo demais não é chão de sala, mas é beira do mesmo jeito
         if (chaoFundo(xr.pts, P.p, true) !== null) duvida = 1;
         else if (alto.size >= 3) {
-          if (visto.size >= 9) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
+          if (visto.size >= 9 && sabe.desde && performance.now() - sabe.desde > 4000) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
           duvida = 2;
         }
       }
@@ -239,6 +239,12 @@ function entende() {
     const r = alturaLida() * fita.metro;
     if (r > 0.8) alvo(r < 0.88 * C.altura ? r : C.altura);
   }
+}
+// Sem sensor, antes de chamar de mesa: algo na altura da cintura em duas direções costuma ser guarda-corpo, e a pessoa está em pé na varanda.
+// Não serve para desfazer uma mesa já reconhecida: encosto de cadeira também dá esse sinal
+function cercado(h) {
+  for (let y = 0.5; y < 0.8; y += 0.05) if (cerca(xr.pts, P.p, y * h, 0.04 * h, 8) >= 2) return true;
+  return false;
 }
 // Há um tampo de mesa acima desta altura? Então o que está embaixo é o chão, e não o tampo. Encosto de cadeira e topo de mureta são estreitos e não contam
 function tampoAcima(base, h) {
