@@ -17,6 +17,7 @@ const monta = ({chao, gente}) => {
     pt(4, 0.3 + R() * 2.2, -5 + 8 * R());
   }
   for (let i = 0; i < 500; i++) pt(-0.9 + 1.8 * R(), 0.73 + R() * 0.12, -1.7 + 1.4 * R()); // tampo, copos e pratos
+  for (const [x, z] of [[-0.4, -1], [0.3, -0.8], [0.6, -1.3]]) for (let i = 0; i < 12; i++) pt(x, 0.75 + R() * 0.3, z); // garrafas
   if (chao)
     for (let i = 0; i < 900; i++) {
       const x = -4 + 8 * R(), z = -5 + 8 * R();

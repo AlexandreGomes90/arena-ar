@@ -70,7 +70,7 @@ export function createField() {
           if (i + 3 < a.length) {
             let e = i;
             while (e + 1 < a.length && a[e + 1][0] - a[e][0] < 0.45) e++;
-            const alto = a.slice(i, e + 1).map(q => q[3]).sort((p, q) => q - p)[Math.floor((e - i) * 0.08)];
+            const alto = a.slice(i, e + 1).map(q => q[3]).sort((p, q) => q - p)[Math.min(2, e - i)]; // terceiro mais alto: a mesa não pode esconder o guarda-corpo encostado nela
             if (alto < BAIXO && a.length - e - 1 >= 4 && a[e + 1][0] - a[e][0] > 0.7)
               baixos[k] = {alto, frente: a[i][0], fim: a[e][0], alem: a[e + 1][0]};
           }
