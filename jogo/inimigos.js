@@ -571,6 +571,7 @@ export function stepBots(dt) {
           b.p.z -= (Z / m) * q;
           b.gt = Math.min(b.gt, 0.3);
         }
+        push(b.p, 0.27, true);
         if (mau(b.p)) {
           b.p.x = ox;
           b.p.z = oz;

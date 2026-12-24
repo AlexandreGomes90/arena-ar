@@ -11,10 +11,11 @@ import {parts} from './efeitos.js?v=21';
 import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=21';
 import {net} from './rede.js?v=21';
 import {pick} from './armas.js?v=21';
-import {aviso, campo} from './ambiente.js?v=21';
+import {aviso, campo, semMoveis} from './ambiente.js?v=21';
 import {limpaItens} from './itens.js?v=21';
 import {rest, call, ai} from './inimigos.js?v=21';
 import {size, stopXR} from './camera.js?v=21';
+import {limpaPessoas} from './pessoas.js?v=21';
 import {aquece, termina, pronto} from './aquece.js?v=21';
 import {save} from './painel.js?v=21';
 import {spawn} from './duelo.js?v=21';
@@ -100,6 +101,8 @@ export function full() {
 }
 export function stopCam() {
   stopXR();
+  semMoveis();
+  limpaPessoas();
   if (E.stream) E.stream.getTracks().forEach(t => t.stop());
   E.stream = null;
   $('video').srcObject = null;

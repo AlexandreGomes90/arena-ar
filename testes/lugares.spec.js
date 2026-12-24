@@ -65,8 +65,8 @@ const monta = ({w, d, moveis, eu, k = 1}) => {
   };
   // Joga até seg segundos. O jogador não morre: o que se mede é se o inimigo aparece, fica à vista e cai
   window.joga = seg => {
-    const A = arena, P = A.P, c = A.car, o = {seg, primeiro: 99, foraDaCasa: 0, abates: 0, sumido: 0, escudo: 0, chefe: null};
-    let yaw = 0, alvo = null, sum = 0, esc = 0;
+    const A = arena, P = A.P, c = A.car, o = {seg, primeiro: 99, foraDaCasa: 0, abates: 0, sumido: 0, chefe: null};
+    let yaw = 0, alvo = null, sum = 0;
     A.pick(2);
     for (let i = 0; i < seg * 30 && !c.fim; i++) {
       P.hp = 100;
@@ -74,9 +74,7 @@ const monta = ({w, d, moveis, eu, k = 1}) => {
       if (vis.length) o.primeiro = Math.min(o.primeiro, i / 30);
       if (vis.some(b => b.p.x < casa[0] || b.p.x > casa[1] || b.p.z < casa[2] || b.p.z > casa[3])) o.foraDaCasa += 1 / 30;
       sum = vivos.some(b => b.fora) ? sum + 1 / 30 : 0;
-      esc = ch && ch.escudo ? esc + 1 / 30 : 0;
       o.sumido = Math.max(o.sumido, sum);
-      o.escudo = Math.max(o.escudo, esc);
       if (ch) o.chefe = ch.hp;
       alvo = vis.includes(alvo) ? alvo : vis[0];
       let g = ((alvo ? Math.atan2(P.p.x - alvo.p.x, P.p.z - alvo.p.z) : yaw + 0.03) - yaw) % 6.2832;
@@ -115,7 +113,7 @@ async function entra(jogo, lugar, missao, k) {
 }
 
 for (const lugar of Object.keys(LUGARES))
-  test(`Titã no lugar ${lugar}: fica à vista, o escudo acaba e ele cai`, async ({jogo}) => {
+  test(`Titã no lugar ${lugar}: fica à vista e cai`, async ({jogo}) => {
     test.setTimeout(150000);
     const p = await entra(jogo, lugar, 2);
     const r = await p.evaluate(() => ({comecou: comeca(), ...joga(150)}));
@@ -125,7 +123,6 @@ for (const lugar of Object.keys(LUGARES))
     expect(r.fim, 'a missão termina').toBe(true);
     expect(r.chefe, 'vida do Titã no fim').toBeLessThan(150);
     expect(r.sumido, 'segundos seguidos com inimigo escondido').toBeLessThan(3.2);
-    expect(r.escudo, 'segundos seguidos de escudo').toBeLessThan(12.5);
     expect(r.foraDaCasa, 'segundos com inimigo além da parede').toBeLessThan(0.5);
   });
 

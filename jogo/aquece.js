@@ -7,6 +7,8 @@ import {R, scene, cam, sun, room} from './cena.js?v=21';
 import {fp} from './carga.js?v=21';
 import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=21';
 import {kit, ghostM} from './modelos.js?v=21';
+import {moveis} from './ambiente.js?v=21';
+import {cartoes} from './pessoas.js?v=21';
 import {furos, locais} from './lugares.js?v=21';
 import {nadeBody} from './granadas.js?v=21';
 import {ITEM, corpo} from './itens.js?v=21';
@@ -44,6 +46,7 @@ function amostras() {
     ...G.map(q => nadeBody(q[0])),
     ...Object.keys(ITEM).map(corpo),
     kit({ghost: ghostM}), // boneco do decoy
+    ...[moveis[0], cartoes[0].m].map(o => new T.Mesh(o.geometry, o.material)), // o que cobre o inimigo na câmera
   );
   // Saem das listas da partida: aqui são só amostras
   fx.splice(n).forEach(q => g.add(q.o));

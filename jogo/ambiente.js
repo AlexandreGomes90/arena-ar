@@ -1,7 +1,7 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField} from '../campo.js?v=21';
-import {limpa, esquece, chaoLido} from '../nuvem.js?v=21';
+import {createField, BAIXO} from '../campo.js?v=21';
+import {limpa, esquece, chaoLido, chaoFundo} from '../nuvem.js?v=21';
 import {$, V, clamp} from './base.js?v=21';
 import {E, P, xr, bots, things, liga} from './estado.js?v=21';
 import {C} from './ajustes.js?v=21';
@@ -113,9 +113,58 @@ export const ambienteTexto = () => {
 };
 // Régua do rastreio. Ele não sabe o tamanho das coisas: mede tudo a partir da altura do celular no instante em que a câmera abre.
 // Quem abre com o celular baixo e depois ergue para jogar vê os inimigos encolhidos. Aqui a altura de jogo, durante a leitura, acerta a escala
-export const regua = {k: 1, chao: 0, y: [], t0: 0};
+export const regua = {k: 1, chao: 0, y: [], t0: 0, mesa: false};
+// Em pé ou sentado à mesa. A escolha fica guardada; o jogo também percebe sozinho quando vê o chão abaixo do tampo
+const CHAVE = 'arena-sentado',
+  SENTADO = 1.14, // altura do celular até o chão para quem joga sentado
+  TAMPO = 0.74;
+export const postura = {sentado: false};
+try {
+  postura.sentado = localStorage.getItem(CHAVE) === '1';
+} catch (e) {}
+export function senta(v) {
+  postura.sentado = v;
+  try {
+    localStorage.setItem(CHAVE, v ? '1' : '0');
+  } catch (e) {}
+  regua.t0 = performance.now(); // a escala volta a se acertar por alguns segundos
+  if (!v && regua.mesa) {
+    const d = -regua.chao;
+    regua.chao = 0;
+    regua.mesa = false;
+    P.p.y -= d;
+    for (const p of xr.pts.values()) p.y -= d;
+  }
+  regua.mudou = true;
+}
+// Desce o chão do tampo da mesa para o lugar certo
+function desce(y) {
+  regua.chao += y;
+  regua.mesa = true;
+  P.p.y -= y;
+  cam.position.y -= y;
+  for (const p of xr.pts.values()) p.y -= y;
+  semMoveis();
+}
+function tampo() {
+  if (regua.mesa) return;
+  const h = P.p.y,
+    y = chaoFundo(xr.pts, P.p);
+  if (y !== null) {
+    // Sentado, o tampo fica a uns 65% da altura do celular. Em pé ao lado da mesa, a pouco mais da metade
+    if (-y / (h - y) > 0.6) postura.auto = true;
+    return desce(y);
+  }
+  if (!postura.sentado || xr.pts.size < 150) return;
+  // Chão nunca visto. Se o tampo passou por chão, as paredes parecem altas demais para um cômodo
+  const l = [...xr.pts.values()].map(p => p.y).sort((a, b) => a - b),
+    topo = l[Math.floor(l.length * 0.97)];
+  if ((topo / h) * SENTADO > 3.3) desce(-h * (TAMPO / (SENTADO - TAMPO)));
+}
+const alturaAlvo = () => (postura.sentado || postura.auto ? SENTADO : C.altura);
 export function acerta(final) {
   const r = regua;
+  if (E.cal === 'ler' || performance.now() - r.t0 < 15000) tampo();
   // Chão fora do zero: corrige aos poucos
   const c = chaoLido(xr.pts);
   if (c !== null && Math.abs(c) < 0.6 && Math.abs(c) > 0.03) {
@@ -131,10 +180,11 @@ export function acerta(final) {
   const l = r.y.slice(-90).sort((a, b) => a - b),
     alto = l[l.length >> 1] - r.chao / r.k;
   if (l.length < 20 || !(alto > 0.3)) return;
-  let k = clamp(C.altura / alto, 0.45, 2.2);
+  let k = clamp(alturaAlvo() / alto, 0.12, 2.2);
   if (Math.abs(k - 1) < 0.06) k = 1;
   const m = k / r.k;
-  if (tarde ? m > 0.92 : Math.abs(m - 1) < 0.03) return;
+  if (tarde && !r.mudou ? m > 0.92 : Math.abs(m - 1) < 0.03) return;
+  r.mudou = false;
   r.k = k;
   r.chao *= m;
   P.p.multiplyScalar(m);
@@ -157,6 +207,7 @@ export function acerta(final) {
     p.z *= m;
   }
   campo.reset();
+  semMoveis();
 }
 let limpou = 0,
   vazio = 0;
@@ -180,8 +231,8 @@ export function readEnv(force) {
       'position',
       new T.BufferAttribute(new Float32Array(pts.flatMap(p => [p.x, p.y, p.z])), 3),
     );
+  mobilia(pts);
   campo.update(pts, P.p.x, P.p.z);
-  B.length = 0;
   E.WP = campo.places();
   Object.assign(L, {x0: -30, x1: 30, z0: -30, z1: 30});
   if (anel) {
@@ -208,6 +259,83 @@ export function readEnv(force) {
         : campo.perfil.limite || campo.perfil.lido
           ? ambienteTexto() + ' Fique longe de rua, escada e piscina.'
           : 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
+}
+// Móveis baixos lidos pela câmera: viram blocos invisíveis que cobrem o corpo do inimigo, seguram tiro e servem de abrigo.
+// Cada casa do chão ganha confiança aos poucos e perde aos poucos, para nada piscar
+const CASA = 0.3,
+  MOVEIS = 28,
+  casas = new Map(),
+  tapa = new T.MeshBasicMaterial({colorWrite: false}),
+  cubo = new T.BoxGeometry(1, 1, 1);
+export const moveis = Array.from({length: MOVEIS}, () => {
+  const m = new T.Mesh(cubo, tapa);
+  m.renderOrder = -1;
+  m.visible = false;
+  scene.add(m);
+  return m;
+});
+campo.ocupado = (x, z) => B.some(b => b.movel && x > b[0] - 0.32 && x < b[3] + 0.32 && z > b[2] - 0.32 && z < b[5] + 0.32);
+export function semMoveis() {
+  casas.clear();
+  moveis.forEach(m => (m.visible = false));
+}
+function mobilia(pts) {
+  const g = new Map();
+  for (const p of pts) {
+    if (p.y < 0.3 || Math.hypot(p.x - P.p.x, p.z - P.p.z) > 6) continue;
+    const i = Math.floor(p.x / CASA),
+      j = Math.floor(p.z / CASA),
+      k = i + ',' + j,
+      c = g.get(k) || {i, j, y: [], alto: 0};
+    if (p.y > 1.5) c.alto++;
+    else if (p.y < BAIXO) c.y.push(p.y);
+    g.set(k, c);
+  }
+  for (const [k, c] of g) {
+    // Casa de parede tem pontos altos também, nela ou na vizinha
+    let alto = 0;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) alto += (g.get(c.i + a + ',' + (c.j + b)) || {alto: 0}).alto;
+    if (c.y.length < 3 || alto > 1) continue;
+    const y = c.y.sort((a, b) => a - b)[Math.floor(c.y.length * 0.8)],
+      q = casas.get(k) || {i: c.i, j: c.j, h: y, v: 0};
+    q.h += (y - q.h) * 0.4;
+    q.v = Math.min(5, q.v + 2);
+    casas.set(k, q);
+  }
+  for (const [k, q] of casas) if (--q.v < 0) casas.delete(k);
+  // Junta casas vizinhas em blocos: primeiro na linha, depois linhas iguais
+  const ok = [...casas.values()].filter(q => q.v >= 2 && Math.hypot((q.i + 0.5) * CASA - P.p.x, (q.j + 0.5) * CASA - P.p.z) > 0.55),
+    tem = new Map(ok.map(q => [q.i + ',' + q.j, q])),
+    usado = new Set(),
+    blocos = [];
+  for (const q of ok.sort((a, b) => a.j - b.j || a.i - b.i)) {
+    if (usado.has(q)) continue;
+    const linha = [q];
+    let n;
+    while ((n = tem.get(q.i + linha.length + ',' + q.j)) && !usado.has(n) && Math.abs(n.h - q.h) < 0.3) linha.push(n);
+    let alt = 1;
+    const soma = [...linha];
+    for (;;) {
+      const l = linha.map(o => tem.get(o.i + ',' + (q.j + alt)));
+      if (l.some(o => !o || usado.has(o) || Math.abs(o.h - q.h) > 0.3)) break;
+      soma.push(...l);
+      alt++;
+    }
+    soma.forEach(o => usado.add(o));
+    if (soma.length < 2) continue; // uma casa solta costuma ser erro de leitura
+    const b = [q.i * CASA, 0, q.j * CASA, (q.i + linha.length) * CASA, soma.reduce((s, o) => s + o.h, 0) / soma.length, (q.j + alt) * CASA];
+    b.movel = soma.length;
+    blocos.push(b);
+  }
+  B.length = 0;
+  B.push(...blocos.sort((a, b) => b.movel - a.movel).slice(0, MOVEIS));
+  moveis.forEach((m, i) => {
+    const b = B[i];
+    m.visible = !!b && E.cal === null;
+    if (!b) return;
+    m.position.set((b[0] + b[3]) / 2, b[4] / 2, (b[2] + b[5]) / 2);
+    m.scale.set(b[3] - b[0], b[4], b[5] - b[2]);
+  });
 }
 // Onde o tiro bate no lugar real: no chão, ou onde há três pontos lidos pela câmera junto da linha do tiro.
 // Parede lisa, sem leitura, não devolve nada: melhor sem marca do que marca no ar

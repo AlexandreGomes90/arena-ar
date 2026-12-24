@@ -35,7 +35,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
 - Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
-- Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `inimigos`, `camera` (rastreio).
+- Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `inimigos`, `camera` (rastreio), `pessoas` (gente de verdade cobre o inimigo).
 - Telas e laço: `controles`, `painel`, `duelo`, `aquece` (prepara a placa de vídeo e mede), `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
 
 Regras:
@@ -45,18 +45,21 @@ Regras:
 - Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
-- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 21`.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 22`.
 
 ## Regras
 
 - Funciona no Safari do iPhone e no Chrome do Android. Toda mudança precisa servir aos dois.
 - A imagem da câmera nunca sai do aparelho. Nenhum código envia imagem, vídeo ou áudio.
 - Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
-- Inimigo aparece inteiro e só em espaço livre, nunca atrás de parede ou vidro.
+- Inimigo só aparece em espaço livre, nunca atrás de parede ou vidro. Atrás de móvel baixo (até 1,35 m) ou de gente pode, com o corpo coberto por `moveis` e `cartoes`, e nunca em cima da mesa.
+- O que cobre o inimigo na tela é o mesmo bloco que segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
+- Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
+- No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
 - Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera. Nunca mande procurar outro lugar no meio da partida: em 23/12/2026 isso levou o dono para a rua. O aviso é sempre voltar para onde começou.
 - A leitura do lugar é contínua e a partida começa sozinha. Não crie etapa em que a pessoa precise parar para ler o lugar.
-- Falha de leitura não pode esconder inimigo por mais de 3 segundos, nem deixar escudo preso: em 23/12/2026 isso fez o Titã parecer imortal. `testes/lugares.spec.js` confere.
+- Falha de leitura não pode esconder inimigo por mais de 3 segundos, e nenhum inimigo tem escudo: em 23/12/2026 isso fez o Titã parecer imortal. `testes/lugares.spec.js` confere.
 - Textos em português do Brasil, simples e curtos.
 - Recurso de terceiros só com licença que permita uso comercial, registrado em `fp/CREDITOS.md`.
 - O modo câmera contra inimigos usa o XR Engine da 8th Wall, com licença que restringe produto pago. Não crie cobrança que dependa dele.

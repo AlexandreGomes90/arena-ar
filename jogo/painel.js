@@ -4,7 +4,7 @@ import {E, P, xr} from './estado.js?v=21';
 import {DEF, FORM, C, G, S, refill} from './ajustes.js?v=21';
 import {sendCfg} from './rede.js?v=21';
 import {olho} from './reconhecimento.js?v=21';
-import {ambienteTexto, readEnv} from './ambiente.js?v=21';
+import {ambienteTexto, readEnv, postura} from './ambiente.js?v=21';
 import {size} from './camera.js?v=21';
 import {drop} from './controles.js?v=21';
 
@@ -72,6 +72,8 @@ $('open').onclick = () => {
   form();
   report();
   $('redo').hidden = E.mode !== 'ar' || E.duel;
+  $('postura').hidden = !xr.on || E.duel;
+  for (const b of $('postura').children) b.setAttribute('aria-pressed', String((b.dataset.pose === '1') === postura.sentado));
   $('panel').hidden = false;
   $('panel').scrollTop = 0;
 };

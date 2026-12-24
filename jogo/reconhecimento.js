@@ -1,7 +1,7 @@
 // Um contra um: acha o rival na imagem. A imagem nunca sai do aparelho
 import * as T from 'three';
 import {$, V, clamp} from './base.js?v=21';
-import {E} from './estado.js?v=21';
+import {E, liga} from './estado.js?v=21';
 import {scene, cam} from './cena.js?v=21';
 import {fp} from './carga.js?v=21';
 import {tone} from './som.js?v=21';
@@ -133,6 +133,7 @@ export function openEye() {
         return;
       }
       olho.busy = 0;
+      if (d.cobre) return liga.pessoas && liga.pessoas(d);
       olho.ms = olho.ms ? olho.ms * 0.8 + (d.ms || 0) * 0.2 : d.ms || 0;
       olho.want = d.want || null;
       if (d.id === olho.n && olho.snap) found(d, olho.snap);

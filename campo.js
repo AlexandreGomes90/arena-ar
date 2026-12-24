@@ -9,6 +9,7 @@ export const PERTO = 2.4,
   LONGE = 10;
 const VAO = 3,
   COLADO = 1.3; // distância mínima em lugar pequeno
+export const BAIXO = 1.35; // até esta altura, dá para ver por cima
 export function createField() {
   const free = new Float32Array(N),
     seen = new Uint8Array(N);
@@ -21,6 +22,7 @@ export function createField() {
     free,
     seen,
     known: 0,
+    ocupado: null, // diz se há um móvel baixo naquele ponto
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
     reset() {
       free.fill(0);
@@ -43,7 +45,7 @@ export function createField() {
         if (d < 0.4 || d > 30) continue;
         const k = Math.floor(((Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2)) / W) % N;
         if (p.y < 0.25) piso[k].push(d);
-        else s[k].push([d, dx, dz]);
+        else s[k].push([d, dx, dz, p.y]);
       }
       // O obstáculo é o primeiro grupo de pontos, não a média: através do vidro a câmera enxerga a sala de dentro, e a moldura fica antes
       const borda = Array(N).fill(null),
@@ -56,8 +58,17 @@ export function createField() {
             return q.length < 3 ? 0 : clamp(Math.min(q[2], a.length ? a[0][0] : Infinity) - 0.3, 0, LONGE);
           }
           let i = 0;
-          while (i + 3 < a.length && a[i + 3][0] - a[i][0] >= 0.45) i++;
-          if (i + 3 >= a.length) i = a.length >> 2;
+          for (;;) {
+            while (i + 3 < a.length && a[i + 3][0] - a[i][0] >= 0.45) i++;
+            // Mesa, sofá, bancada ou gente sentada: baixo, e com coisa vista bem atrás. O inimigo pode ficar do outro lado, com o corpo coberto.
+            // Moldura de porta de vidro é alta, então continua valendo como parede
+            let e = i;
+            while (e + 1 < a.length && a[e + 1][0] - a[e][0] < 0.45) e++;
+            const alto = a.slice(i, e + 1).map(q => q[3]).sort((p, q) => q - p)[Math.floor((e - i) * 0.08)];
+            if (alto < BAIXO && a.length - e - 1 >= 4 && a[e + 1][0] - a[e][0] > 0.7) i = e + 1;
+            else break;
+          }
+          if (i + 3 >= a.length) i = Math.min(i, a.length - 1);
           borda[k] = a[i];
           let e = i;
           while (e + 1 < a.length && a[e + 1][0] - a[e][0] < 0.6) e++;
@@ -148,7 +159,9 @@ export function createField() {
           a = (k * W) / 2;
         for (let i = 0; i <= n; i++) {
           const d = n ? p + ((r - p) * i) / n : r;
-          o.push([cx + Math.sin(a) * d, cz - Math.cos(a) * d]);
+          const x = cx + Math.sin(a) * d,
+            z = cz - Math.cos(a) * d;
+          if (!f.ocupado || !f.ocupado(x, z)) o.push([x, z]);
         }
       }
       return o;

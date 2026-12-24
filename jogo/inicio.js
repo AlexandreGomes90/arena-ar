@@ -4,7 +4,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {$, LINK} from './base.js?v=21';
 import {E, smokes, P, things, bots, xr, liga} from './estado.js?v=21';
 import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=21';
-import {R, cam, L, B} from './cena.js?v=21';
+import {R, cam, scene, L, B} from './cena.js?v=21';
 import {fp} from './carga.js?v=21';
 import {ac, sound, gravados, toca} from './som.js?v=21';
 import {fly} from './colisao.js?v=21';
@@ -16,7 +16,8 @@ import {net} from './rede.js?v=21';
 import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=21';
 import {hurtMe, hurtBot} from './dano.js?v=21';
 import {pick, shoot, reload} from './armas.js?v=21';
-import {luz, campo, readEnv, aviso, regua} from './ambiente.js?v=21';
+import {luz, campo, readEnv, aviso, regua, moveis, postura, senta} from './ambiente.js?v=21';
+import {cartoes, pessoas, fotografa} from './pessoas.js?v=21';
 import {boom, target, launch, use} from './granadas.js?v=21';
 import {wake, call, ai} from './inimigos.js?v=21';
 import {size, ritmo, startXR} from './camera.js?v=21';
@@ -259,6 +260,13 @@ window.arena = {
   aviso,
   regua,
   sozinho,
+  moveis,
+  postura,
+  senta,
+  cartoes,
+  pessoas,
+  fotografa,
+  liga,
   turma,
   liga,
   som: {gravados, toca, bang},
@@ -347,6 +355,7 @@ window.arena = {
   smokes,
   step,
   draw,
+  scene,
   hud,
   use,
   shoot,

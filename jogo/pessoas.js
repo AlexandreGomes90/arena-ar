@@ -1,0 +1,100 @@
+// Pessoas de verdade na frente dos inimigos: o corpo delas, recortado da câmera, cobre o inimigo que está mais longe.
+// O recorte acontece dentro do aparelho, e a imagem é descartada em seguida
+import * as T from 'three';
+import {$, V, clamp} from './base.js?v=21';
+import {E, bots, xr, liga} from './estado.js?v=21';
+import {scene, cam} from './cena.js?v=21';
+import {olho, openEye} from './reconhecimento.js?v=21';
+import {ritmo} from './camera.js?v=21';
+
+const LADO = 128,
+  VALE = 1100; // por quanto tempo um recorte vale, em ms
+// Cada pessoa é um cartão invisível no mundo, na distância dela: só grava profundidade
+export const cartoes = [0, 1].map(() => {
+  const dados = new Uint8Array(LADO * LADO * 4),
+    t = new T.DataTexture(dados, LADO, LADO, T.RGBAFormat);
+  t.flipY = false;
+  t.magFilter = t.minFilter = T.LinearFilter;
+  const m = new T.Mesh(
+    new T.PlaneGeometry(1, 1),
+    new T.MeshBasicMaterial({alphaMap: null, map: t, alphaTest: 0.5, colorWrite: false, side: T.DoubleSide}),
+  );
+  m.renderOrder = -1;
+  m.frustumCulled = false;
+  m.visible = false;
+  scene.add(m);
+  return {m, t, dados, at: -1e9};
+});
+const tela = document.createElement('canvas');
+let foto = null,
+  prox = 0;
+export const pessoas = {vistas: 0, ligado: true};
+liga.pessoas = ({cobre}) => {
+  const f = foto,
+    agora = performance.now();
+  foto = null;
+  if (!f || E.duel || !xr.on) return;
+  pessoas.vistas = cobre.length;
+  cartoes.forEach((c, i) => {
+    const p = cobre[i];
+    if (!p) return void (c.m.visible = false);
+    const ex = f.m.elements[0],
+      ey = f.m.elements[5],
+      [x0, y0, x1, y1] = p.box,
+      // Largura dos ombros com os braços ou altura do corpo, a que der mais perto
+      d = clamp(Math.min((0.62 * ex) / (2 * (x1 - x0)), (1.7 * ey) / (2 * (y1 - y0))), 0.5, 8),
+      [a, b, e, g] = p.crop,
+      u = a + e - 1, // centro do recorte, de -1 a 1
+      v = 1 - b - g;
+    for (let y = 0; y < LADO; y++)
+      for (let x = 0; x < LADO; x++) {
+        const k = ((LADO - 1 - y) * LADO + x) * 4;
+        c.dados[k] = c.dados[k + 1] = c.dados[k + 2] = 255;
+        c.dados[k + 3] = p.mask[y * LADO + x];
+      }
+    c.t.needsUpdate = true;
+    const q = V(u, v, 0.5).applyMatrix4(f.i);
+    c.m.position.copy(q.multiplyScalar(d / -q.z).applyQuaternion(f.q).add(f.p));
+    c.m.quaternion.copy(f.q);
+    c.m.scale.set((2 * (e - a) * d) / ex, (2 * (g - b) * d) / ey, 1);
+    c.d = d;
+    c.at = agora;
+    c.m.visible = true;
+  });
+};
+export function limpaPessoas() {
+  foto = null;
+  cartoes.forEach(c => (c.m.visible = false));
+}
+// Guarda de onde a câmera olhava quando a imagem foi tirada
+export function fotografa() {
+  const m = cam.projectionMatrix.clone();
+  foto = {p: cam.position.clone(), q: cam.quaternion.clone(), m, i: m.clone().invert()};
+}
+// Chamado a cada quadro da câmera. Só gasta quando há inimigo à vista, e desiste em aparelho que não acompanha
+export function olhaPessoas(agora) {
+  for (const c of cartoes) if (agora - c.at > VALE) c.m.visible = false;
+  if (!pessoas.ligado || E.duel || E.cal !== null || !xr.on || xr.st === 'LIMITED') return;
+  if (ritmo.nv >= 3 || olho.ms > 350) return;
+  if (!olho.w) openEye();
+  if (!olho.ok || (olho.busy && agora - olho.at < 3000) || agora < prox) return;
+  if (!bots.some(b => !b.off && !b.dead && !b.fora)) return;
+  prox = agora + Math.max(420, olho.ms * 4);
+  const src = $('xrc'),
+    w = 416,
+    h = Math.max(8, Math.round((416 * src.height) / src.width) || 8),
+    k = h > 640 ? 640 / h : 1;
+  tela.width = Math.round(w * k);
+  tela.height = Math.round(h * k);
+  try {
+    const g = tela.getContext('2d', {willReadFrequently: true});
+    g.drawImage(src, 0, 0, tela.width, tela.height);
+    const px = g.getImageData(0, 0, tela.width, tela.height).data;
+    fotografa();
+    olho.at = agora;
+    olho.busy = 1;
+    olho.w.postMessage({px, w: tela.width, h: tela.height, id: ++olho.n, cobre: 1}, [px.buffer]);
+  } catch (e) {
+    pessoas.ligado = false;
+  }
+}

@@ -12,6 +12,7 @@ import {furos} from './lugares.js?v=21';
 import {net} from './rede.js?v=21';
 import {olho, glance, boxHit} from './reconhecimento.js?v=21';
 import {shoot, naFaixa} from './armas.js?v=21';
+import {olhaPessoas} from './pessoas.js?v=21';
 import {campo, luz, readEnv} from './ambiente.js?v=21';
 import {inf, preview, stepThings} from './granadas.js?v=21';
 import {guarda, mede} from './aquece.js?v=21';
@@ -183,6 +184,8 @@ export function hud(dt) {
           ? 'Carregando o reconhecimento'
           : net.foe && E.foe && E.foe.cand && E.foe.held === false
             ? 'O rival largou o celular'
+            : net.foe && E.foe && E.foe.down
+              ? 'Rival fora por instantes. Espere ele voltar'
             : '';
     f.hidden = !E.duel || !t;
     if (f.textContent !== t) f.textContent = t;
@@ -304,6 +307,7 @@ function tick(t) {
   if (E.run && !E.duel && E.mode === 'ar' && !xr.on) luz.read($('video'), t);
   if (xr.on) {
     readEnv();
+    olhaPessoas(t);
     if (!E.duel && E.cal === null && xr.st === 'LIMITED' && t - (xr.warn || 0) > 4000) {
       xr.warn = t;
       say('Rastreio fraco. Aponte para algo com mais detalhe', 2);

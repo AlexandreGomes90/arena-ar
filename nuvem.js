@@ -113,3 +113,28 @@ export function enxuga(pts, x, z) {
   }
   folga = Math.max(TETO, pts.size * 1.3);
 }
+// Quem joga sentado à mesa mostra primeiro o tampo, e o rastreio acha que ele é o chão. O chão de verdade é uma superfície bem mais baixa,
+// vista em volta da mesa. Devolve a altura dela (negativa), ou null
+export function chaoFundo(pts, olho) {
+  const p = olho.y / 28, // casas proporcionais: a escala ainda pode estar errada
+    f = new Uint16Array(120);
+  let n = 0;
+  for (const q of pts.values()) {
+    if (q.y > -0.25 * olho.y || q.n < 2) continue;
+    const i = Math.floor(-q.y / p);
+    if (i < 120) {
+      f[i]++;
+      n++;
+    }
+  }
+  if (n < 30) return null;
+  let m = 0,
+    k = 0;
+  for (let i = 1; i < 119; i++) {
+    const s = f[i - 1] + f[i] + f[i + 1];
+    if (s > m) [m, k] = [s, i];
+  }
+  let baixo = 0;
+  for (let i = k + 3; i < 120; i++) baixo += f[i];
+  return m >= 24 && baixo < m * 0.25 ? -((f[k - 1] * (k - 0.5) + f[k] * (k + 0.5) + f[k + 1] * (k + 1.5)) / m) * p : null;
+}

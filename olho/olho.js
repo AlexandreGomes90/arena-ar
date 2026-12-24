@@ -417,7 +417,42 @@ function region(b, w, h) {
     Math.min(1, b[1] + Math.min(y * 0.75, (x * 1.6 * w) / h)),
   ];
 }
-onmessage = async ({data: {px, w, h, id, hi, rect, naMao}}) => {
+// Contra inimigos na câmera: recorta até duas pessoas à vista, para o inimigo que está atrás delas ficar coberto
+async function todos(px, w, h) {
+  const l = separa(await people(px, w, h, 'full'), w, h)
+      .filter(b => b[4] >= 0.45 && b[3] - b[1] > 0.2)
+      .sort((a, b) => area(b) - area(a))
+      .slice(0, 2),
+    o = [];
+  for (const b of l) {
+    const W = b[2] - b[0],
+      H = b[3] - b[1],
+      r = [Math.max(0, b[0] - W * 0.2), Math.max(0, b[1] - H * 0.12), Math.min(1, b[2] + W * 0.2), Math.min(1, b[3] + H * 0.12)],
+      a = new Float32Array(3 * Z * Z);
+    sample(px, w, h, r, Z, Z, Z, a, [0, 1, 2], 1 / 255);
+    const m = (await seg.run({[seg.inputNames[0]]: new ort.Tensor('float32', a, [1, 3, Z, Z])}))[seg.outputNames[0]].data,
+      k = new Uint8Array(M * M);
+    let n = 0;
+    for (let y = 0; y < M; y++)
+      for (let x = 0; x < M; x++) {
+        const v = m[y * 2 * Z + x * 2];
+        k[y * M + x] = v * 255;
+        if (v > 0.5) n++;
+      }
+    if (n > M * M * 0.08) o.push({crop: r, box: b.slice(0, 4), mask: k});
+  }
+  return o;
+}
+onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
+  if (cobre) {
+    const t = performance.now();
+    let l = [];
+    try {
+      claridade(px);
+      if (seg) l = await todos(px, w, h);
+    } catch (e) {}
+    return postMessage({id, cobre: l, ms: Math.round(performance.now() - t)}, l.map(p => p.mask.buffer));
+  }
   const t0 = performance.now(),
     reply = (o, tr) => postMessage({id, ms: Math.round(performance.now() - t0), ...o}, tr || []);
   if (!seg) return reply({});

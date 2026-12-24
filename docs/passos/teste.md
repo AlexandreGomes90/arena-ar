@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 a 20. No ar: 19, desde 23/12/2026. Se reprovar, voltar para a 13 (`b841c8c`).
+Versões em avaliação: 14 a 21. No ar: 20, desde 23/12/2026. Se reprovar, voltar para a 13 (`b841c8c`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
@@ -68,3 +68,14 @@ Resultado do teste de 23/12 na 19: "o bot parece ser imortal". O teste não diss
 - [ ] Sala, varanda e quintal: a quantidade e a distância combinam com cada lugar.
 - [ ] Andar de um cômodo para outro: em até uns 10 segundos os inimigos se ajustam.
 - [ ] Nenhum inimigo dentro da parede ou da cama.
+
+## Versão 21: rival certo, tiro por parte do corpo, mesa e inimigos espertos
+Resultado do teste de 23/12 na 20, um contra um na cozinha, com outra pessoa sentada ao lado: por 6 segundos o contorno ficou na pessoa errada; com os dois sobrepostos, atirar em qualquer um valia. Na carreira, sentado, os inimigos apareciam em cima da mesa.
+Medido no próprio vídeo, em 60 instantes marcados à mão: rival certo de 32 para 46; só a pessoa errada de 9 para 1; os dois juntos de 16 para 6.
+- [ ] Um contra um com outra pessoa por perto: o contorno fica no rival, inclusive quando um passa na frente do outro.
+- [ ] Depois de eliminar o rival, aparece “Rival fora por instantes”.
+- [ ] Sentado à mesa: ao abrir a câmera, toque em “Sentado à mesa”. Os inimigos ficam atrás da mesa, do tamanho de gente.
+- [ ] Pessoa ou mesa na frente do inimigo cobre o corpo dele.
+- [ ] Tiro na cabeça: um de rifle ou pistola, dois de SMG. No tronco, três ou quatro.
+- [ ] Inimigo ferido procura abrigo. Com patente maior, eles saem da mira e vêm de lados diferentes.
+- [ ] O jogo com câmera continua sem travar. Print do medidor (`#medir`), porque reconhecer pessoas custa processamento.
