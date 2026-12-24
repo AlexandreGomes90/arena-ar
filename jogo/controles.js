@@ -1,7 +1,7 @@
 // Toque, rodas, direcional e teclado
 import {$, clamp} from './base.js?v=21';
 import {E, P} from './estado.js?v=21';
-import {C, G, ARM, kinds} from './ajustes.js?v=21';
+import {C, G, ARM, kinds, armas, mags} from './ajustes.js?v=21';
 import {tone} from './som.js?v=21';
 import {icon, wheel, say, paused, menus} from './interface.js?v=21';
 import {pick, reload, shoot, naFaixa, ativa} from './armas.js?v=21';
@@ -143,13 +143,16 @@ function wheelUI(btn, el, keys, choose, tap, antes) {
   let o = null,
     k = null,
     to = 0;
-  const open = () => {
-    if (!o) return;
-    o.open = true;
-    menus();
-    el.hidden = false;
-    mark((k = null));
-  };
+  const mostra = () => {
+      menus();
+      el.hidden = false;
+      mark((k = null));
+    },
+    open = () => {
+      if (!o) return;
+      o.open = true;
+      mostra();
+    };
   drag(
     btn,
     e => {
@@ -157,7 +160,7 @@ function wheelUI(btn, el, keys, choose, tap, antes) {
       if (antes && antes()) return (o = null);
       const was = !el.hidden;
       menus();
-      o = P.dead || was ? null : {x: e.clientX, y: e.clientY};
+      o = P.dead || was ? null : {x: e.clientX, y: e.clientY, t: performance.now()};
       if (o) to = setTimeout(open, 260);
     },
     (a, b, e) => {
@@ -179,12 +182,13 @@ function wheelUI(btn, el, keys, choose, tap, antes) {
         el.hidden = true;
         return;
       }
-      if (!q.open) return tap();
-      if (k !== null) {
+      if (!q.open) return tap(mostra);
+      // Deslize rápido só abre a roda. Do canto da tela o dedo vai sempre para o mesmo lado, e escolhia sempre a mesma arma
+      if (k !== null && performance.now() - q.t > 450) {
         el.hidden = true;
         choose(k);
       }
-      k = null;
+      mark((k = null));
     },
   );
   const at = e => {
@@ -216,9 +220,10 @@ wheelUI(
 wheelUI(
   $('wep'),
   $('arms'),
-  () => ARM.map((a, i) => String(i)),
+  armas,
   k => pick(+k),
-  reload,
+  // Pente cheio não tem o que recarregar: o toque abre a roda
+  abre => (P.rel || mags[E.cur] < ARM[E.cur].m ? reload() : abre()),
   // Recarga ativa: o acerto conta quando o dedo encosta. O erro só conta quando solta, para segurar e trocar de arma continuar livre
   () => naFaixa() && (ativa(), true),
 );

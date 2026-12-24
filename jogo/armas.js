@@ -16,6 +16,7 @@ import {boxHit} from './reconhecimento.js?v=21';
 import {hurtBot} from './dano.js?v=21';
 
 export function pick(i) {
+  if (E.duel && ARM[i].gl) i = 2;
   if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
   if (E.nade) stow();
   if (i !== E.cur) E.prev2 = E.cur;

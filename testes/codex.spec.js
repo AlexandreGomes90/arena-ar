@@ -126,7 +126,7 @@ test('10. Reconhecimento que falhou na carreira tenta de novo no um contra um', 
 // ---- Um contra um: olho.js de verdade, com o detector trocado por respostas prontas
 import vm from 'node:vm';
 async function olho(arq = 'olho/olho.js') {
-  let agora = 1000, saida = null;
+  let agora = 1000, saida = null, regiao = [0, 0, 1, 1];
   const um = {data: new Float32Array(256 * 256).fill(0.9)};
   const g = {console, Math, Float32Array, Uint8Array, Uint16Array, Int32Array, Promise, Error, String, Object, Array, Infinity, URL, self: {location: {href: 'http://x/olho/olho.js'}}, performance: {now: () => agora}, importScripts() {}, postMessage: o => { saida = o; }, ort: {env: {wasm: {}}, Tensor: class {}, InferenceSession: {create: async () => ({inputNames: ['i'], outputNames: ['o'], run: async () => ({o: um})})}}};
   g.globalThis = g;
@@ -136,11 +136,14 @@ async function olho(arq = 'olho/olho.js') {
   const px = new Uint8ClampedArray(640 * 228 * 4).fill(128);
   return {
     troca: (gente, celular) => g.troca(async () => gente.map(b => [...b]), celular),
+    // celular(região procurada) devolve a nota do aparelho ali
+    trocaRegiao: (gente, celular) => g.troca(async () => gente.map(b => [...b]), async () => ({person: 0.9, phone: celular(regiao), at: [0.5, 0.3]})),
     async roda(ms, passo = 100) {
       let r = null;
       for (let t = 0; t < ms; t += passo) {
         agora += passo;
         const want = saida && saida.want;
+        regiao = want || [0, 0, 1, 1];
         await g.onmessage({data: {px, w: 640, h: 228, id: 1, naMao: true, ...(want ? {hi: {px, w: 100, h: 100}, rect: want} : null)}});
         r = saida;
       }
@@ -177,4 +180,25 @@ test('9. O celular de outra pessoa não vira a cabeça do rival', async () => {
   for (let i = 0; i < 40; i++) { r = await o.roda(100); if (r.box && centro(r) < 0.45 && r.spot) pior = Math.max(pior, r.spot[0]); }
   console.log('celular marcado no máximo em', pior);
   expect(pior).toBeLessThan(0.5);
+});
+
+// Teste de 24/12/2026, três crianças juntas: o jogo grudou na roupa da pessoa errada e parou de procurar o celular nas outras
+test('No meio de um grupo, quem mostra o celular vira o rival mesmo com outro marcado antes', async () => {
+  const o = await olho(), A = [0.1, 0.1, 0.26, 1, 0.9], B = [0.4, 0.1, 0.56, 1, 0.9], C = [0.7, 0.1, 0.86, 1, 0.9];
+  o.troca([A], async () => ({person: 0.9, phone: 0.5, at: [0.5, 0.3]}));
+  expect(centro(await o.roda(1500))).toBeLessThan(0.3);
+  // Chegam mais dois, e agora quem segura o celular é C: só a região dele mostra o aparelho
+  o.trocaRegiao([A, B, C], r => (r[0] > 0.55 ? 0.5 : 0));
+  const r = await o.roda(9000);
+  console.log('grupo', centro(r));
+  expect(centro(r)).toBeGreaterThan(0.7);
+});
+test('No meio de um grupo, sem ver celular nenhum por alguns segundos, não marca ninguém', async () => {
+  const o = await olho(), A = [0.1, 0.1, 0.26, 1, 0.9], B = [0.4, 0.1, 0.56, 1, 0.9];
+  o.troca([A, B], async () => ({person: 0.9, phone: 0, at: null}));
+  expect((await o.roda(9000)).box).toBeUndefined();
+  o.trocaRegiao([A, B], r => (r[0] < 0.2 ? 0.5 : 0));
+  expect(centro(await o.roda(3000))).toBeLessThan(0.3);
+  o.trocaRegiao([A, B], () => 0);
+  expect((await o.roda(16000)).box).toBeUndefined();
 });

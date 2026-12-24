@@ -85,3 +85,8 @@ Teste de 24/12 na 20, quintal pequeno, celular deitado no Safari: inimigos perto
 - [ ] Quintal ou sala: os inimigos ficam no fundo do espaço, e não em cima de você.
 - [ ] Titã em lugar pequeno: vem sozinho e com tamanho de gente.
 - [ ] Abrir pelo ícone na Tela de Início: sem as barras do Safari, aparece mais do corpo.
+
+Teste de 24/12 na 20, um contra um à noite, com mais duas crianças ao lado do rival: o contorno pegava quem só assistia, e um dos jogadores ficou preso no lançador de granadas. Causas: a procura do celular ficava sempre na mesma pessoa, sem passar para a próxima; e o deslize rápido, saindo do canto da tela, caía sempre no lançador.
+- [ ] Um contra um com três ou mais pessoas à vista: marca só quem está com o celular na frente do rosto. Se ficar em dúvida, não marca ninguém por alguns segundos.
+- [ ] Trocar de arma: com o pente cheio, tocar no botão da arma abre a roda. Depois é só tocar na arma. Não há lançador no um contra um.
+

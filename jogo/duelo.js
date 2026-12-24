@@ -13,6 +13,8 @@ import {boom, smoke} from './granadas.js?v=21';
 import {rest, ai} from './inimigos.js?v=21';
 import {gshow} from './controles.js?v=21';
 import {form} from './painel.js?v=21';
+import {wheelArms} from './modelos.js?v=21';
+import {pick} from './armas.js?v=21';
 
 export function spawn() {
   const f = E.foe && net.foe ? E.foe.p : V(0, 0, (net.me || 'a') < (net.foe || 'b') ? -9 : 9);
@@ -199,6 +201,8 @@ export function setDuel(on) {
   if (on) openEye();
   $('hud').classList.toggle('duel', on);
   gshow();
+  wheelArms();
+  if (on && ARM[E.cur].gl) pick(2);
   $('vb').setAttribute('aria-pressed', !on && !E.car.want);
   $('vc').setAttribute('aria-pressed', !on && E.car.want);
   $('car').hidden = on || !E.car.want;

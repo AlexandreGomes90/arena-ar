@@ -101,6 +101,8 @@ G.forEach(g => (S[g[0]] = {uso: 0, efeito: 0, abate: 0}));
 export const DUO = ['ex', 'fu', 'fl', 'de'],
   kinds = () => (E.duel ? DUO : G.map(g => g[0]));
 export const mags = ARM.map(a => a.m);
+// Armas à escolha. No um contra um não há lançador: a granada já tem botão próprio, e ele deixava o rival sem ter como responder
+export const armas = () => ARM.map((a, i) => String(i)).filter(i => !(E.duel && ARM[i].gl));
 export const refill = () => G.forEach(g => (P.stock[g[0]] = g[2]));
 refill();
 // Tipos de inimigo: cada um pede uma resposta diferente do jogador

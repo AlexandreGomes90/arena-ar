@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {soldierKit} from '../fp/soldado.js?v=21';
 import {$} from './base.js?v=21';
-import {ARM} from './ajustes.js?v=21';
+import {ARM, armas} from './ajustes.js?v=21';
 import {R, scene, cam} from './cena.js?v=21';
 import {M, sold, fp} from './carga.js?v=21';
 import {wheel} from './interface.js?v=21';
@@ -67,12 +67,15 @@ R.setPixelRatio(Math.min(devicePixelRatio, 2));
 export const wheelArms = () =>
   wheel(
     $('arms'),
-    ARM.map((a, i) => ({
-      k: String(i),
-      t: a.gl ? 'Lançador' : a.n,
-      img: thumbs[i],
-      d: a.gl ? 'explode' : (a.p > 1 ? a.p + ' × ' : '') + a.d + ' dano',
-    })),
+    armas().map(i => {
+      const a = ARM[i];
+      return {
+        k: i,
+        t: a.gl ? 'Lançador' : a.n,
+        img: thumbs[i],
+        d: a.gl ? 'explode' : (a.p > 1 ? a.p + ' × ' : '') + a.d + ' dano',
+      };
+    }),
   );
 wheelArms();
 muzzle.material.map = puff;

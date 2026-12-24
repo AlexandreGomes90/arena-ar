@@ -184,6 +184,7 @@ function tidy(o, cols, rows) {
   return top;
 }
 const HOLD = 20000, // confirmado o celular, a mesma pessoa vale por até 20 s sem ver o aparelho
+  GRUPO = 7000, // com mais gente por perto, bem menos: na dúvida é melhor não marcar ninguém do que marcar quem só assiste
   LEMBRA = 90000, // por quanto tempo a roupa do rival ajuda a achá-lo de novo
   MODES = ['full', 'c1', 'c0', 'c2'],
   SIDES = [1, -1, 1, -1, 0];
@@ -205,6 +206,8 @@ let gente = [],
   mode = 'full',
   sos = {full: 0, c0: 0}, // cada modo viu uma pessoa só na última procura? A imagem inteira e o recorte central enxergam gente diferente
   multidao = -1e9,
+  rodizio = false,
+  pedido = null, // de quem é a região em que se procura o celular agora
   detMs = 60;
 const area = b => (b[2] - b[0]) * (b[3] - b[1]),
   // Quem está sentado e perto aparece cortado pela borda de baixo, mais largo do que alto, e não está deitado
@@ -342,6 +345,8 @@ function atualiza(l, px, w, h, now) {
   }
   for (const n of novos)
     if (!n.dono && n.n >= 0.42) gente.push({b: n.b, cor: n.cor, ve: n.cor, fone: -1e9, desde: now, at: now});
+  // A mesma pessoa não conta duas vezes: fica quem é o rival, ou quem foi visto por último
+  gente = gente.filter(p => !gente.some(q => q !== p && iou(p.b, q.b) > 0.6 && igual(p.ve, q.ve) > 0.5 && (q === rival || (p !== rival && (q.at > p.at || (q.at === p.at && q.desde < p.desde))))));
   if (novos.filter(n => n.n >= 0.42).length > 1) multidao = now; // mais de uma pessoa por perto
   // Some quem não aparece mais, e o resto de um retângulo antigo em cima da mesma pessoa
   gente = gente.filter(p => {
@@ -373,15 +378,18 @@ const sinal = (p, now) => (p.sinal || 0) * Math.pow(0.5, (now - (p.sinalAt || 0)
 // Quem é o rival agora. Celular na mão decide; a roupa de quem já foi confirmado desempata e reencontra
 function escolhe(now, naMao) {
   const lembra = roupa && now - roupaAt < LEMBRA,
+    grupo = l0 => l0.length > 1 || now - multidao < 4000,
+    vale = grupo(gente) ? GRUPO : HOLD,
     nota = p => (now - p.fone < 2500 ? 1 : now - p.fone < HOLD ? 0.5 : 0) + (lembra ? (igual(p.ve, roupa) - 0.55) * 2 : 0) - (p.at < bodyAt ? 0.5 : 0), // quem não apareceu na última procura perde a vez
     l = gente.map(p => ({p, n: nota(p), s: lembra ? igual(p.ve, roupa) : 0})).sort((a, b) => b.n - a.n),
     a = l[0],
     b = l[1];
   if (!a) return null;
   const atual = l.find(q => q.p === rival),
-    fone = now - a.p.fone < HOLD,
+    fone = now - a.p.fone < vale,
     // Mesma roupa, e bem mais parecida do que a de qualquer outro à vista
-    veste = lembra && a.s > 0.6 && (!b || a.s > b.s + 0.15),
+    // Sozinha, a roupa não basta no meio de um grupo: ela só segura por alguns segundos quem já mostrou o celular
+    veste = lembra && a.s > 0.6 && (!b || a.s > b.s + 0.15) && (vale === HOLD || now - a.p.fone < 2 * GRUPO),
     // De longe ou no escuro o celular não aparece. Se só há uma pessoa à vista, seguida há 1,5 s, é ela
     so = naMao && l.length === 1 && sos.full && sos.c0 && now - a.p.desde > 1500 && (!lembra || a.s > 0.35);
   if (!fone && !veste && !so) return null;
@@ -495,6 +503,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
     } else if (hi && rect) {
       const r = await check(hi, lento);
       checkAt = performance.now();
+      if (pedido) pedido.visto = checkAt; // na próxima, é a vez de outro. Sem isso, a procura ficava presa na mesma pessoa
       detMs = detMs * 0.5 + (checkAt - t0) * 0.5;
       if (r.phone >= 0.1) {
         const x = rect[0] + r.at[0] * (rect[2] - rect[0]),
@@ -508,7 +517,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
           // Rival já confirmado e à vista, com a roupa certa: o celular de outra pessoa não toma o lugar dele.
           // Só troca se o dele sumiu há 4 s e o do outro foi visto com insistência
           const dele = rival && p !== rival && rival.at >= bodyAt && checkAt - rival.fone < HOLD && (!roupa || igual(rival.ve, roupa) >= 0.5),
-            firme = dele && (checkAt - rival.fone < 4000 || p.sinal < 0.8);
+            firme = dele && (checkAt - rival.fone < 4500 || (checkAt - rival.fone < GRUPO && p.sinal < 0.6));
           if (firme) {
             // celular de quem está assistindo
           } else if (r.phone >= 0.28 || (p.sinal >= 0.36 && p.sinal > outro * 2) || (p === rival && checkAt - p.fone < HOLD)) {
@@ -533,10 +542,12 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
     // Próxima pessoa para procurar o celular: o rival, para manter; as outras, em rodízio
     const outras = gente.filter(p => p !== rival).sort((a, b) => (a.visto || 0) - (b.visto || 0)),
       firme = rival && now - rival.fone < 2500,
-      alvo = outras.length && (!rival || (firme && vez % 3 === 0)) ? outras[0] : rival || gente[0],
+      // Sem ver o celular do rival, procura nele e nos outros, um de cada vez: pode ser que o rival seja outro
+      alvo = outras.length && (!rival || (firme ? vez % 3 === 0 : (rodizio = !rodizio))) ? outras[0] : rival || gente[0],
       gap = firme ? Math.max(700, detMs * 6) : Math.max(120, detMs),
       ask = now - checkAt > gap ? region(alvo.b, w, h) : null;
     if (ask) alvo.visto = now;
+    pedido = alvo;
     if (!rival) return reply({cand: 1, want: ask || region(alvo.b, w, h)});
     const lie = deitada(rival.b, w, h),
       body = rival.b;
@@ -586,11 +597,12 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
       const perto = gente.filter(p => p !== rival && p.b[0] < r[2] && p.b[2] > r[0]),
         largo = body[2] - body[0],
         // Folga para os lados: pequena de onde há alguém ao lado, para não pegar o vizinho
-        folga = e => (perto.some(p => (e < 0 ? p.b[0] < body[0] : p.b[2] > body[2])) ? 0.04 : 0.25) * largo,
+        folga = e => (perto.some(p => (e < 0 ? p.b[0] < body[0] : p.b[2] > body[2])) ? 0.04 : now - multidao < 6000 ? 0.1 : 0.25) * largo,
         a = body[0] - folga(-1),
         b = body[2] + folga(1),
         c = body[1] - (body[3] - body[1]) * 0.12,
-        frente = perto.filter(p => p.b[2] - p.b[0] > largo).map(p => ({b: p.b, l: dentro(body, p.b) > 0.7 ? 1 : 1.7}));
+        // Marca repetida do próprio rival não está na frente dele: ela apagava o contorno inteiro
+        frente = perto.filter(p => p.b[2] - p.b[0] > largo && iou(p.b, body) < 0.5).map(p => ({b: p.b, l: dentro(body, p.b) > 0.7 ? 1 : 1.7}));
       for (let y = 0; y < M; y++)
         for (let x = 0; x < M; x++) {
           const i = y * M + x;

@@ -70,10 +70,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #dir{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0}#dir::after{content:"";position:absolute;left:-46px;top:max(-150px,-40vh);width:92px;height:46px;border-radius:92px 92px 0 0/46px 46px 0 0;border:7px solid var(--hot);border-bottom:0;border-left-color:#0000;border-right-color:#0000}
 #gren span{position:absolute;right:-4px;top:-4px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:#1b1300;font:700 17px/26px "Barlow Semi Condensed",sans-serif;text-align:center}#gren span:empty{display:none}
 #seg button{padding:0 4px;font-size:15px}#loc{display:flex;gap:6px;margin-bottom:10px}#loc button{flex:1;min-height:44px;border-radius:10px;background:#ffffff1f;font-weight:600;touch-action:manipulation}#loc button[aria-pressed=true]{background:var(--ink);color:#1b1300}#espera{position:fixed;inset:0;display:grid;place-items:center;background:var(--deep2);font:700 24px/1.2 "Barlow Semi Condensed",sans-serif;z-index:6}
-.wheel{position:absolute;left:50%;top:50%;width:min(276px,94vh);height:min(276px,94vh);transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;z-index:3}
+.wheel{position:absolute;left:50%;top:50%;width:min(276px,94vh);height:min(276px,94vh);width:min(276px,94dvh);height:min(276px,94dvh);transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;z-index:3}
 .wheel>svg{width:100%;height:100%;display:block}.wheel path.s{fill:#0b2928e0;stroke:#fff6e640;stroke-width:1.5}.wheel g{color:var(--ink);cursor:pointer}.wheel g.on{color:#1b1300}.wheel g.on path.s{fill:var(--sun)}.wheel g.off{opacity:.45}
 .wheel text{font:600 13.5px "Barlow",sans-serif;fill:currentColor;text-anchor:middle}.wheel circle.c{fill:#0b2928e0;stroke:#fff6e640}.wheel text.d{font:400 13px "Barlow",sans-serif}.wheel text.c{font:700 15px "Barlow Semi Condensed",sans-serif;fill:var(--ink)}
-.wheel image{pointer-events:none}
+.wheel image,#wep img{pointer-events:none;-webkit-user-drag:none}
 
 #xrc{position:fixed;inset:0;width:100%;height:100%;background:var(--deep2)}
 #cred{font-size:14px;margin-top:22px}#cred a{color:var(--sun)}

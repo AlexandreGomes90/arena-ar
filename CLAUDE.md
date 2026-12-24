@@ -59,7 +59,7 @@ Regras:
 - Sem mesa reconhecida, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Atrás da mesa, ele só pisa onde a câmera viu chão naquele ponto (`pisa`, em `campo.js`), nunca por dedução. Desnível visto vale na hora. `testes/lugar.spec.js`, `testes/codex.spec.js`, `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço, e repita com vários sorteios (`SEMENTE=3`): com um só, uma falha grave passou.
 - O que cobre o inimigo na tela, móvel ou pessoa, também segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
 - Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
-- No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar.
+- No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar. Com mais gente por perto, só vale quem mostrou o celular nos últimos segundos: na dúvida, não marca ninguém.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
 - Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera. Nunca mande procurar outro lugar no meio da partida: em 23/12/2026 isso levou o dono para a rua. O aviso é sempre voltar para onde começou.
 - A leitura do lugar é contínua e a partida começa sozinha. Não crie etapa em que a pessoa precise parar para ler o lugar.

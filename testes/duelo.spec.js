@@ -56,3 +56,27 @@ test('Terceiro celular não entra em sala ocupada, e sair do um contra um devolv
   await a.locator('#vc').click(); await expect(a.locator('#car')).toBeVisible();
   expect(await a.evaluate(() => [window.arena.duel, window.arena.bots.length])).toEqual([false, 5]);
 });
+
+// Teste de 24/12/2026: o filho do dono ficou preso no lançador. Do canto da tela, o deslize rápido escolhia sempre o mesmo lugar da roda
+test('Trocar de arma no um contra um: deslize rápido só abre a roda, toque com o pente cheio também, e não há lançador', async ({jogo}) => {
+  const p = await jogo();
+  await p.route('**/olho/olho.js*', r => r.fulfill({body: '', contentType: 'text/javascript'}));
+  await p.setViewportSize({width: 667, height: 230}); // celular pequeno, deitado, com as barras do navegador
+  await p.evaluate(() => arena.pick(5));
+  await p.locator('#vp').click(); await p.locator('#mk').click(); await expect(p.locator('#lob')).toContainText(/Sala \d{6}/);
+  await camera(p);
+  expect(await p.evaluate(() => arena.cur), 'quem vinha com o lançador começa de rifle').toBe(2);
+  const b = await p.locator('#wep').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, roda = p.locator('#arms');
+  for (let i = 0; i < 3; i++) {
+    await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x - 40, y - 40); await p.mouse.up();
+    await expect(roda).toBeVisible();
+    expect(await p.evaluate(() => arena.cur)).toBe(2);
+    await p.mouse.click(10, 115); // fora da roda, fecha
+    await expect(roda).toBeHidden();
+  }
+  await p.mouse.click(x, y); await expect(roda, 'toque com o pente cheio').toBeVisible();
+  const r = await roda.boundingBox(); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.y + r.height, 'a roda cabe na tela').toBeLessThanOrEqual(230);
+  expect(await p.locator('#arms g[data-g]').count()).toBe(5); await expect(roda).not.toContainText('Lançador');
+  const t = await p.locator('#arms g[data-g="1"]').boundingBox(); await p.mouse.click(t.x + t.width / 2, t.y + t.height / 2);
+  await expect(roda).toBeHidden(); expect(await p.evaluate(() => arena.cur)).toBe(1);
+});
