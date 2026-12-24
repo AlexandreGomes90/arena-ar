@@ -74,8 +74,9 @@ Resultado do teste de 23/12 na 20, um contra um na cozinha, com outra pessoa sen
 Medido no próprio vídeo, em 60 instantes marcados à mão: rival certo de 32 para 46; só a pessoa errada de 9 para 1; os dois juntos de 16 para 6.
 - [ ] Um contra um com outra pessoa por perto: o contorno fica no rival, inclusive quando um passa na frente do outro.
 - [ ] Depois de eliminar o rival, aparece “Rival fora por instantes”.
-- [ ] Sentado à mesa: ao abrir a câmera, toque em “Sentado à mesa”. Os inimigos ficam atrás da mesa, do tamanho de gente.
-- [ ] Ande com a escolha em pé perto de mesa, varanda e escada: nenhum inimigo do lado de fora nem gigante.
+- [ ] Sentado à mesa, sem tocar em nada: gire o celular devagar. Em uns 5 segundos os inimigos surgem atrás da mesa ou dos lados, do tamanho de gente, nunca em cima dela.
+- [ ] Em pé, em outro cômodo: os inimigos ficam no chão, do tamanho certo.
+- [ ] Com `#medir`, a última linha diz o que o jogo entendeu (“mesa”, “chão”, “beira” ou “em dúvida”) e a altura do celular. Sentado, perto de 1,1 m; em pé, perto de 1,4 m. Mande um print de cada.
 - [ ] Pessoa ou mesa na frente do inimigo cobre o corpo dele.
 - [ ] Tiro na cabeça: um de rifle ou pistola, dois de SMG. No tronco, três ou quatro.
 - [ ] Inimigo ferido procura abrigo. Com patente maior, eles saem da mira e vêm de lados diferentes.

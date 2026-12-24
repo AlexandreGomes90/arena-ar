@@ -8,7 +8,7 @@ import {tone} from './som.js?v=21';
 import {say} from './interface.js?v=21';
 import {net} from './rede.js?v=21';
 import {ori} from './reconhecimento.js?v=21';
-import {campo, seenYaw, cloud, readEnv, regua, acerta, postura, senta, semMoveis} from './ambiente.js?v=21';
+import {campo, seenYaw, cloud, readEnv, regua, acerta, sabe, zera, fita, semMoveis} from './ambiente.js?v=21';
 import {ground} from './granadas.js?v=21';
 import {rest, ai} from './inimigos.js?v=21';
 import {size} from './camera.js?v=21';
@@ -43,28 +43,15 @@ export function sozinho(dt) {
   if (E.cal !== 'ler' || falta()) return;
   if (xr.st !== 'LIMITED') lendo += dt;
   seenYaw.add(Math.floor(((((P.yaw / Math.PI / 2) % 1) + 1) % 1) * 12));
-  // Tempo de dizer se está sentado à mesa. Quem já escolheu, ou não tem mesa por perto, espera menos
-  const espera = postura.escolheu ? 2 : postura.suspeita ? 7 : 3.5;
+  // Chão ou mesa já entendidos: começa logo. Se o sensor ainda está medindo, vale esperar um pouco mais
+  const espera = sabe.chao || campo.mesa || !fita.viva || fita.metro ? 3 : 6.5;
   if ((lendo > espera && campo.perfil.limite && seenYaw.size >= 3) || lendo > 9) startXRgame();
 }
-// Em pé ou sentado à mesa: muda a altura do chão, a distância e o tamanho dos inimigos
-export function pose() {
-  for (const b of document.querySelectorAll('[data-pose]')) b.setAttribute('aria-pressed', String((b.dataset.pose === '1') === postura.sentado));
-}
-document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-pose]');
-  if (!b) return;
-  senta(b.dataset.pose === '1');
-  lendo = 0;
-  pose();
-});
 export function scan() {
   drop();
   clean();
   xr.pts.clear();
-  Object.assign(regua, {k: 1, chao: 0, y: [], mesa: 0, mudou: false, negado: false});
-  Object.assign(postura, {sentado: false, escolheu: false, suspeita: false});
-  campo.sentado = false;
+  zera();
   semMoveis();
   campo.reset();
   seenYaw.clear();
@@ -76,10 +63,8 @@ export function scan() {
   $('hud').classList.add('cal');
   $('cal').hidden = false;
   $('calh').textContent = 'Gire devagar';
-  $('calp').textContent = 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
+  $('calp').textContent = 'Segure o celular na altura de jogo. Fique longe de rua, escada e piscina.';
   lendo = 0;
-  $('pose').hidden = false;
-  pose();
   $('calskip').hidden = true;
   $('calok').className = 'main';
   $('calok').textContent = 'Começar já';
@@ -114,7 +99,6 @@ export function startXRgame() {
   acerta(true);
   regua.t0 = performance.now();
   E.cal = null;
-  $('pose').hidden = true;
   $('cal').hidden = true;
   $('hud').classList.remove('cal');
   cloud.visible = C.leitura;

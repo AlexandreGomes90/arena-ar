@@ -12,6 +12,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `jogo/` | O jogo, um assunto por arquivo. Ver a seção Módulos |
 | `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
 | `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
+| `medida.js` | Modo câmera: escala em metros, comparando o sensor de movimento com o rastreio |
 | `nuvem.js` | Modo câmera: memória dos pontos lidos. Esquece erro de leitura e gente que passou; acha o chão |
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
@@ -52,8 +53,9 @@ Regras:
 - Funciona no Safari do iPhone e no Chrome do Android. Toda mudança precisa servir aos dois.
 - A imagem da câmera nunca sai do aparelho. Nenhum código envia imagem, vídeo ou áudio.
 - Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
-- Inimigo só aparece em espaço livre, nunca atrás de parede, vidro ou móvel, e nunca em cima da mesa. Exceção: quem tocou em “Sentado à mesa” pode ter inimigo do outro lado da mesa, com o corpo coberto por `moveis` e `cartoes`.
-- Em pé, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Sentado, ele só pisa onde a câmera viu chão naquele ponto (`pisa`, em `campo.js`), nunca por dedução. Desnível visto vale na hora. `testes/codex.spec.js`, `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço.
+- Inimigo só aparece em espaço livre, nunca atrás de parede, vidro ou móvel, e nunca em cima da mesa. Exceção: com uma mesa reconhecida na frente da pessoa (`mesaPerto`, em `nuvem.js`), pode ter inimigo do outro lado dela, com o corpo coberto por `moveis` e `cartoes`.
+- O jogo entende o lugar sozinho e nunca pergunta (pedido do dono, 24/12/2026): `entende()`, em `jogo/ambiente.js`, separa chão, mesa e beira. Sem certeza, ninguém aparece; na dúvida que dura, piso mais baixo é beira.
+- Sem mesa reconhecida, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Atrás da mesa, ele só pisa onde a câmera viu chão naquele ponto (`pisa`, em `campo.js`), nunca por dedução. Desnível visto vale na hora. `testes/codex.spec.js`, `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço, e repita com vários sorteios (`SEMENTE=3`): com um só, uma falha grave passou.
 - O que cobre o inimigo na tela, móvel ou pessoa, também segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
 - Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
 - No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar.

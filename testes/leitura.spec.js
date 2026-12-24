@@ -11,11 +11,12 @@ function sim(novo, ruido, sem, seg = 150) { a = sem; const pontos = []; for (let
   // pessoa passando pela frente, de 20 a 26 s
   if (t > 20 && t < 26) for (let i = 0; i < 6; i++) l.push({id: ++id, position: {x: -2 + (t - 20) * .7 + R() * .4, y: R() * 1.7, z: -1.6 + R() * .3}});
   ruins = ruins.filter(r => r.ate > t); l.push(...ruins); N.ve(m, l, 1, 0, t);
-  if (t >= prox) { prox += .9; const t0 = performance.now(), olho = {x, y: 1.4, z}; f.update(novo ? N.limpa(m, olho, desde) : [...m.values()], x, z); if (novo) { sem0 = f.perfil.limite ? 0 : sem0 + .9; if (sem0 > 3) { N.esquece(m, olho, t - 4); sem0 = 0; } } desde = t; ms += performance.now() - t0; nm++; o.push([t, f.perfil.limite, m.size]); for (const [lx, lz] of f.places()) { lug++; if (Math.abs(lx) > 3.9 || Math.abs(lz) > 3.4) atras++; } } }
+  if (t >= prox) { prox += .9; const t0 = performance.now(), olho = {x, y: 1.4, z}; f.update(novo ? N.limpa(m, olho, desde) : [...m.values()], x, z); if (novo) { sem0 = f.perfil.limite ? 0 : sem0 + .9; if (sem0 > 2.5) { N.esquece(m, olho, t - 4); sem0 = 0; } } desde = t; ms += performance.now() - t0; nm++; o.push([t, f.perfil.limite, m.size]); for (const [lx, lz] of f.places()) { lug++; if (Math.abs(lx) > 3.9 || Math.abs(lz) > 3.4) atras++; } } }
  const z = []; for (let s = 0; s < seg; s += 30) { const l = o.filter(q => q[0] >= s && q[0] < s + 30); z.push(Math.round(l.filter(q => q[1]).length / l.length * 100) + '%'); } return {tempo: o.filter(q => q[1]).length / o.length, fim: o.filter(q => q[0] > seg - 40 && q[1]).length / o.filter(q => q[0] > seg - 40).length, atras: atras / Math.max(1, lug)}; z.join(' ') + ` | além da parede ${(atras / Math.max(1, lug) * 100).toFixed(1)}% | ${m.size} pontos | ${(ms / nm).toFixed(1)} ms`; }
 
+// Com 6% de erro, cerca de um quinto do tempo sem espaço é o preço de nunca abrir passagem por cima de mureta (ver beira.spec.js)
 test('O espaço livre não some com o tempo, e ninguém vai parar além da parede', () => {
-  for (const [erro, minimo] of [[0, 1], [.02, .97], [.06, .85]]) for (const semente of [7, 21, 99]) { const r = sim(true, erro, semente); console.log('leitura', erro, semente, JSON.stringify(r)); expect(r.fim, `erro ${erro}`).toBeGreaterThanOrEqual(minimo - .02); expect(r.atras).toBeLessThan(.01); }
+  for (const [erro, minimo] of [[0, 1], [.02, .97], [.06, .79]]) for (const semente of [7, 21, 99]) { const r = sim(true, erro, semente); console.log('leitura', erro, semente, JSON.stringify(r)); expect(r.fim, `erro ${erro}`).toBeGreaterThanOrEqual(minimo - .02); expect(r.atras).toBeLessThan(.01); }
 });
 test('Chão: acha o chão deslocado, e não inventa chão no meio da parede', () => {
   a = 5; const nuvem = (chao, n) => { const m = new Map(); for (let i = 0; i < 500; i++) m.set(i, {x: 0, y: .1 + R() * 2.3, z: 0}); for (let i = 0; i < n; i++) m.set(1000 + i, {x: 0, y: chao + (R() - .5) * .06, z: 0}); return m; };

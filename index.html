@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #hud.cal>:not(#cross):not(#cal){display:none}#hud.ar #stick{display:none}
 #cal{position:absolute;left:14px;bottom:14px;width:min(340px,calc(100% - 28px));background:#0b2928e6;border-radius:18px;padding:14px;pointer-events:auto}
 #cal h2{font:700 25px/1.1 "Barlow Semi Condensed",sans-serif;margin:0 0 5px}#cal p{margin:0 0 12px}
-#cal div{display:flex;gap:8px;flex-wrap:wrap}#cal button{flex:1 1 130px;min-height:50px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#cal button.main{background:var(--sun);color:#1b1300}#pose{margin-bottom:8px}#cal #pose[hidden]{display:none}#cal #pose button{min-height:44px}#pose button[aria-pressed=true],#postura button[aria-pressed=true]{outline:2px solid var(--sun);background:#ffb92e2e}
+#cal div{display:flex;gap:8px;flex-wrap:wrap}#cal button{flex:1 1 130px;min-height:50px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#cal button.main{background:var(--sun);color:#1b1300}
 #view{position:fixed;inset:0;touch-action:none}#view canvas{display:block}
 #flash,#hurt{position:fixed;inset:0;pointer-events:none;opacity:0}
 #hurt{box-shadow:inset 0 0 90px 30px var(--hot)}
@@ -95,7 +95,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <button id="wep"><img alt=""><span></span><b id="ammo">25<small></small></b></button>
   <div id="wheel" class="wheel" hidden></div>  <div id="arms" class="wheel" hidden></div>
   <div id="tplaca" hidden></div><div id="tespera" hidden><b id="ttitulo"></b><p id="ttexto"></p><button id="tcomeca" hidden>Começar</button><button id="ttroca" hidden></button></div>
-  <div id="cal" hidden><h2 id="calh"></h2><p id="calp"></p><div id="pose" hidden><button data-pose="0" aria-pressed="true">Em pé</button><button data-pose="1" aria-pressed="false">Sentado à mesa</button></div><div><button id="calskip"></button><button id="calok" class="main"></button></div></div>
+  <div id="cal" hidden><h2 id="calh"></h2><p id="calp"></p><div><button id="calskip"></button><button id="calok" class="main"></button></div></div>
 </div>
 <style>
 #start{position:fixed;inset:0;overflow-y:auto;display:flex;padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:linear-gradient(90deg,#0b292866,#0b2928e6 55%)}
@@ -137,7 +137,6 @@ h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0
 <section id="panel" hidden><div>
   <div class="head"><h2>Ajustar o teste</h2><button id="close">Voltar</button></div>
   <p>O jogo fica pausado. Os valores ficam guardados neste aparelho.</p>
-  <div class="two" id="postura"><button data-pose="0" aria-pressed="true">Jogo em pé</button><button data-pose="1" aria-pressed="false">Jogo sentado à mesa</button></div>
   <div id="form"></div>
   <h3>Resultado até agora</h3><p id="stats"></p>
   <div class="two"><button id="copy">Copiar valores e resultado</button><button id="reset">Voltar aos valores iniciais</button><button id="redo">Ler o ambiente de novo</button><button id="exit">Sair para o início</button></div>

@@ -10,7 +10,7 @@ function alem(caixas, limite, sentado, {n = 2500, vezes = 60} = {}) {
   let ruins = 0, total = 0;
   for (let v = 0; v < vezes; v++) {
     const f = createField(), olho = [(R() - 0.5) * 0.3, sentado ? 1.14 : 1.4, (R() - 0.5) * 0.2], p = pontos(caixas, olho, R, n);
-    f.sentado = sentado;
+    f.mesa = sentado;
     for (let i = 0; i < 3; i++) f.update(p, olho[0], olho[2]);
     const l = f.places();
     total += l.length;
@@ -55,7 +55,7 @@ test('Mesa na sala, sentado: há lugar do outro lado dela', () => {
   let com = 0;
   for (let v = 0; v < 30; v++) {
     const f = createField(), p = pontos([...sala(5, -4.5, 2), [-2.5, 0, -4.6, 2.5, 2.6, -4.5], mesa(0.35, 0.9)], [0, 1.14, 0], R, +process.env.NP || 4500);
-    f.sentado = true;
+    f.mesa = true;
     for (let i = 0; i < 3; i++) f.update(p, 0, 0);
     if (f.places().some(([x, z]) => z < -1.3 && Math.abs(x) < 0.7)) com++;
   }
@@ -64,12 +64,12 @@ test('Mesa na sala, sentado: há lugar do outro lado dela', () => {
 });
 
 // A partida inteira, com o rastreio falso mostrando só uma parte dos pontos por vez e alguns no lugar errado
-async function partida(jogo, caixas, sentado, limite, giro = 3.1) {
+async function partida(jogo, caixas, sentado, limite, giro = 3.1, sensor = 0) {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
   const pts = pontos(caixas, [0, sentado ? 1.14 : 1.4, 0], sorteio(31), 4500);
-  await p.evaluate(([pts, alto]) => {
+  await p.evaluate(([pts, alto, semente]) => {
     window.arenaStop = 1;
-    semear(9);
+    semear(semente);
     const R = Math.random, K = 1.4 / alto, base = pts.map((q, i) => ({id: i + 1, position: {x: q.x * K, y: q.y * K, z: q.z * K}}));
     window.lugarFalso = {pontos: [], paredes: []};
     let t = 0, nid = 1e7, ruins = [];
@@ -93,12 +93,12 @@ async function partida(jogo, caixas, sentado, limite, giro = 3.1) {
       arena.P.p.copy(arena.cam.position);
       arena.readEnv();
     };
-  }, [pts, sentado ? 1.14 : 1.4]);
+  }, [pts, sentado ? 1.14 : 1.4, +process.env.SEMENTE || 9]);
   await p.locator('#ar').click();
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
-  if (sentado) await p.locator('#pose [data-pose="1"]').click();
-  return p.evaluate(([limite, giro]) => {
+  if (sensor) await p.evaluate(m => (xrFalso.metro = m), (sentado ? 1.14 : 1.4) / 1.4);
+  return p.evaluate(([limite, giro, alto]) => {
     const A = arena, o = {fora: 0, visto: 0, longe: 0};
     A.car.sel = 0;
     A.car.S.nivel = 0;
@@ -112,11 +112,15 @@ async function partida(jogo, caixas, sentado, limite, giro = 3.1) {
       A.step(1 / 30);
       const v = A.bots.filter(b => !b.off && !b.dead && !b.fora);
       if (v.length) o.visto += 1 / 30;
-      if (v.some(b => b.p.z < limite - 0.05)) o.fora += 1 / 30;
-      for (const b of v) o.longe = Math.min(o.longe, b.p.z);
+      // Em metros de verdade, mesmo enquanto o jogo ainda acerta a escala
+      const m = alto / A.regua.k / 1.4;
+      if (v.some(b => b.p.z * m < limite - 0.05)) o.fora += 1 / 30;
+      for (const b of v) o.longe = Math.min(o.longe, b.p.z * m);
+      if (A.campo.mesa) o.comMesa = (o.comMesa || 0) + 1 / 30;
     }
+    Object.assign(o, {mesa: A.campo.mesa, varanda: A.sabe.varanda, desceu: A.regua.mesa, olho: A.P.p.y, metro: A.fita.metro});
     return o;
-  }, [limite, giro]);
+  }, [limite, giro, sentado ? 1.14 : 1.4]);
 }
 for (const [nome, caixas, limite, sentado] of [
   ['mureta de 0,8 a 0,8 m, em pé', mureta(0.8, 0.8, 1.5), -0.92, false],
@@ -126,20 +130,64 @@ for (const [nome, caixas, limite, sentado] of [
   ['mesa na varanda, mureta a 1,5 m, sentado', [...mureta(0.9, 1.5, 2), mesa()], -1.62, true],
   ['mesa na varanda, mureta a 2,2 m, sentado', [...mureta(1.05, 2.2, 8), mesa()], -2.32, true],
 ])
-  test(`Partida de 60 s, ${nome}: ninguém do lado de fora`, async ({jogo}) => {
+for (const sensor of [0, 1])
+  test(`Partida de 60 s, ${nome}${sensor ? ', com sensor' : ''}: ninguém do lado de fora`, async ({jogo}) => {
     test.setTimeout(120000);
-    const r = await partida(jogo, caixas, sentado, limite);
+    const r = await partida(jogo, caixas, sentado, limite, 3.1, sensor);
     console.log('partida', nome, JSON.stringify(r));
     expect(r.visto, 'segundos com inimigo').toBeGreaterThan(20);
     expect(r.fora, 'segundos com inimigo do lado de fora').toBeLessThan(0.3);
   });
 
 // Achada pelo Codex: olhando só para a frente, o jardim embaixo da varanda de vidro virava o chão da partida
+for (const sensor of [0, 1])
 for (const jardim of [1.5, 2.1, 2.8])
-  test(`Varanda de vidro com mesa, jardim ${jardim} m abaixo, olhando só para a frente: ninguém do lado de fora`, async ({jogo}) => {
+  test(`Varanda de vidro com mesa, jardim ${jardim} m abaixo, olhando só para a frente${sensor ? ', com sensor' : ''}: ninguém do lado de fora`, async ({jogo}) => {
     test.setTimeout(120000);
     const caixas = [...sala(3.5, -1.8, 1.5), [-1.75, 0, -1.86, 1.75, 1.1, -1.8, 0.3, 0.03], [-1.75, 1.05, -1.86, 1.75, 1.1, -1.8], mesa(), [-15, -jardim - 0.1, -15, 15, -jardim, -1.9], [-12, -jardim, -9.2, 12, 5, -9]];
-    const r = await partida(jogo, caixas, true, -1.86, 1);
+    const r = await partida(jogo, caixas, true, -1.86, 1, sensor);
     console.log('varanda de vidro', jardim, JSON.stringify(r));
     expect(r.fora).toBeLessThan(0.3);
   });
+
+// A leitura inteira, fora do navegador, com 20 sorteios por varanda. Com um sorteio só, a versão 21 passava por sorte:
+// ao "esquecer o que está perto", o jogo apagava a mureta e guardava o prédio de trás
+const nuvem = await import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../nuvem.js', import.meta.url), 'utf8')));
+test('Mureta baixa, 80 partidas lidas do começo ao fim: a passagem nunca abre depois que o jogo começa', () => {
+  test.setTimeout(180000);
+  for (const [h, d, g] of [[0.8, 0.8, 1.5], [0.8, 1, 1.5], [0.9, 1, 2], [1.05, 1.5, 4]]) {
+    let fora = 0;
+    const base = pontos(mureta(h, d, g), [0, 1.4, 0], sorteio(31), 4500).map((q, i) => ({id: i + 1, position: q}));
+    for (let semente = 1; semente <= 20; semente++) {
+      const R = sorteio(semente), pts = new Map(), f = createField();
+      let ruins = [], nid = 1e7, limpou = 0, vazio = 0, ult = 0;
+      for (let i = 0; i < 30 * 60; i++) {
+        const t = i / 30, yaw = i < 240 ? i / 38 : Math.sin(i / 90) * 3.1, P = {x: Math.sin(t / 6) * 0.15, y: 1.4, z: Math.cos(t / 7) * 0.15}, sx = -Math.sin(yaw), cz = -Math.cos(yaw), l = [];
+        for (let j = 0; j < 260 && l.length < 70; j++) {
+          const q = base[(R() * base.length) | 0], dx = q.position.x - P.x, dz = q.position.z - P.z;
+          if (dx * sx + dz * cz > Math.hypot(dx, dz) * 0.8) l.push(q);
+        }
+        if (R() < 0.5) {
+          const o = base[(R() * base.length) | 0].position, e = 0.2 + R() * 0.8;
+          ruins.push({id: ++nid, ate: t + R() * 1.5, position: {x: P.x + (o.x - P.x) * e, y: 1.4 + (o.y - 1.4) * e, z: P.z + (o.z - P.z) * e}});
+        }
+        ruins = ruins.filter(r => r.ate > t);
+        const agora = t * 1000;
+        nuvem.ve(pts, [...l, ...ruins], 1, 0, agora);
+        if (agora - ult < 900) continue;
+        ult = agora;
+        const bons = nuvem.limpa(pts, P, limpou);
+        if (f.perfil.limite) vazio = agora;
+        else if (agora - vazio > 2600) {
+          nuvem.esquece(pts, P, agora - 4000);
+          vazio = agora;
+        }
+        limpou = agora;
+        f.update(bons, P.x, P.z);
+        if (t > 3 && f.places().some(([, z]) => z < -d - 0.17)) fora++;
+      }
+    }
+    console.log(`mureta de ${h} a ${d} m: ${fora} leituras com lugar do lado de fora, de 1260`);
+    expect(fora, `mureta de ${h} a ${d} m`).toBeLessThanOrEqual(3);
+  }
+});

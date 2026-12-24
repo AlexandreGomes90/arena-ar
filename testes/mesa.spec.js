@@ -43,16 +43,16 @@ const monta = ({chao, gente}) => {
     arena.readEnv();
   };
 };
-async function entra(jogo, op, sentado) {
+async function entra(jogo, op) {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
   await p.evaluate(monta, op);
   await p.locator('#ar').click();
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
-  if (sentado) await p.locator('#pose [data-pose="1"]').click();
+  if (op.sensor) await p.evaluate(s => Object.assign(xrFalso, {metro: 0.4 / 1.4, sinal: s}), op.sensor);
   return p;
 }
-const joga = gente => {
+const joga = ({gente, volta}) => {
   const A = arena, o = {};
   // A câmera reconhece as duas pessoas sentadas do outro lado
   if (gente) A.campo.gente = a => [-0.5, 0.5].some(x => Math.cos(a - Math.atan2(x, 2.05)) > Math.cos(0.25));
@@ -60,7 +60,7 @@ const joga = gente => {
   A.car.S.nivel = 0;
   let i = 0;
   for (; A.cal === 'ler' && i < 600; i++) {
-    quadro(Math.sin(i / 40) * 1.2);
+    quadro(volta ? i / 38 : Math.sin(i / 40) * 1.2);
     A.sozinho(1 / 30);
   }
   for (i = 0; i < 300; i++) {
@@ -89,14 +89,17 @@ const joga = gente => {
   }
   return o;
 };
-for (const [nome, op, sentado] of [
-  ['chão visto em volta da mesa', {chao: true}, true],
-  ['com gente sentada do outro lado', {chao: true, gente: true}, true],
-  ['chão nunca visto', {chao: false}, true],
+// O jogo descobre sozinho que o primeiro plano é um tampo. Com o sensor de movimento (nos dois sinais) e sem ele
+for (const [nome, op] of [
+  ['chão visto em volta da mesa', {chao: true, sensor: 1}],
+  ['chão visto, sem sensor, olhando em volta', {chao: true, volta: true}],
+  ['com gente sentada do outro lado', {chao: true, gente: true, sensor: -1}],
+  ['chão nunca visto', {chao: false, sensor: -1}],
+  ['chão nunca visto, sem sensor', {chao: false}],
 ])
   test(`Sentado à mesa, ${nome}: inimigos do tamanho certo, fora do tampo`, async ({jogo}) => {
     test.setTimeout(120000);
-    const p = await entra(jogo, op, sentado), r = await p.evaluate(joga, !!op.gente);
+    const p = await entra(jogo, op), r = await p.evaluate(joga, op);
     console.log('mesa', nome, JSON.stringify(r));
     expect(r.k, 'escala, 1 é a certa').toBeGreaterThan(0.85);
     expect(r.k).toBeLessThan(1.15);
@@ -110,9 +113,23 @@ for (const [nome, op, sentado] of [
     if (op.chao) expect(r.atras / r.visto, 'do outro lado da mesa').toBeGreaterThan(0.3);
   });
 
+test('Sem sensor e sem olhar em volta, o jogo não sabe se é mesa ou varanda: ninguém aparece em cima do tampo', async ({jogo}) => {
+  test.setTimeout(120000);
+  const p = await entra(jogo, {chao: true}), n = await p.evaluate(() => {
+    let n = 0;
+    for (let i = 0; i < 30 * 40; i++) {
+      quadro(Math.sin(i / 40) * 1.2);
+      if (arena.cal === 'ler') arena.sozinho(1 / 30);
+      else arena.step(1 / 30);
+      n += arena.bots.filter(b => !b.off && !b.dead && !b.fora).length;
+    }
+    return n;
+  });
+  expect(n).toBe(0);
+});
 test('A mesa e a pessoa da frente cobrem o corpo do inimigo que está atrás', async ({jogo}) => {
   test.setTimeout(120000);
-  const p = await entra(jogo, {chao: true}, true);
+  const p = await entra(jogo, {chao: true, sensor: 1});
   await p.evaluate(() => {
     const A = arena;
     A.car.sel = 0;
@@ -183,7 +200,7 @@ function varre(monta, sentado = false) {
     const pts = [], pt = (x, y, z) => pts.push({x: x + (R() - 0.5) * 0.06, y: y + (R() - 0.5) * 0.05, z: z + (R() - 0.5) * 0.06});
     monta(pt, R);
     const f = createField();
-    f.sentado = sentado;
+    f.mesa = sentado;
     const x = (R() - 0.5) * 0.3, z = (R() - 0.5) * 0.3;
     for (let i = 0; i < 3; i++) f.update(pts, x, z);
     lugares.push(...f.places());
@@ -191,7 +208,7 @@ function varre(monta, sentado = false) {
   return lugares;
 }
 for (const sentado of [false, true])
-  test(`Ninguém do lado de fora: guarda-corpo, mureta, vidro largo e mezanino${sentado ? ', com a opção Sentado' : ''}`, () => {
+  test(`Ninguém do lado de fora: guarda-corpo, mureta, vidro largo e mezanino${sentado ? ', com mesa reconhecida' : ''}`, () => {
     const caixa = (pt, R, {w = 2.2, d = 6, h = 1.1, chaoFora = false, fundo = 6}) => {
       for (let i = 0; i < 260; i++) { pt(w / 2, R() * 2.2, d * (R() - 0.5)); pt(w * (R() - 0.5), R() * 2.2, -d / 2); pt(w * (R() - 0.5), R() * 2.2, d / 2); pt(-w / 2, R() * h, d * (R() - 0.5)); }
       for (let i = 0; i < 400; i++) pt(w * (R() - 0.5), 0, d * (R() - 0.5));
@@ -244,7 +261,7 @@ test('Terraço e quintal: a escala continua certa com o jardim lá embaixo ou a 
     await p.locator('#ar').click();
     await p.locator('#calok').waitFor();
     await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
-    if (sentado) await p.locator('#pose [data-pose="1"]').click();
+    if (sentado) await p.evaluate(m => (xrFalso.metro = m), alto / 1.4);
     const r = await p.evaluate(() => {
       const A = arena;
       let i = 0;

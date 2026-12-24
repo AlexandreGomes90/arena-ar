@@ -13,7 +13,8 @@ export const BAIXO = 1.35; // até esta altura, dá para ver por cima
 export function createField() {
   const queda = new Float32Array(N).fill(Infinity), // distância até o desnível, em cada direção
     free = new Float32Array(N),
-    seen = new Uint8Array(N);
+    seen = new Uint8Array(N),
+    antes = [0, 1, 2].map(() => new Float32Array(N)); // o que as três leituras anteriores disseram
   let cx = 0,
     cz = 0,
     bom = null,
@@ -23,7 +24,9 @@ export function createField() {
     free,
     seen,
     known: 0,
-    sentado: false, // a pessoa disse que está sentada à mesa
+    mesa: false, // há uma mesa de verdade na frente da pessoa, reconhecida pela câmera
+    segura: false, // ainda não se sabe se a superfície lida é chão ou tampo de mesa: ninguém entra
+    recuo: false, // há um piso mais baixo que pode ser o chão de verdade: fica longe dele
     gente: null, // diz se há uma pessoa reconhecida naquela direção
     ocupado: null, // diz se há um móvel baixo naquele ponto
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
@@ -96,6 +99,17 @@ export function createField() {
           fundo[k] = a[e][0];
           return clamp(a[i][0] - 0.3, 0, LONGE);
         });
+      // Leitura recente ainda tem poucos pontos da mureta e muitos do prédio de trás. Se o obstáculo baixo do lado continua aqui, mesmo com um ponto só, ele vale
+      for (const [k, b] of [...borda].entries()) {
+        if (!b) continue;
+        for (const lado of [1, N - 1]) {
+          const q = borda[(k + lado) % N];
+          if (!q || q[0] > b[0] - 0.5) continue;
+          if (s[(k + lado) % N].some(p => p[3] > BAIXO && Math.abs(p[0] - q[0]) < 0.4)) continue; // parede não precisa: tem ponto de sobra
+          const c = s[k].find(p => p[3] < BAIXO && p[0] < b[0] - 0.5 && Math.hypot(p[1] - q[1], p[2] - q[2]) < 0.35 + q[0] * W);
+          if (c) raw[k] = Math.min(raw[k], Math.max(0, c[0] - 0.3));
+        }
+      }
       // Porta de vidro: a câmera só marca as molduras e enxerga a sala de dentro. Vão de até 3 m entre dois obstáculos fecha na linha reta entre eles
       // Só é moldura se o que vem logo depois dela, para dentro do vão, estiver bem mais longe. Em parede contínua a distância cresce aos poucos
       const moldura = (k, passo, fim) => {
@@ -141,6 +155,23 @@ export function createField() {
           raw[i] = Math.min(raw[i], c.length ? Math.max(0, c[Math.floor((c.length - 1) * 0.7)] - 0.3) : 0);
           queda[i] = raw[i];
         } else queda[i] = Infinity;
+      if (f.recuo) {
+        const perto = queda.map((q, i) => (q < Infinity || queda[(i + 1) % N] < Infinity || queda[(i + N - 1) % N] < Infinity ? 1 : 0));
+        for (let i = 0; i < N; i++) if (perto[i]) raw[i] = queda[i] = 0;
+      }
+      if (f.segura) {
+        raw.fill(0);
+        bom = null;
+      }
+      // Fechar vale na hora. Abrir, só até onde uma das três leituras anteriores também chegou
+      for (let i = 0; i < N; i++) {
+        const r = raw[i];
+        if (fresh) antes[0][i] = antes[1][i] = antes[2][i] = 0;
+        else raw[i] = Math.min(r, Math.max(antes[0][i], antes[1][i], antes[2][i]));
+        antes[0][i] = antes[1][i];
+        antes[1][i] = antes[2][i];
+        antes[2][i] = r;
+      }
       // Setor sem pontos fica fechado: parede lisa não dá referência à câmera. Só um buraco isolado entre dois setores lidos é preenchido
       f.known = 0;
       for (let i = 0; i < N; i++) {
@@ -198,7 +229,7 @@ export function createField() {
       for (let k = 0; k < 2 * N; k++) {
         const r = cabe[k];
         if (r < p) continue;
-        const n = Math.ceil((r - p) / (f.sentado ? 0.6 : 1.3)),
+        const n = Math.ceil((r - p) / (f.mesa ? 0.6 : 1.3)),
           a = (k * W) / 2;
         for (let i = 0; i <= n; i++) {
           const d = n ? p + ((r - p) * i) / n : r;
@@ -212,7 +243,7 @@ export function createField() {
   };
   // Atrás de móvel baixo o inimigo só pode ficar com prova de que ali é o mesmo cômodo. Na dúvida, o móvel vale como parede:
   // guarda-corpo de varanda também é baixo, e um inimigo do lado de fora atrairia a pessoa para a borda
-  // Só para quem disse que está sentado à mesa. Em pé, todo móvel baixo é parede: visto de cima da mureta, o prédio do lado parece chão
+  // Só com uma mesa reconhecida na frente da pessoa. Sem ela, todo móvel baixo é parede: visto de cima da mureta, o prédio do lado parece chão
   // Atrás da mesa, ele só pisa onde a câmera viu chão naquele ponto: nada de deduzir pelo que há dos lados
   const depois = new Float32Array(N).fill(Infinity),
     chaoVisto = new Map(),
@@ -220,7 +251,7 @@ export function createField() {
   function mapeia(pts) {
     depois.fill(Infinity);
     chaoVisto.clear();
-    if (!f.sentado) return;
+    if (!f.mesa) return;
     for (const p of pts) {
       if (p.y > 1.6) continue;
       const k = casa(p.x, p.z),
@@ -243,7 +274,7 @@ export function createField() {
     return n >= 3;
   }
   function passar(raw, borda, baixos, piso, vala, meia, s) {
-    if (!f.sentado) return;
+    if (!f.mesa) return;
     const livre = k => baixos[k] && !vala[k] && !vala[(k + 1) % N] && !vala[(k + N - 1) % N],
       // Pessoa sentada do outro lado não é barreira. Pessoa na frente de um guarda-corpo é: ele continua dos lados dela
       deGente = k => f.gente && f.gente((k + 0.5) * W),

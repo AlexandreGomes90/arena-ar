@@ -1,13 +1,13 @@
 // Prepara tudo o que a placa de vídeo vai precisar antes da partida, e mede o desempenho
 import * as T from 'three';
 import {$, V} from './base.js?v=21';
-import {E, xr, bots, fx} from './estado.js?v=21';
+import {E, P, xr, bots, fx} from './estado.js?v=21';
 import {C, G} from './ajustes.js?v=21';
 import {R, scene, cam, sun, room} from './cena.js?v=21';
 import {fp} from './carga.js?v=21';
 import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=21';
 import {kit, ghostM} from './modelos.js?v=21';
-import {moveis} from './ambiente.js?v=21';
+import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=21';
 import {cartoes} from './pessoas.js?v=21';
 import {furos, locais} from './lugares.js?v=21';
 import {nadeBody} from './granadas.js?v=21';
@@ -177,7 +177,8 @@ export function mede(dt) {
     e.textContent =
       `${Math.round(med.n / med.t)} quadros/s, pior ${Math.round(med.pior * 1000)} ms\n` +
       `média ${Math.round(a.n / a.t)}, travadas ${a.travas}, pior ${Math.round(a.pior * 1000)} ms\n` +
-      `nitidez ${NITIDEZ[ritmo.nv]}, programas ${med.compilou}, pontos ${xr.pts.size}`;
+      `nitidez ${NITIDEZ[ritmo.nv]}, programas ${med.compilou}, pontos ${xr.pts.size}` +
+      (E.mode === 'ar' && xr.on && !E.duel ? `\n${campo.mesa ? 'mesa' : sabe.varanda ? 'beira' : campo.segura ? 'em dúvida' : 'chão'}, celular a ${(P.p.y * fita.metro) / regua.k ? ((P.p.y * fita.metro) / regua.k).toFixed(2) + ' m' : '? m'}, medidas ${fita.notas}` : '');
   }
   med.n = med.t = med.pior = med.travas = 0;
 }

@@ -1,7 +1,8 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
 import {createField, BAIXO} from '../campo.js?v=21';
-import {limpa, esquece, chaoLido, chaoFundo, cerca} from '../nuvem.js?v=21';
+import {limpa, esquece, chaoLido, chaoFundo, cerca, mesaPerto} from '../nuvem.js?v=21';
+import {createFita} from '../medida.js?v=21';
 import {$, V, clamp} from './base.js?v=21';
 import {E, P, xr, bots, things, liga} from './estado.js?v=21';
 import {C} from './ajustes.js?v=21';
@@ -13,7 +14,7 @@ export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
   aviso.t = E.time;
   say(
-    campo.perfil.lido
+    sabe.leu
       ? Math.hypot(P.p.x - campo.base[0], P.p.z - campo.base[1]) > 2
         ? 'Sem espaço livre aqui. Volte para onde você começou'
         : 'Lugar apertado. Fique perto de onde começou e gire devagar'
@@ -106,24 +107,36 @@ export const ambienteTexto = () => {
   const q = campo.perfil,
     m = v => v.toFixed(1).replace('.', ',');
   return q.tipo === 'fechado'
-    ? q.lido
+    ? sabe.leu
       ? 'Lugar apertado: os inimigos chegam quando houver espaço. Gire devagar, sem sair do lugar.'
       : 'Ainda não vi espaço livre: aponte para o chão e para os objetos em volta.'
     : `${{pequeno: 'Lugar pequeno', médio: 'Lugar médio', aberto: 'Área aberta'}[q.tipo]}: inimigos de ${m(q.perto)} a ${m(q.alcance)} m.`;
 };
 // Régua do rastreio. Ele não sabe o tamanho das coisas: mede tudo a partir da altura do celular no instante em que a câmera abre.
 // Quem abre com o celular baixo e depois ergue para jogar vê os inimigos encolhidos. Aqui a altura de jogo, durante a leitura, acerta a escala
-export const regua = {k: 1, chao: 0, y: [], t0: 0, mesa: 0};
-// Em pé ou sentado à mesa. Só a pessoa sabe: vista pela câmera, a mesa com o chão em volta é igual a uma varanda com o jardim embaixo.
-// Não fica guardado: quem jogou sentado ontem pode estar em pé hoje
-const SENTADO = 1.14, // altura do celular até o chão para quem joga sentado
+export const regua = {k: 1, chao: 0, y: [], t0: 0, mesa: 0, alvo: 1.4};
+// O que o jogo entendeu do lugar, sem perguntar: se a primeira superfície lida é o chão ou o tampo de uma mesa, e se há mesa na frente da pessoa.
+// Pela imagem, uma mesa com o chão em volta é igual a uma varanda com o jardim embaixo, só menor. Quem separa as duas é a fita métrica
+export const fita = createFita(),
+  sabe = {leu: false, chao: false, volta: false, mesa: 0, varanda: false, duvida: 0, desde: 0};
+const SENTADO = 1.14, // altura do celular até o chão para quem joga sentado, quando não há medida
   TAMPO = 0.74;
-export const postura = {sentado: false, escolheu: false, suspeita: false};
-export function senta(v) {
-  Object.assign(postura, {sentado: v, escolheu: true});
-  campo.sentado = v;
+export function zera() {
+  fita.reset();
+  Object.assign(regua, {k: 1, chao: 0, y: [], mesa: 0, mudou: false, negado: false, alvo: C.altura});
+  Object.assign(sabe, {leu: false, chao: false, volta: false, mesa: 0, varanda: false, duvida: 0, desde: 0});
+  campo.mesa = campo.segura = campo.recuo = false;
+}
+// Altura do celular acima da superfície lida, no meio dos últimos quadros, em unidades do rastreio
+const alturaLida = () => {
+  const l = regua.y.slice(-90).sort((a, b) => a - b);
+  return l.length < 20 ? 0 : l[l.length >> 1] - regua.chao / regua.k;
+};
+function alvo(v) {
+  v = clamp(v, 1, C.altura);
+  if (Math.abs(v / regua.alvo - 1) < 0.08) return;
+  regua.alvo = v;
   regua.t0 = performance.now(); // a escala volta a se acertar por alguns segundos
-  if (!v) sobe();
   regua.mudou = true;
 }
 // Desce o chão do tampo da mesa para o lugar certo
@@ -138,33 +151,86 @@ function sobe() {
   if (!regua.mesa) return;
   desce(regua.mesa * P.p.y);
   regua.mesa = 0;
+  regua.negado = regua.mudou = true;
+  campo.mesa = false;
+  sabe.mesa = 0;
+  regua.alvo = C.altura;
+  regua.t0 = performance.now();
 }
-function tampo() {
-  const h = P.p.y;
-  if (regua.mesa) {
-    // Continuou lendo, e o "tampo" cerca a pessoa por todos os lados: era o chão. Desfaz e não tenta mais
-    if (cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8 || tampoAcima(regua.mesa * h, h * (1 - regua.mesa))) {
-      sobe();
-      regua.negado = true;
-      regua.mudou = true;
-    }
-    return;
-  }
-  if (regua.negado || cerca(xr.pts, P.p, 0, 0.12 * h) >= 8 || tampoAcima(0, h)) return;
-  const y = chaoFundo(xr.pts, P.p);
-  postura.suspeita = y !== null;
-  if (!postura.sentado) return;
-  let d = y;
-  if (d === null && xr.pts.size >= 150) {
-    // Chão nunca visto. Se o tampo passou por chão, as paredes ficam altas demais, e isso em mais de uma direção
-    const alto = new Set();
-    for (const p of xr.pts.values())
-      if ((p.y / h) * SENTADO > 3.3 && Math.hypot(p.x - P.p.x, p.z - P.p.z) < 14 * h) alto.add(Math.round(Math.atan2(p.x - P.p.x, p.z - P.p.z) * 1.9));
-    if (alto.size >= 3 && tampoVisto(h)) d = -h * (TAMPO / (SENTADO - TAMPO));
-  }
-  if (d === null) return;
+function desceMesa(d, metro) {
   desce(d);
   regua.mesa = -d / P.p.y; // altura do tampo, como parte da altura do celular
+  sabe.mesa = 6;
+  sabe.duvida = 0;
+  campo.mesa = true;
+  campo.segura = campo.recuo = false;
+  regua.t0 = performance.now();
+  regua.mudou = true;
+  alvo(metro ? P.p.y * metro : TAMPO / regua.mesa);
+}
+function entende() {
+  const h = P.p.y,
+    metro = fita.le() / regua.k, // metros por unidade de agora; 0 sem medida
+    real = h * metro;
+  if (!(h > 0.1)) return;
+  if (regua.mesa) {
+    // Continuou lendo, e o "tampo" cerca a pessoa por todos os lados, ou está alto demais do chão: era o chão. Desfaz e não tenta mais
+    if (real > 1.9) sabe.varanda = true;
+    if (real > 1.9 || cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8 || tampoAcima(regua.mesa * h, h * (1 - regua.mesa))) sobe();
+    return;
+  }
+  // Uma vez visto em volta da pessoa toda, é chão até o fim: esquecer pontos não traz a dúvida de volta
+  sabe.chao = sabe.volta || !!regua.negado || real > 1.05 || tampoAcima(0, h);
+  if (!sabe.volta && cerca(xr.pts, P.p, 0, 0.12 * h) >= 8) sabe.chao = sabe.volta = true;
+  let duvida = 0;
+  const y = sabe.chao && !metro ? null : chaoFundo(xr.pts, P.p, !!metro);
+  if (y !== null && metro && -y * metro > 1.2) sabe.varanda = true;
+  if (!sabe.chao) {
+    if (y !== null) {
+      // Mesa: o piso de baixo fica a uns 74 cm. Varanda: a mais de 2 m. Sem medida, só vale se ele cerca a pessoa,
+      // porque atrás de quem está na varanda há sempre a casa
+      if (metro ? -y * metro < 1.2 && real < 0.95 : cerca(xr.pts, P.p, y, 0.12 * h) >= 10) return desceMesa(y, metro);
+      if (!metro) duvida = 1;
+    } else if (xr.pts.size >= 150 && tampoVisto(h)) {
+      if (metro) {
+        if (real < 0.72) return desceMesa(-TAMPO / metro, metro);
+      } else {
+        // Chão nunca visto. Se o tampo passou por chão, as paredes ficam altas demais, e isso em mais de uma direção
+        const alto = new Set(),
+          visto = new Set();
+        for (const p of xr.pts.values()) {
+          const a = Math.round(Math.atan2(p.x - P.p.x, p.z - P.p.z) * 1.9);
+          visto.add(a);
+          if ((p.y / h) * SENTADO > 3.3 && Math.hypot(p.x - P.p.x, p.z - P.p.z) < 14 * h) alto.add(a);
+        }
+        if (alto.size >= 3) {
+          if (visto.size >= 9) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
+          duvida = 2;
+        }
+      }
+    }
+  }
+  // Na dúvida, ninguém entra por alguns segundos. Se ela não passar, vale o lado seguro: piso mais baixo é beira, e ninguém chega perto
+  const now = performance.now();
+  if (!duvida) sabe.desde = 0;
+  else if (!sabe.desde) sabe.desde = now;
+  const demora = duvida && now - sabe.desde > 7000;
+  if (demora && duvida === 2) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
+  sabe.duvida = duvida;
+  campo.segura = !!duvida && !demora;
+  campo.recuo = duvida === 1 || (sabe.varanda && !sabe.chao);
+  // Com o chão no lugar, procura uma mesa na frente da pessoa: só assim o inimigo pode ficar atrás de móvel baixo
+  const t = duvida ? 0 : mesaPerto(xr.pts, P.p);
+  sabe.mesa = clamp(sabe.mesa + (t ? 1 : -1), 0, 6);
+  if (campo.mesa ? !sabe.mesa : sabe.mesa >= 2) {
+    campo.mesa = !campo.mesa;
+    if (campo.mesa && !metro) alvo((TAMPO * h) / t);
+  }
+  // Quem joga em uma cadeira, sem mesa: a medida em metros diz a altura
+  if (metro && !duvida && (E.cal === 'ler' || now - regua.t0 < 15000)) {
+    const r = alturaLida() * fita.metro;
+    if (r > 0.8) alvo(r < 0.88 * C.altura ? r : C.altura);
+  }
 }
 // Há um tampo acima desta altura, mais ou menos onde fica o de uma mesa? Então o que está embaixo é o chão, e não o tampo
 function tampoAcima(base, h) {
@@ -181,10 +247,9 @@ function tampoVisto(h) {
   }
   return perto >= 25 && longe < perto * 0.6;
 }
-const alturaAlvo = () => (postura.sentado ? SENTADO : C.altura);
 export function acerta(final) {
   const r = regua;
-  if (E.cal === 'ler' || r.mesa || performance.now() - r.t0 < 15000) tampo();
+  entende();
   // Chão fora do zero: corrige aos poucos
   const c = chaoLido(xr.pts);
   if (c !== null && Math.abs(c) < 0.6 && Math.abs(c) > 0.03) {
@@ -197,10 +262,9 @@ export function acerta(final) {
   // abaixar não conta, para quem se agacha não mudar o tamanho de tudo. O que está em campo muda junto e continua no mesmo ponto da tela
   const tarde = E.cal !== 'ler' && !final;
   if (tarde && performance.now() - r.t0 > 15000) return;
-  const l = r.y.slice(-90).sort((a, b) => a - b),
-    alto = l[l.length >> 1] - r.chao / r.k;
-  if (l.length < 20 || !(alto > 0.3)) return;
-  let k = clamp(alturaAlvo() / alto, 0.12, 2.2);
+  const alto = alturaLida();
+  if (!(alto > 0.3)) return;
+  let k = clamp(r.alvo / alto, 0.12, 2.2);
   if (Math.abs(k - 1) < 0.06) k = 1;
   const m = k / r.k;
   if (tarde && !r.mudou ? m > 0.92 : Math.abs(m - 1) < 0.03) return;
@@ -240,7 +304,7 @@ export function readEnv(force) {
   const pts = limpa(xr.pts, P.p, limpou);
   // Alguns segundos sem espaço: esquece o que está perto e lê de novo
   if (campo.perfil.limite || E.cal === 'ler') vazio = now;
-  else if (now - vazio > 3500) {
+  else if (now - vazio > 2600) {
     esquece(xr.pts, P.p, now - 4000);
     vazio = now;
   }
@@ -253,6 +317,7 @@ export function readEnv(force) {
     );
   mobilia(pts);
   campo.update(pts, P.p.x, P.p.z);
+  if (campo.perfil.lido) sabe.leu = true; // reler o lugar não apaga o que já se soube dele
   E.WP = campo.places();
   Object.assign(L, {x0: -30, x1: 30, z0: -30, z1: 30});
   if (anel) {
@@ -276,11 +341,11 @@ export function readEnv(force) {
         ? luz.m < 0.13
           ? 'Está escuro demais para a câmera se localizar. Acenda uma luz.'
           : 'Procurando referências. Mova o celular devagar de um lado para o outro.'
-        : postura.suspeita && !postura.escolheu
-          ? 'Está sentado à mesa? Então toque em “Sentado à mesa”, para os inimigos não aparecerem em cima dela.'
-          : campo.perfil.limite || campo.perfil.lido
+        : campo.segura
+          ? 'Entendendo o lugar. Passe a câmera também pelo chão em volta de você.'
+          : campo.perfil.limite || sabe.leu
           ? ambienteTexto() + ' Fique longe de rua, escada e piscina.'
-          : 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
+          : 'Segure o celular na altura de jogo. Fique longe de rua, escada e piscina.';
 }
 // Móveis baixos lidos pela câmera: viram blocos invisíveis que cobrem o corpo do inimigo, seguram tiro e servem de abrigo.
 // Cada casa do chão ganha confiança aos poucos e perde aos poucos, para nada piscar
@@ -302,8 +367,8 @@ export function semMoveis() {
   moveis.forEach(m => (m.visible = false));
 }
 function mobilia(pts) {
-  // Em pé ninguém fica atrás de móvel, e o bloco só atrapalharia: segurava tiro à toa e empurrava o inimigo para fora da mureta
-  if (!campo.sentado) {
+  // Sem mesa ninguém fica atrás de móvel, e o bloco só atrapalharia: segurava tiro à toa e empurrava o inimigo para fora da mureta
+  if (!campo.mesa) {
     B.length = 0;
     semMoveis();
     return;

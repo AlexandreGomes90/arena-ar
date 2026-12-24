@@ -5,7 +5,7 @@ import {pontos, sala, sorteio} from './raios.js';
 const modulo = f => import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../' + f, import.meta.url), 'utf8')));
 const {createField} = await modulo('campo.js'), nuvem = await modulo('nuvem.js');
 const mesa = [-0.7, 0.68, -1.15, 0.7, 0.74, -0.35];
-const lugares = (p, olho = [0, 0], f = createField()) => { f.sentado = true; for (let i = 0; i < 3; i++) f.update(p, ...olho); return f.places(); };
+const lugares = (p, olho = [0, 0], f = createField()) => { f.mesa = true; for (let i = 0; i < 3; i++) f.update(p, ...olho); return f.places(); };
 
 test('2. Porta de vidro de 5 m com mesa na frente: ninguém além do vidro', () => {
   const R = sorteio(77), z = -2.2, w = 5.4, larg = 5;

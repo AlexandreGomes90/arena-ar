@@ -16,7 +16,7 @@ import {net} from './rede.js?v=21';
 import {ori, inHand, olho, openEye, found, boxHit} from './reconhecimento.js?v=21';
 import {hurtMe, hurtBot} from './dano.js?v=21';
 import {pick, shoot, reload} from './armas.js?v=21';
-import {luz, campo, readEnv, aviso, regua, moveis, postura, senta} from './ambiente.js?v=21';
+import {luz, campo, readEnv, aviso, regua, moveis, sabe, fita} from './ambiente.js?v=21';
 import {cartoes, pessoas, fotografa} from './pessoas.js?v=21';
 import {boom, target, launch, use} from './granadas.js?v=21';
 import {wake, call, ai} from './inimigos.js?v=21';
@@ -261,8 +261,8 @@ window.arena = {
   regua,
   sozinho,
   moveis,
-  postura,
-  senta,
+  sabe,
+  fita,
   cartoes,
   pessoas,
   fotografa,

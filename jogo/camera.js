@@ -7,13 +7,14 @@ import {fp} from './carga.js?v=21';
 import {locais} from './lugares.js?v=21';
 import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=21';
 import {ve} from '../nuvem.js?v=21';
-import {luz, regua} from './ambiente.js?v=21';
+import {luz, regua, fita} from './ambiente.js?v=21';
 
 const step0 = {g: 9.8, e: 0};
 // Passos: energia do balanço do aparelho, para a arma acompanhar quem anda
 addEventListener('devicemotion', e => {
   const a = e.accelerationIncludingGravity;
   if (!a || a.x === null) return;
+  if (xr.on) fita.sente(performance.now(), e.acceleration, a, (screen.orientation ? screen.orientation.angle : window.orientation) || 0);
   const m = Math.hypot(a.x, a.y, a.z);
   step0.g += (m - step0.g) * 0.04;
   step0.e += ((m - step0.g) ** 2 - step0.e) * 0.05;
@@ -201,6 +202,7 @@ export async function startXR() {
               regua.y.push(y.position.y);
               if (regua.y.length > 240) regua.y.splice(0, 120);
             }
+            if (y.trackingStatus !== 'LIMITED') fita.olha(performance.now(), y.position, y.rotation);
             cam.position.copy(y.position).multiplyScalar(regua.k);
             cam.position.y -= regua.chao;
             cam.quaternion.copy(y.rotation);
