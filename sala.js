@@ -7,21 +7,33 @@ window.Sala = function ({code, host, onState, onStatus}) {
     'wss://public:public@public.cloud.shiftr.io',
   ];
   const ICE = window.SALA_ICE || [{urls: 'stun:stun.l.google.com:19302'}];
-  const sid = [...crypto.getRandomValues(new Uint8Array(8))]
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+  // O nome deste celular na sala sobrevive a recarregar a página: sem isso, ele encontraria a própria vaga ocupada
+  const gaveta = 'arena-sala-' + code + (host ? 'h' : 'g'),
+    guarda = f => {
+      try {
+        return f(sessionStorage);
+      } catch (e) {
+        return null;
+      }
+    },
+    sid =
+      guarda(g => g.getItem(gaveta)) ||
+      [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, '0')).join('');
+  guarda(g => g.setItem(gaveta, sid));
   const enc = new TextEncoder(),
     dec = new TextDecoder();
   let key,
     topic,
     clients = [],
     closed = false,
-    seq = 0,
+    seq = Date.now(), // sempre maior do que antes de recarregar
+    vazia = 0, // desde quando a vaga está guardada sem ninguém
     foe = null,
     last = 0,
     seen = 0,
-    fullSince = 0,
-    mine = {},
+    fullAt = 0,
+    paired = false,
+    mine = null,
     sentAt = 0;
   let pc = null,
     dc = null,
@@ -30,16 +42,19 @@ window.Sala = function ({code, host, onState, onStatus}) {
     viaDirect = 0;
   const me = host ? 'h' : 'g',
     other = host ? 'g' : 'h';
-  const online = () => clients.some(c => c.connected),
+  // O WebSocket pode fechar antes de o MQTT receber o evento de desconexão.
+  const connected = c => c.connected && (!c.stream?.socket || c.stream.socket.readyState === WebSocket.OPEN),
+    online = () => clients.some(connected),
     direct = () => !!dc && dc.readyState === 'open';
   const status = () => {
     if (!closed)
       onStatus({
         online: online(),
-        foe: !!foe,
+        foe: !!last,
+        waiting: !!foe && !last,
         direct: direct() && Date.now() - viaDirect < 3000,
-        servers: clients.filter(c => c.connected).map(c => c.nome),
-        full: !!fullSince && Date.now() - fullSince > 6000,
+        servers: clients.filter(connected).map(c => c.nome),
+        full: !!fullAt && Date.now() - fullAt < 12000,
       });
   };
 
@@ -87,11 +102,12 @@ window.Sala = function ({code, host, onState, onStatus}) {
       body = new Uint8Array(
         await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, enc.encode(JSON.stringify(o))),
       );
+    if (closed && !o.bye) return;
     const out = new Uint8Array(12 + body.length);
     out.set(iv);
     out.set(body, 12);
     for (const c of clients)
-      if (c.connected) c.publish(topic + me, mqtt.Buffer ? mqtt.Buffer.from(out) : out, {qos: 0});
+      if (connected(c)) c.publish(topic + me, mqtt.Buffer ? mqtt.Buffer.from(out) : out, {qos: 0});
   }
   async function receive(m) {
     if (closed || m.length > 20000) return;
@@ -106,35 +122,47 @@ window.Sala = function ({code, host, onState, onStatus}) {
     } catch (e) {}
   }
   const wrap = () => ({s: sid, n: ++seq, to: foe, d: mine});
+  const left = new Set();
   function handle(o, isDirect) {
-    if (closed || !o || typeof o.s !== 'string' || typeof o.n !== 'number') return;
+    if (closed || !o || typeof o.s !== 'string' || !o.s || left.has(o.s) || typeof o.n !== 'number') return;
     const now = Date.now();
-    if (o.s !== foe) {
-      if (foe && now - last < 6000) return; // sala ocupada
-      if (!host && o.to && o.to !== sid) {
-        fullSince = fullSince || now;
-        return status();
-      }
-      if (host && o.to && o.to !== sid) return; // está preso a outra sessão, espera ele desistir
-      drop();
-      foe = o.s;
-      seen = 0;
-      fullSince = 0;
+    if (foe && o.s !== foe) return;
+    // Só quem criou escolhe o par. Um anúncio sem destinatário não confirma a entrada.
+    if (!host && o.to !== sid) {
+      if (o.to && !foe) fullAt = now;
+      return status();
     }
+    if (host && o.to && o.to !== sid) return;
     if (o.n <= seen) return; // repetida pelo outro servidor
+    if (o.bye) {
+      if (o.s !== foe || o.to !== sid) return;
+      left.add(o.s);
+      drop();
+      onState(null);
+      return status();
+    }
+    const first = !foe;
+    foe = o.s;
+    if (o.to === sid) paired = true;
+    fullAt = 0;
     seen = o.n;
     last = now;
+    if (first && mine) publish(wrap());
     if (isDirect) viaDirect = now;
     if (o.sig) return signal(o.sig);
     if (o.d && typeof o.d === 'object') onState(o.d);
     status();
   }
-  function drop() {
+  function drop(reserve = false) {
     if (dc) dc.onclose = null;
     if (pc) pc.close();
     pc = dc = null;
-    foe = null;
-    tried = 0;
+    if (!reserve) {
+      foe = null;
+      paired = false;
+      seen = 0;
+    }
+    last = tried = viaDirect = 0;
   }
   const useDc = c => {
     dc = c;
@@ -202,12 +230,17 @@ window.Sala = function ({code, host, onState, onStatus}) {
     }
   }
   const timer = setInterval(() => {
-    if (foe && Date.now() - last > 8000) {
-      drop();
+    if (last && Date.now() - last > 8000) {
+      // Tela bloqueada interrompe o canal, mas a vaga confirmada continua sendo do mesmo celular.
+      drop(host && paired);
+      vazia = Date.now();
       onState(null);
     }
-    if (fullSince && Date.now() - fullSince > 12000) fullSince = 0;
-    if (host && foe && !direct() && Date.now() - tried > 12000) offer();
+    // Fechou de vez, sem se despedir: a vaga não pode ficar presa para sempre
+    if (foe && !last && Date.now() - vazia > 45000) drop();
+    // A sala continua respondendo mesmo se a renderização parar por alguns quadros.
+    if (mine && !document.hidden && Date.now() - sentAt >= 700) send(mine);
+    if (host && last && !direct() && Date.now() - tried > 12000) offer();
     status();
   }, 700);
   let hid = 0;
@@ -220,11 +253,22 @@ window.Sala = function ({code, host, onState, onStatus}) {
   return {
     send,
     close() {
+      if (closed) return;
+      guarda(g => g.removeItem(gaveta));
+      const msg = foe && {s: sid, n: ++seq, to: foe, bye: true};
+      if (msg && direct()) {
+        try {
+          dc.send(JSON.stringify(msg));
+        } catch (e) {}
+      }
+      const bye = msg && publish(msg);
       closed = true;
       clearInterval(timer);
       document.removeEventListener('visibilitychange', vis);
       drop();
-      clients.forEach(c => c.end(true));
+      const finish = () => clients.forEach(c => c.end(!connected(c)));
+      if (bye) bye.then(finish, finish);
+      else finish();
     },
   };
 };

@@ -1,5 +1,7 @@
 // Um contra um: duas páginas, sala por código, servidor MQTT local. O rival visto pela câmera é um retângulo desenhado pelo teste
 import {test, expect} from './apoio.js';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 
 async function camera(p) {
   // Sensor de movimento falso: celular em pé, com o tremor de quem segura na mão
@@ -79,4 +81,107 @@ test('Trocar de arma no um contra um: deslize rápido só abre a roda, toque com
   expect(await p.locator('#arms g[data-g]').count()).toBe(5); await expect(roda).not.toContainText('Lançador');
   const t = await p.locator('#arms g[data-g="1"]').boundingBox(); await p.mouse.click(t.x + t.width / 2, t.y + t.height / 2);
   await expect(roda).toBeHidden(); expect(await p.evaluate(() => arena.cur)).toBe(1);
+});
+
+// Mesmo código da sala e mensagens reais. O teste controla o relógio e a entrega do MQTT.
+const fonte = readFileSync(new URL('../sala.js', import.meta.url), 'utf8');
+async function celular(host = false, gaveta = {}, agora = 100000) {
+  const fila = [], eventos = {}, janela = {SALA_URLS: ['ws://localhost']};
+  const c = {agora, recebido: null};
+  const cliente = {
+    connected: true,
+    on: (nome, f) => { eventos[nome] = f; },
+    subscribe() {}, end() {},
+    publish: (_, m) => fila.push(m),
+  };
+  runInNewContext(fonte, {
+    sessionStorage: {getItem: k => gaveta[k] ?? null, setItem: (k, v) => (gaveta[k] = v), removeItem: k => delete gaveta[k]},
+    window: janela, crypto, TextEncoder, TextDecoder, URL,
+    document: {addEventListener() {}, removeEventListener() {}},
+    mqtt: {connect: () => cliente}, Date: {now: () => c.agora},
+    setInterval: f => { c.pulso = f; }, clearInterval() {},
+  });
+  c.sala = janela.Sala({
+    code: '123456', host,
+    onState: d => { c.recebido = d; },
+    onStatus: s => { c.estado = s; },
+  });
+  await expect.poll(() => !!eventos.connect).toBe(true);
+  eventos.connect();
+  c.entrega = async (...destinos) => {
+    await expect.poll(() => fila.length).toBeGreaterThan(0);
+    const m = fila.shift();
+    for (const d of destinos) await d.recebe(m);
+  };
+  c.recebe = m => eventos.message('', m);
+  return c;
+}
+
+test('Anúncio sem destinatário não confirma nenhum convidado', async () => {
+  const [a, b, c] = await Promise.all([celular(true), celular(), celular()]);
+  a.sala.send({nome: 'Ana'});
+  await a.entrega(b, c);
+  for (const p of [b, c]) expect(p.estado.foe).toBe(false);
+});
+
+test('Terceiro não toma a vaga entre 6 e 8 segundos de silêncio', async () => {
+  const [a, b, c] = await Promise.all([celular(true), celular(), celular()]);
+  b.sala.send({nome: 'Bia'});
+  await b.entrega(a);
+  a.agora += 6500;
+  c.sala.send({nome: 'Caio'});
+  await c.entrega(a);
+  expect(a.recebido.nome).toBe('Bia');
+});
+
+test('Bloqueio da tela conserva o par e sair da sala libera a vaga', async () => {
+  const [a, b, c] = await Promise.all([celular(true), celular(), celular()]);
+  b.sala.send({nome: 'Bia'});
+  await b.entrega(a);
+  a.sala.send({nome: 'Ana'});
+  await a.entrega(b, c);
+  await b.entrega(a); // confirmação de Bia
+  expect(c.estado.full).toBe(true);
+  a.agora += 9500;
+  a.pulso();
+  expect(a.recebido).toBeNull();
+  c.agora = a.agora;
+  c.sala.send({nome: 'Caio'});
+  await c.entrega(a);
+  expect(a.recebido).toBeNull();
+  await a.entrega(b, c);
+  expect(c.recebido).toBeNull();
+  b.agora = a.agora;
+  b.sala.send({nome: 'Bia'});
+  await b.entrega(a);
+  expect(a.recebido.nome).toBe('Bia');
+  b.sala.close();
+  await b.entrega(a);
+  expect(a.estado.foe).toBe(false);
+  c.agora += 1000;
+  c.sala.send({nome: 'Caio'});
+  await c.entrega(a);
+  expect(a.recebido.nome).toBe('Caio');
+});
+
+// Fechar de repente, sem despedida: o Safari recarrega a página sozinho quando falta memória
+test('Quem recarrega a página volta na hora, e quem some de vez libera a vaga em menos de um minuto', async () => {
+  const gaveta = {}, [a, b, c] = await Promise.all([celular(true), celular(false, gaveta), celular()]);
+  b.sala.send({nome: 'Bia'}); await b.entrega(a);
+  a.sala.send({nome: 'Ana'}); await a.entrega(b, c);
+  await b.entrega(a);
+  // Recarregou: página nova, mesma gaveta
+  a.agora += 3000;
+  const b2 = await celular(false, gaveta, a.agora);
+
+  b2.sala.send({nome: 'Bia 2'}); await b2.entrega(a);
+  expect(a.recebido.nome).toBe('Bia 2');
+  // Sumiu de vez
+  a.agora += 9000; a.pulso();
+  expect(a.recebido).toBeNull();
+  c.agora = a.agora; c.sala.send({nome: 'Caio'}); await c.entrega(a);
+  expect(a.recebido, 'a vaga ainda está guardada').toBeNull();
+  a.agora += 46000; a.pulso();
+  c.agora = a.agora; c.sala.send({nome: 'Caio'}); await c.entrega(a);
+  expect(a.recebido.nome).toBe('Caio');
 });

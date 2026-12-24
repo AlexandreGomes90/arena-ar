@@ -75,7 +75,7 @@ const lobby = () => {
   $('sala').hidden = $('lob').hidden = !E.duel;
   $('sala').firstElementChild.hidden = !!sala.code;
   $('sai').hidden = !sala.code;
-  $('inv').hidden = !sala.host || !sala.up || !!o.length;
+  $('inv').hidden = !sala.host || !sala.up || sala.waiting || !!o.length;
   const espera = Date.now() - sala.at;
   $('lob').textContent =
     sala.msg ||
@@ -87,7 +87,7 @@ const lobby = () => {
           : 'Conectando ao servidor.'
         : !o.length
           ? sala.host
-            ? 'Sala ' + sala.code + '. Esperando o outro celular.'
+            ? 'Sala ' + sala.code + (sala.waiting ? '. Esperando o rival voltar.' : '. Esperando o outro celular.')
             : sala.full
               ? 'A sala ' + sala.code + ' já tem dois jogadores.'
               : 'Procurando a sala ' +
@@ -253,6 +253,7 @@ export const sala = {
   mine: {},
   other: null,
   full: false,
+  waiting: false,
   at: 0,
   direct: false,
 };
@@ -274,6 +275,7 @@ function leave(m) {
     link: null,
     other: null,
     full: false,
+    waiting: false,
     direct: false,
     msg: m || '',
   });
@@ -298,19 +300,21 @@ export function enter(code, host) {
     code,
     host,
     onState: d => {
-      if (sala.link !== l && sala.link) return;
+      if (sala.link !== l) return;
       sala.other = d;
       upd();
     },
     onStatus: x => {
-      if (sala.code !== code) return;
+      if (sala.link !== l) return;
       if (x.error) return leave('A conexão não abriu neste navegador. Use o Safari ou o Chrome.');
       sala.up = x.online;
       sala.full = x.full;
+      sala.waiting = x.waiting;
       sala.direct = x.direct;
       lobby();
     },
   }));
+  l.send(sala.mine); // a primeira presença não depende do próximo quadro 3D
   lobby();
 }
 const novo = () => String((crypto.getRandomValues(new Uint32Array(1))[0] % 900000) + 100000);

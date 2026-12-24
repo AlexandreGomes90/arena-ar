@@ -181,7 +181,12 @@ function termina(como) {
   E.firing = false;
   envia();
   // Espera os últimos pontos chegarem antes de mostrar o resultado
-  setTimeout(() => turma.jogo === j && E.turma && E.run && resultado(), 1300);
+  setTimeout(() => {
+    if (turma.jogo !== j) return;
+    // Quem entrou no fim pode ainda estar preparando a tela. O próximo pulso tenta de novo.
+    j.resultadoPendente = true;
+    tela();
+  }, 1300);
 }
 function resultado(refaz) {
   const j = turma.jogo,
@@ -375,6 +380,10 @@ function tela() {
   const v = vivos(),
     on = !!E.turma,
     j = turma.jogo;
+  if (on && E.run && E.cal === null && j?.resultadoPendente) {
+    j.resultadoPendente = false;
+    resultado();
+  }
   $('turma').hidden = !on;
   $('tfora').hidden = !!turma.codigo;
   $('tdentro').hidden = !turma.codigo;

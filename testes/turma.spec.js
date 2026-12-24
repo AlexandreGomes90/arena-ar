@@ -45,6 +45,23 @@ test('Quem criou sai no meio: a partida continua, e quem chega tarde entra no te
   await acaba(c); for (const p of [b, c, d]) await expect(p.locator('#fim ol')).toBeVisible();
   await c.locator('#fim button').first().click(); for (const p of [b, c, d]) await jogando(p); // qualquer um recomeça
 });
+test('Resultado recebido antes de abrir a tela do jogo aparece uma vez', async ({jogo}) => {
+  const [[a, b]] = await grupo(jogo, ['Ana', 'Bia']);
+  await joga([a]);
+  await a.locator('#tcomeca').click();
+  await jogando(b);
+  // O relógio do grupo já corre, mas Bia ainda está no menu. Ela recebe o fim antes de Ana.
+  await acaba(b);
+  await expect(a.locator('#fim ol')).toBeVisible();
+  await expect(b.locator('#hud')).toBeHidden();
+  await b.locator('#go').click();
+  await expect(b.locator('#fim ol')).toBeVisible();
+  await b.locator('#fim button').last().click();
+  await expect(b.locator('#ttroca')).toBeVisible();
+  await b.locator('#ttroca').click();
+  await expect(a.locator('#tjuntos')).toHaveAttribute('aria-pressed', 'true');
+  await expect(b.locator('#fim')).toBeHidden();
+});
 // Tela bloqueada: página escondida, sem rede e com o JavaScript parado
 const dorme = p => p.evaluate(() => { window.dorme = true; Object.defineProperty(document, 'hidden', {configurable: true, get: () => window.dorme}); document.dispatchEvent(new Event('visibilitychange')); });
 const acorda = p => p.evaluate(() => { window.dorme = false; document.dispatchEvent(new Event('visibilitychange')); });
