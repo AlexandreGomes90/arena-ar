@@ -24,7 +24,9 @@ test('Cabeça derruba com um ou dois tiros; tronco pede mais, e perna pede mais 
       b.g.position.set(0, 0, -4);
       b.g.rotation.y = Math.PI;
       for (let i = 0; i < 30; i++) b.g.step(1 / 30, 0, {low});
-      for (let n = 1; n < 30; n++) {
+      let n = 0; // só conta tiro que pegou: a SMG espalha
+      for (let i = 0; i < 60; i++) {
+        const hp = b.hp;
         const [, de, ate] = b.g.corpo().find(q => q[0] === parte), alvo = new V3().addVectors(de, ate).multiplyScalar(0.5);
         A.cam.position.copy(A.P.p);
         A.cam.lookAt(alvo);
@@ -35,6 +37,7 @@ test('Cabeça derruba com um ou dois tiros; tronco pede mais, e perna pede mais 
         A.P.cool = 0;
         A.P.rel = 0;
         A.shoot();
+        if (b.hp < hp) n++;
         if (b.dead) return n;
       }
       return 99;
@@ -47,7 +50,7 @@ test('Cabeça derruba com um ou dois tiros; tronco pede mais, e perna pede mais 
   console.log('tiros até cair: cabeça, tronco, perna', JSON.stringify(r));
   expect(r.rifle[0]).toBe(1);
   expect(r.pistola[0]).toBe(1);
-  expect(r.smg[0]).toBeLessThanOrEqual(2);
+  expect(r.smg[0], 'dois na cabeça bastam; a SMG espalha, e um deles pode pegar no corpo').toBeLessThanOrEqual(3);
   expect(r.agachado, 'agachado, a cabeça desce e o tiro acompanha').toBe(1);
   for (const n of ['pistola', 'smg', 'rifle']) {
     expect(r[n][1], n + ' no tronco').toBeGreaterThan(r[n][0]);

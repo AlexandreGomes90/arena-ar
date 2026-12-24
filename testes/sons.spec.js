@@ -33,7 +33,7 @@ test('Tiro, cápsula, recarga, passos, acerto e explosão usam as gravações', 
     const mira = (b, y) => { const d = {x: b.p.x - P.p.x, y: y - P.p.y, z: b.p.z - P.p.z}; P.yaw = Math.atan2(-d.x, -d.z); P.pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld(); };
     for (let i = 0; i < 600; i++) { P.hp = 100; g.vozes = 0; A.step(1 / 40); }
     const passos = g.tocados.passo || 0, inimigo = g.tocados.rifle || g.tocados.smg || 0;
-    const b = A.bots.find(b => !b.off && !b.dead), tiro = y => { g.vozes = 0; b.p.set(P.p.x, 0, P.p.z - 1.6); A.B.length = 0; b.hp = b.max = 1e4; P.cool = P.rel = 0; P.trig = true; mira(b, y); A.pick(0); P.cool = 0; A.mags[0] = 9; A.shoot(); };
+    const b = A.bots.find(b => !b.off && !b.dead), tiro = y => { g.vozes = 0; b.p.set(P.p.x, 0, P.p.z - 1.6); b.g.position.copy(b.p); A.B.length = 0; b.hp = b.max = 1e4; P.cool = P.rel = 0; P.trig = true; mira(b, y); A.pick(0); P.cool = 0; A.mags[0] = 9; A.shoot(); };
     tiro(1.1); const corpo = g.tocados.corpo || 0; tiro(1.68); const cabeca = g.tocados.cabeca || 0;
     g.vozes = 0; A.boom(P.p.clone().setY(.3), 0, 1, 'ex');
     P.cool = P.rel = 0; A.mags[0] = 1; P.trig = true; A.shoot(); await new Promise(q => setTimeout(q, 1100));
