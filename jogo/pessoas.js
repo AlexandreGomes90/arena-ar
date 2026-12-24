@@ -65,6 +65,7 @@ liga.pessoas = ({cobre}) => {
     vista.push({a: L, m: Math.atan((x1 - x0) / ex), at: agora});
     c.at = agora;
     c.m.visible = true;
+    c.m.updateMatrixWorld(true);
   });
 };
 // A leitura do espaço não confunde quem está sentado à mesa com guarda-corpo
@@ -72,6 +73,24 @@ let vista = [];
 campo.gente = a => {
   const t = performance.now() - 4000;
   return vista.some(q => q.at > t && Math.abs(Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a))) < q.m + 0.1);
+};
+// O que esconde o inimigo também segura o tiro. Devolve a que distância a linha do tiro encontra alguém, ou infinito
+const volta = new T.Matrix4();
+liga.tapa = (o, q) => {
+  let m = Infinity;
+  for (const c of cartoes) {
+    if (!c.m.visible) continue;
+    volta.copy(c.m.matrixWorld).invert();
+    const a = o.clone().applyMatrix4(volta),
+      d = q.clone().transformDirection(volta),
+      b = o.clone().add(q).applyMatrix4(volta).sub(a), // sem normalizar: um metro no mundo
+      t = Math.abs(d.z) < 1e-6 ? -1 : -a.z / b.z;
+    if (t <= 0 || t >= m) continue;
+    const x = Math.floor((a.x + b.x * t + 0.5) * LADO),
+      y = Math.floor((a.y + b.y * t + 0.5) * LADO);
+    if (x >= 0 && y >= 0 && x < LADO && y < LADO && c.dados[(y * LADO + x) * 4 + 3] > 127) m = t;
+  }
+  return m;
 };
 export function limpaPessoas() {
   vista = [];

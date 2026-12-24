@@ -143,14 +143,14 @@ function tampo() {
   const h = P.p.y;
   if (regua.mesa) {
     // Continuou lendo, e o "tampo" cerca a pessoa por todos os lados: era o chão. Desfaz e não tenta mais
-    if (cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8) {
+    if (cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8 || tampoAcima(regua.mesa * h, h * (1 - regua.mesa))) {
       sobe();
       regua.negado = true;
       regua.mudou = true;
     }
     return;
   }
-  if (regua.negado || cerca(xr.pts, P.p, 0, 0.12 * h) >= 8) return;
+  if (regua.negado || cerca(xr.pts, P.p, 0, 0.12 * h) >= 8 || tampoAcima(0, h)) return;
   const y = chaoFundo(xr.pts, P.p);
   postura.suspeita = y !== null;
   if (!postura.sentado) return;
@@ -165,6 +165,11 @@ function tampo() {
   if (d === null) return;
   desce(d);
   regua.mesa = -d / P.p.y; // altura do tampo, como parte da altura do celular
+}
+// Há um tampo acima desta altura, mais ou menos onde fica o de uma mesa? Então o que está embaixo é o chão, e não o tampo
+function tampoAcima(base, h) {
+  for (let y = 0.5; y < 0.8; y += 0.05) if (cerca(xr.pts, P.p, base + y * h, 0.04 * h, 8) >= 2) return true;
+  return false;
 }
 // O tampo da mesa em que a pessoa está fica na frente dela, perto, e não vai longe: até umas 6 vezes a altura do celular acima dele
 function tampoVisto(h) {

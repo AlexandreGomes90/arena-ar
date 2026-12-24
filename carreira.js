@@ -180,6 +180,13 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
     $('fim').hidden = true;
     $('boss').hidden = true;
   };
+  // Titã sem lugar na câmera: sai de campo e volta, com a vida que tinha, quando couber
+  c.sumiu = b => {
+    if (J && J.chefe === b) {
+      J.chefe = null;
+      J.wait = 1;
+    }
+  };
   c.shot = (n, ok) => {
     if (J) {
       J.tiros += n;

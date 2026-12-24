@@ -144,7 +144,7 @@ export function chaoFundo(pts, olho) {
 }
 // Em quantas direções, de 12, há superfície nesta altura em volta da pessoa. Chão cerca; tampo de mesa fica só na frente.
 // Parede também tem ponto nesta altura, mas tem outros tantos logo acima
-export function cerca(pts, olho, y, folga) {
+export function cerca(pts, olho, y, folga, minimo = 4) {
   const s = new Uint16Array(12),
     acima = new Uint16Array(12);
   for (const q of pts.values()) {
@@ -153,5 +153,5 @@ export function cerca(pts, olho, y, folga) {
     const k = Math.floor((Math.atan2(q.x - olho.x, olho.z - q.z) / (Math.PI * 2) + 1) * 12) % 12;
     d < folga ? s[k]++ : acima[k]++;
   }
-  return s.filter((n, k) => n >= 4 && n > 2.5 * acima[k]).length;
+  return s.filter((n, k) => n >= minimo && n > 2.5 * acima[k]).length;
 }

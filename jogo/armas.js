@@ -151,7 +151,8 @@ export function shoot() {
         ),
       )
       .normalize();
-    let far = Math.min(wallDist(o, q, ALC), casca(o, q), ALC),
+    const gente = xr.on && liga.tapa ? liga.tapa(o, q) : Infinity;
+    let far = Math.min(wallDist(o, q, ALC), casca(o, q), gente, ALC),
       who = null,
       head = false,
       zona = '';
@@ -204,6 +205,7 @@ export function shoot() {
     const end = o.clone().addScaledVector(q, far);
     line(from, end, 0xffe2b0, 0.05, 0.004);
     ends.push(end);
+    if (!who && far === gente) continue; // parou em alguém de verdade: nenhuma marca sobre a pessoa
     if (!who) {
       if (far < ALC) {
         spark(end, 4, 0xffd9a0);

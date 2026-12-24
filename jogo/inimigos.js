@@ -558,7 +558,7 @@ export function stepBots(dt) {
         const perde = lost ? (b.cego = (b.cego || 0) + dt) : (b.cego = 0),
           mau = q => {
             const m = Math.hypot(q.x - P.p.x, q.z - P.p.z);
-            return m < Math.min(campo.perfil.perto, 2.2) - 0.3 || m > campo.at(q.x, q.z, 0.15) + 0.45;
+            return m < Math.min(campo.perfil.perto, 2.2) - 0.3 || m > campo.at(q.x, q.z, 0.15) + 0.45 || !campo.pisa(q.x, q.z);
           };
         // A leitura oscila alguns centímetros: passou pouco do limite, ele recua andando em vez de sumir
         const X = b.p.x - P.p.x,
@@ -591,6 +591,7 @@ export function stepBots(dt) {
         else if (ruim && !lost && b.firme) {
           const q = b.firme;
           if (
+            !campo.cai(q.x, q.z) &&
             (!campo.perfil.limite || E.time - q.t < 0.5) &&
             E.time - q.t < 6 &&
             Math.hypot(P.p.x - q.px, P.p.z - q.pz) < 0.8 &&
@@ -606,10 +607,11 @@ export function stepBots(dt) {
         b.ruim = ruim && !lost ? (b.ruim || 0) + dt : 0;
         // Escondido por falta de espaço não pode contar como vivo: prendia a chegada dos outros
         b.sumido = b.fora && !lost ? (b.sumido || 0) + dt : 0;
-        if (b.sumido > 2.5 && b.tipo !== 'chefe') {
+        if (b.sumido > 2.5) {
           const resto = b.hp / b.max;
           rest(b);
           b.resto = resto;
+          if (E.car.on && E.car.sumiu) E.car.sumiu(b);
           b.wait = 0.5;
           continue;
         }

@@ -64,7 +64,7 @@ test('Mesa na sala, sentado: há lugar do outro lado dela', () => {
 });
 
 // A partida inteira, com o rastreio falso mostrando só uma parte dos pontos por vez e alguns no lugar errado
-async function partida(jogo, caixas, sentado, limite) {
+async function partida(jogo, caixas, sentado, limite, giro = 3.1) {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
   const pts = pontos(caixas, [0, sentado ? 1.14 : 1.4, 0], sorteio(31), 4500);
   await p.evaluate(([pts, alto]) => {
@@ -98,17 +98,17 @@ async function partida(jogo, caixas, sentado, limite) {
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
   if (sentado) await p.locator('#pose [data-pose="1"]').click();
-  return p.evaluate(limite => {
+  return p.evaluate(([limite, giro]) => {
     const A = arena, o = {fora: 0, visto: 0, longe: 0};
     A.car.sel = 0;
     A.car.S.nivel = 0;
     for (let i = 0; A.cal === 'ler' && i < 600; i++) {
-      quadro(i / 38);
+      quadro(giro > 3 ? i / 38 : Math.sin(i / 40) * giro);
       A.sozinho(1 / 30);
     }
     for (let i = 0; i < 30 * 60; i++) {
       A.P.hp = 100;
-      quadro(Math.sin(i / 90) * 3.1);
+      quadro(Math.sin(i / 90) * giro);
       A.step(1 / 30);
       const v = A.bots.filter(b => !b.off && !b.dead && !b.fora);
       if (v.length) o.visto += 1 / 30;
@@ -116,7 +116,7 @@ async function partida(jogo, caixas, sentado, limite) {
       for (const b of v) o.longe = Math.min(o.longe, b.p.z);
     }
     return o;
-  }, limite);
+  }, [limite, giro]);
 }
 for (const [nome, caixas, limite, sentado] of [
   ['mureta de 0,8 a 0,8 m, em pé', mureta(0.8, 0.8, 1.5), -0.92, false],
@@ -132,4 +132,14 @@ for (const [nome, caixas, limite, sentado] of [
     console.log('partida', nome, JSON.stringify(r));
     expect(r.visto, 'segundos com inimigo').toBeGreaterThan(20);
     expect(r.fora, 'segundos com inimigo do lado de fora').toBeLessThan(0.3);
+  });
+
+// Achada pelo Codex: olhando só para a frente, o jardim embaixo da varanda de vidro virava o chão da partida
+for (const jardim of [1.5, 2.1, 2.8])
+  test(`Varanda de vidro com mesa, jardim ${jardim} m abaixo, olhando só para a frente: ninguém do lado de fora`, async ({jogo}) => {
+    test.setTimeout(120000);
+    const caixas = [...sala(3.5, -1.8, 1.5), [-1.75, 0, -1.86, 1.75, 1.1, -1.8, 0.3, 0.03], [-1.75, 1.05, -1.86, 1.75, 1.1, -1.8], mesa(), [-15, -jardim - 0.1, -15, 15, -jardim, -1.9], [-12, -jardim, -9.2, 12, 5, -9]];
+    const r = await partida(jogo, caixas, true, -1.86, 1);
+    console.log('varanda de vidro', jardim, JSON.stringify(r));
+    expect(r.fora).toBeLessThan(0.3);
   });

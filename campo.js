@@ -11,7 +11,8 @@ const VAO = 3,
   COLADO = 1.3; // distância mínima em lugar pequeno
 export const BAIXO = 1.35; // até esta altura, dá para ver por cima
 export function createField() {
-  const free = new Float32Array(N),
+  const queda = new Float32Array(N).fill(Infinity), // distância até o desnível, em cada direção
+    free = new Float32Array(N),
     seen = new Uint8Array(N);
   let cx = 0,
     cz = 0,
@@ -31,6 +32,7 @@ export function createField() {
       seen.fill(0);
       fresh = true;
       bom = null;
+      queda.fill(Infinity);
       f.known = 0;
     },
     // pts: pontos {x,y,z} com o chão em y=0
@@ -130,13 +132,15 @@ export function createField() {
           }
         }
       for (let i = 0; i < N; i++) if (raw[i] > teto[i]) raw[i] = teto[i];
+      mapeia(pts);
       passar(raw, borda, baixos, piso, vala, meia, s);
       // Piso mais baixo à vista: o inimigo não passa de onde o chão daqui termina, mesmo sem guarda-corpo
       for (let i = 0; i < N; i++)
         if (vala[i] + vala[(i + 1) % N] + vala[(i + N - 1) % N] >= 6) {
           const c = piso[i].sort((p, q) => p - q);
           raw[i] = Math.min(raw[i], c.length ? Math.max(0, c[Math.floor((c.length - 1) * 0.7)] - 0.3) : 0);
-        }
+          queda[i] = raw[i];
+        } else queda[i] = Infinity;
       // Setor sem pontos fica fechado: parede lisa não dá referência à câmera. Só um buraco isolado entre dois setores lidos é preenchido
       f.known = 0;
       for (let i = 0; i < N; i++) {
@@ -153,7 +157,10 @@ export function createField() {
             : v < free[i]
               ? free[i] + (v - free[i]) * 0.7
               : free[i] + (v - free[i]) * 0.3;
+        // Desnível não espera a média: vale na hora
+        free[i] = Math.min(free[i], queda[i]);
       }
+      if (bom && queda.some((q, i) => q < bom.free[i] - 0.05)) bom = null;
       fresh = false;
       medir();
       // Uma leitura ruim no mesmo lugar não apaga o espaço que estava bom há poucos segundos
@@ -164,6 +171,16 @@ export function createField() {
         f.perfil = bom.perfil;
         [cx, cz] = [bom.cx, bom.cz];
       }
+    },
+    // Há um desnível entre a pessoa e este ponto?
+    cai(x, z) {
+      const k = Math.floor(((Math.atan2(x - cx, -(z - cz)) + TAU) % TAU) / W) % N;
+      return Math.hypot(x - cx, z - cz) > queda[k] + 0.05;
+    },
+    // Um pé cabe aqui? Além da mesa, só com chão visto
+    pisa(x, z) {
+      const k = Math.floor(((Math.atan2(x - cx, -(z - cz)) + TAU) % TAU) / W) % N;
+      return Math.hypot(x - cx, z - cz) < depois[k] + 0.1 || provado(x, z);
     },
     // Espaço livre na direção do ponto, considerando a largura do corpo
     at(x, z, corpo = 0.3) {
@@ -181,13 +198,13 @@ export function createField() {
       for (let k = 0; k < 2 * N; k++) {
         const r = cabe[k];
         if (r < p) continue;
-        const n = Math.ceil((r - p) / 1.3),
+        const n = Math.ceil((r - p) / (f.sentado ? 0.6 : 1.3)),
           a = (k * W) / 2;
         for (let i = 0; i <= n; i++) {
           const d = n ? p + ((r - p) * i) / n : r;
           const x = cx + Math.sin(a) * d,
             z = cz - Math.cos(a) * d;
-          if (!f.ocupado || !f.ocupado(x, z)) o.push([x, z]);
+          if ((!f.ocupado || !f.ocupado(x, z)) && f.pisa(x, z)) o.push([x, z]);
         }
       }
       return o;
@@ -196,10 +213,51 @@ export function createField() {
   // Atrás de móvel baixo o inimigo só pode ficar com prova de que ali é o mesmo cômodo. Na dúvida, o móvel vale como parede:
   // guarda-corpo de varanda também é baixo, e um inimigo do lado de fora atrairia a pessoa para a borda
   // Só para quem disse que está sentado à mesa. Em pé, todo móvel baixo é parede: visto de cima da mureta, o prédio do lado parece chão
+  // Atrás da mesa, ele só pisa onde a câmera viu chão naquele ponto: nada de deduzir pelo que há dos lados
+  const depois = new Float32Array(N).fill(Infinity),
+    chaoVisto = new Map(),
+    casa = (x, z) => Math.floor(x / 0.3) * 4096 + Math.floor(z / 0.3);
+  function mapeia(pts) {
+    depois.fill(Infinity);
+    chaoVisto.clear();
+    if (!f.sentado) return;
+    for (const p of pts) {
+      if (p.y > 1.6) continue;
+      const k = casa(p.x, p.z),
+        c = chaoVisto.get(k) || {n: 0, pe: 0, vao: 0};
+      if (p.y < -0.5) c.vao++;
+      else if (Math.abs(p.y) < 0.2) c.n++;
+      else if (p.y > 0.3) c.pe++;
+      chaoVisto.set(k, c);
+    }
+  }
+  function provado(x, z) {
+    let n = 0;
+    for (let i = -1; i < 2; i++)
+      for (let j = -1; j < 2; j++) {
+        const c = chaoVisto.get(casa(x + i * 0.3, z + j * 0.3));
+        if (!c) continue;
+        if (c.vao > 1) return false;
+        if (c.pe < 2) n += c.n; // ponto baixo em parede não é chão
+      }
+    return n >= 3;
+  }
   function passar(raw, borda, baixos, piso, vala, meia, s) {
     if (!f.sentado) return;
     const livre = k => baixos[k] && !vala[k] && !vala[(k + 1) % N] && !vala[(k + N - 1) % N],
-      alta = k => meia[k] && !(f.gente && f.gente((k + 0.5) * W)),
+      // Pessoa sentada do outro lado não é barreira. Pessoa na frente de um guarda-corpo é: ele continua dos lados dela
+      deGente = k => f.gente && f.gente((k + 0.5) * W),
+      continua = k => {
+        const lado = s => {
+          for (let i = 1; i < 5; i++) {
+            const q = (k + s * i + N) % N;
+            if (!deGente(q)) return meia[q] && Math.abs(meia[q] - meia[k]) < 0.5;
+          }
+          return false;
+        };
+        return lado(1) || lado(-1);
+      },
+      alta = k => meia[k] && !(deGente(k) && !continua(k)),
       // Acima de 0,95 m só gente, que é estreita ou foi reconhecida pela câmera. Coisa comprida dessa altura é guarda-corpo ou meia parede,
       // mesmo com falhas na leitura no meio dela
       grade = new Set(),
@@ -222,14 +280,10 @@ export function createField() {
       const b = baixos[k];
       if (b.frente > 1.3) continue; // só a mesa em que a pessoa está
       if (grade.has(k)) continue;
-      // Prova de chão do outro lado: pontos na mesma altura, espalhados em profundidade, sem nada em pé logo acima deles.
-      // Sentado, o tampo esconde o chão logo atrás dele: a prova aparece uns 3 m adiante.
-      // Parede vista por cima da mureta tem pontos nessa altura, mas todos na mesma distância e com outros acima
-      const viz = [k, (k + 1) % N, (k + N - 1) % N],
-        depois = viz
-          .flatMap(i => piso[i].filter(d => d > b.fim + 0.15 && d < b.fim + 5 && !s[i].some(q => Math.abs(q[0] - d) < 0.2)))
-          .sort((p, q) => p - q);
-      if (depois.length < 5 || depois.at(-2) - depois[1] < 0.6) continue;
+      // Chão do outro lado, visto nesta mesma direção. O tampo esconde o que está logo atrás dele: a prova aparece mais adiante
+      const c = piso[k].filter(d => d > b.fim + 0.15 && provado(cx + Math.sin((k + 0.5) * W) * d, cz - Math.cos((k + 0.5) * W) * d)).sort((p, q) => p - q);
+      if (c.length < 3) continue;
+      b.chao = c[Math.floor((c.length - 1) * 0.9)];
       abre.push(k);
     }
     const passa = new Set(abre);
@@ -246,7 +300,7 @@ export function createField() {
       const e = acha(-1),
         d = acha(1),
         b = baixos[k];
-      let lim = Math.min(b.alem - 0.3, b.fim + 1.6);
+      let lim = Math.min(b.alem - 0.3, b.chao);
       // Mesa bem na frente ocupa quase toda a vista, e aí não há linha entre paredes: vale até a primeira coisa vista atrás dela
       const largo = !e || !d || e.i + d.i > N / 2 - 4,
         p = largo ? null : borda[e.q],
@@ -263,6 +317,13 @@ export function createField() {
       }
       // Porta de vidro larga com a mesa na frente: a moldura aparece dos dois lados, e o que se vê entre elas está bem mais longe
       const altos = s.map(a => a.find(q => q[3] > BAIXO + 0.05)),
+        // Até onde a coisa alta continua sem falha: parede lateral vai até o canto, moldura acaba logo
+        acaba = altos.map((q, i) => {
+          if (!q) return 0;
+          let d = q[0];
+          for (const t of s[i]) if (t[3] > BAIXO + 0.05 && t[0] > d && t[0] - d < 0.6) d = t[0];
+          return d;
+        }),
         depoisDe = q => (altos[q] ? altos[q][0] : baixos[q] ? baixos[q].alem : 0);
       for (let i = 1; i < N / 2; i++)
         for (let j = 1; i + j < N / 2; j++) {
@@ -270,10 +331,10 @@ export function createField() {
             B = (k + j) % N,
             a = altos[A],
             c = altos[B];
-          if (!a || !c || Math.hypot(a[1] - c[1], a[2] - c[2]) > 4.6) continue;
+          if (!a || !c || Math.hypot(a[1] - c[1], a[2] - c[2]) > 7) continue;
           const dA = depoisDe((A + 1) % N),
             dB = depoisDe((B - 1 + N) % N);
-          if (!dA || !dB || dA - a[0] < 0.8 || dB - c[0] < 0.8) continue;
+          if (!dA || !dB || dA - acaba[A] < 0.8 || dB - acaba[B] < 0.8) continue;
           for (const g of [k, k + 0.5, k + 1]) {
             const ux = Math.sin(g * W),
               uz = -Math.cos(g * W),
@@ -285,7 +346,10 @@ export function createField() {
             if (t > 0) lim = Math.min(lim, t - 0.3);
           }
         }
-      if (lim > b.fim + 0.35) raw[k] = Math.min(lim, LONGE);
+      if (lim > b.fim + 0.35) {
+        raw[k] = Math.min(lim, LONGE);
+        depois[k] = b.fim;
+      }
     }
   }
   // Perfil do ambiente: até onde um corpo inteiro cabe em 48 direções decide distância mínima, distância máxima e quantos inimigos por vez

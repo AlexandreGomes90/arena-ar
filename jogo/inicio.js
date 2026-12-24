@@ -13,7 +13,7 @@ import {parts, jolt, blast, bang} from './efeitos.js?v=21';
 import {thumbs, wheelArms} from './modelos.js?v=21';
 import {locais, vai, ambiente, furos} from './lugares.js?v=21';
 import {net} from './rede.js?v=21';
-import {ori, inHand, olho, found, boxHit} from './reconhecimento.js?v=21';
+import {ori, inHand, olho, openEye, found, boxHit} from './reconhecimento.js?v=21';
 import {hurtMe, hurtBot} from './dano.js?v=21';
 import {pick, shoot, reload} from './armas.js?v=21';
 import {luz, campo, readEnv, aviso, regua, moveis, postura, senta} from './ambiente.js?v=21';
@@ -302,6 +302,7 @@ window.arena = {
   inHand,
   sala,
   olho,
+  openEye,
   found,
   begin,
   boxHit,

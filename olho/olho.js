@@ -197,6 +197,7 @@ let gente = [],
   checkAt = -1e9, // última procura de celular
   hint = -1e9,
   spot = null,
+  spotDe = null,
   side = 0,
   turn = 0,
   vez = 0,
@@ -504,7 +505,13 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
           p.sinal = sinal(p, checkAt) + r.phone;
           p.sinalAt = checkAt;
           const outro = Math.max(0, ...gente.map(q => (q === p ? 0 : sinal(q, checkAt))));
-          if (r.phone >= 0.28 || (p.sinal >= 0.36 && p.sinal > outro * 2) || (p === rival && checkAt - p.fone < HOLD)) {
+          // Rival já confirmado e à vista, com a roupa certa: o celular de outra pessoa não toma o lugar dele.
+          // Só troca se o dele sumiu há 4 s e o do outro foi visto com insistência
+          const dele = rival && p !== rival && rival.at >= bodyAt && checkAt - rival.fone < HOLD && (!roupa || igual(rival.ve, roupa) >= 0.5),
+            firme = dele && (checkAt - rival.fone < 4000 || p.sinal < 0.8);
+          if (firme) {
+            // celular de quem está assistindo
+          } else if (r.phone >= 0.28 || (p.sinal >= 0.36 && p.sinal > outro * 2) || (p === rival && checkAt - p.fone < HOLD)) {
             for (const q of gente) if (q !== p) q.fone = -1e9;
             p.fone = checkAt;
             if ((!roupa || (r.phone >= 0.28 && igual(p.ve, roupa) > 0.35) || igual(p.ve, roupa) > 0.55) && !gente.some(q => q !== p && dentro(p.b, q.b) > 0.25)) {
@@ -515,6 +522,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
           if (r.phone >= 0.15) {
             hint = checkAt;
             spot = [x, y];
+            spotDe = p;
           }
         }
       } else if (lento) side++;
@@ -617,7 +625,7 @@ onmessage = async ({data: {px, w, h, id, hi, rect, naMao, cobre}}) => {
         want: ask,
         lie,
         body: lie ? body : null,
-        spot: now - hint < 3000 ? spot : null,
+        spot: now - hint < 3000 && spotDe === rival ? spot : null, // o celular tem que ser o dele
       },
       [out.buffer],
     );

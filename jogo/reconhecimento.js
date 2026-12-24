@@ -117,6 +117,13 @@ export const olho = {
   snap: null,
 };
 export function openEye() {
+  // Falhou antes de abrir (rede caiu, por exemplo): começa de novo
+  if (olho.w && olho.err && !olho.ok) {
+    olho.w.terminate();
+    olho.w = null;
+    olho.err = '';
+    olho.busy = 0;
+  }
   if (olho.w) return;
   try {
     olho.w = new Worker('olho/olho.js?v=21');

@@ -53,8 +53,8 @@ Regras:
 - A imagem da câmera nunca sai do aparelho. Nenhum código envia imagem, vídeo ou áudio.
 - Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
 - Inimigo só aparece em espaço livre, nunca atrás de parede, vidro ou móvel, e nunca em cima da mesa. Exceção: quem tocou em “Sentado à mesa” pode ter inimigo do outro lado da mesa, com o corpo coberto por `moveis` e `cartoes`.
-- Em pé, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Sentado, só passa com prova de chão atrás. `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço.
-- O que cobre o inimigo na tela é o mesmo bloco que segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
+- Em pé, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Sentado, ele só pisa onde a câmera viu chão naquele ponto (`pisa`, em `campo.js`), nunca por dedução. Desnível visto vale na hora. `testes/codex.spec.js`, `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço.
+- O que cobre o inimigo na tela, móvel ou pessoa, também segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
 - Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
 - No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
