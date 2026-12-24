@@ -6,6 +6,7 @@ import {E, bots, xr, liga} from './estado.js?v=21';
 import {scene, cam} from './cena.js?v=21';
 import {olho, openEye} from './reconhecimento.js?v=21';
 import {ritmo} from './camera.js?v=21';
+import {campo} from './ambiente.js?v=21';
 
 const LADO = 128,
   VALE = 1100; // por quanto tempo um recorte vale, em ms
@@ -58,12 +59,22 @@ liga.pessoas = ({cobre}) => {
     c.m.position.copy(q.multiplyScalar(d / -q.z).applyQuaternion(f.q).add(f.p));
     c.m.quaternion.copy(f.q);
     c.m.scale.set((2 * (e - a) * d) / ex, (2 * (g - b) * d) / ey, 1);
-    c.d = d;
+    // Direção no mundo, como em campo.js: zero é -z, cresce para a direita
+    const L = Math.atan2(c.m.position.x - f.p.x, -(c.m.position.z - f.p.z));
+    vista = vista.filter(q => agora - q.at < 4000).slice(-8);
+    vista.push({a: L, m: Math.atan((x1 - x0) / ex), at: agora});
     c.at = agora;
     c.m.visible = true;
   });
 };
+// A leitura do espaço não confunde quem está sentado à mesa com guarda-corpo
+let vista = [];
+campo.gente = a => {
+  const t = performance.now() - 4000;
+  return vista.some(q => q.at > t && Math.abs(Math.atan2(Math.sin(a - q.a), Math.cos(a - q.a))) < q.m + 0.1);
+};
 export function limpaPessoas() {
+  vista = [];
   foto = meio = null;
   cartoes.forEach(c => (c.m.visible = false));
 }

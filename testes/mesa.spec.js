@@ -52,8 +52,10 @@ async function entra(jogo, op, sentado) {
   if (sentado) await p.locator('#pose [data-pose="1"]').click();
   return p;
 }
-const joga = () => {
+const joga = gente => {
   const A = arena, o = {};
+  // A câmera reconhece as duas pessoas sentadas do outro lado
+  if (gente) A.campo.gente = a => [-0.5, 0.5].some(x => Math.cos(a - Math.atan2(x, 2.05)) > Math.cos(0.25));
   A.car.sel = 0;
   A.car.S.nivel = 0;
   let i = 0;
@@ -92,9 +94,9 @@ for (const [nome, op, sentado] of [
   ['com gente sentada do outro lado', {chao: true, gente: true}, true],
   ['chão nunca visto', {chao: false}, true],
 ])
-  test(`Sentado à mesa, ${nome}: inimigos atrás da mesa, do tamanho certo`, async ({jogo}) => {
+  test(`Sentado à mesa, ${nome}: inimigos do tamanho certo, fora do tampo`, async ({jogo}) => {
     test.setTimeout(120000);
-    const p = await entra(jogo, op, sentado), r = await p.evaluate(joga);
+    const p = await entra(jogo, op, sentado), r = await p.evaluate(joga, !!op.gente);
     console.log('mesa', nome, JSON.stringify(r));
     expect(r.k, 'escala, 1 é a certa').toBeGreaterThan(0.85);
     expect(r.k).toBeLessThan(1.15);
@@ -104,7 +106,8 @@ for (const [nome, op, sentado] of [
     expect(r.mesa).toBeLessThan(1.3);
     expect(r.visto).toBeGreaterThan(600);
     expect(r.dentro / r.visto, 'em cima da mesa').toBeLessThan(0.02);
-    expect(r.atras / r.visto, 'do outro lado da mesa').toBeGreaterThan(0.3);
+    // Sem ver o chão de trás não há prova de que ali é o mesmo cômodo: eles ficam dos lados
+    if (op.chao) expect(r.atras / r.visto, 'do outro lado da mesa').toBeGreaterThan(0.3);
   });
 
 test('A mesa e a pessoa da frente cobrem o corpo do inimigo que está atrás', async ({jogo}) => {

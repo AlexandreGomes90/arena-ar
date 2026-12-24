@@ -23,6 +23,7 @@ export function createField() {
     seen,
     known: 0,
     sentado: false, // há uma mesa bem na frente: a pessoa disse, e o tampo foi reconhecido
+    gente: null, // diz se há uma pessoa reconhecida naquela direção
     ocupado: null, // diz se há um móvel baixo naquele ponto
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
     reset() {
@@ -57,6 +58,13 @@ export function createField() {
       const borda = Array(N).fill(null),
         fundo = new Float32Array(N),
         baixos = Array(N).fill(null),
+        // Coisa entre 0,95 e 1,35 m, sem nada mais alto junto: guarda-corpo, meia parede ou gente sentada. Guarda a distância.
+        // Garrafa em cima da mesa não conta, porque a mesa continua depois dela
+        meia = s.map(a => {
+          const q = a.find(q => q[0] < 3.4 && q[3] > 0.95 && q[3] < BAIXO);
+          if (!q || a.some(p => p[3] > BAIXO + 0.05 && Math.abs(p[0] - q[0]) < 0.35)) return 0;
+          return a.some(p => p[0] > q[0] + 0.25 && p[0] < q[0] + 0.7 && p[3] < 0.9 && p[3] > 0.45) ? 0 : q[0];
+        }),
         raw = s.map((a, k) => {
           a.sort((p, q) => p[0] - q[0]);
           // Sem obstáculo lido, o chão visto prova o espaço: gramado e quintal vazio quase não têm outros pontos
@@ -70,9 +78,14 @@ export function createField() {
           if (i + 3 < a.length) {
             let e = i;
             while (e + 1 < a.length && a[e + 1][0] - a[e][0] < 0.45) e++;
-            const alto = a.slice(i, e + 1).map(q => q[3]).sort((p, q) => q - p)[Math.min(2, e - i)]; // terceiro mais alto: a mesa não pode esconder o guarda-corpo encostado nela
+            const alto = a.slice(i, e + 1).map(q => q[3]).sort((p, q) => q - p)[Math.min(2, e - i)];
             if (alto < BAIXO && a.length - e - 1 >= 4 && a[e + 1][0] - a[e][0] > 0.7)
-              baixos[k] = {alto, frente: a[i][0], fim: a[e][0], alem: a[e + 1][0]};
+              baixos[k] = {
+                alto,
+                frente: a[i][0],
+                fim: a[e][0],
+                alem: a[e + 1][0],
+              };
           }
           if (i + 3 >= a.length) i = a.length >> 2;
           borda[k] = a[i];
@@ -117,7 +130,7 @@ export function createField() {
           }
         }
       for (let i = 0; i < N; i++) if (raw[i] > teto[i]) raw[i] = teto[i];
-      passar(raw, borda, baixos, piso, vala);
+      passar(raw, borda, baixos, piso, vala, meia);
       // Piso mais baixo à vista: o inimigo não passa de onde o chão daqui termina, mesmo sem guarda-corpo
       for (let i = 0; i < N; i++)
         if (vala[i] + vala[(i + 1) % N] + vala[(i + N - 1) % N] >= 6) {
@@ -182,20 +195,31 @@ export function createField() {
   };
   // Atrás de móvel baixo o inimigo só pode ficar com prova de que ali é o mesmo cômodo. Na dúvida, o móvel vale como parede:
   // guarda-corpo de varanda também é baixo, e um inimigo do lado de fora atrairia a pessoa para a borda
-  function passar(raw, borda, baixos, piso, vala) {
+  function passar(raw, borda, baixos, piso, vala, meia) {
     const livre = k => baixos[k] && !vala[k] && !vala[(k + 1) % N] && !vala[(k + N - 1) % N],
-      alta = k => baixos[k] && baixos[k].alto > 0.95,
+      alta = k => meia[k] && !(f.gente && f.gente((k + 0.5) * W)),
+      // Acima de 0,95 m só gente, que é estreita ou foi reconhecida pela câmera. Coisa comprida dessa altura é guarda-corpo ou meia parede,
+      // mesmo com falhas na leitura no meio dela
+      grade = new Set(),
       abre = [];
+    for (let k = 0; k < N; k++) {
+      if (!alta(k)) continue;
+      const run = [k];
+      for (let i = 1, falha = 0; i < N && falha < 3; i++) {
+        const q = (k + i) % N;
+        if (alta(q)) {
+          run.push(i);
+          falha = 0;
+        } else falha++;
+      }
+      const n = run.length > 1 ? run.at(-1) + 1 : 1;
+      if (2 * meia[k] * Math.sin(Math.min(Math.PI, n * W) / 2) > 1) for (let i = -1; i <= n; i++) grade.add((k + i + N) % N);
+    }
     for (let k = 0; k < N; k++) {
       if (!livre(k)) continue;
       const b = baixos[k];
       if (b.frente > 3) continue;
-      // Acima de 0,95 m só gente sentada, que é estreita. Coisa comprida dessa altura é guarda-corpo ou meia parede
-      if (alta(k)) {
-        let n = 1;
-        for (const s of [1, -1]) for (let i = 1; i < N / 2 && alta((k + s * i + N) % N); i++) n++;
-        if (2 * b.frente * Math.sin(Math.min(Math.PI, n * W) / 2) > 1.3) continue;
-      }
+      if (grade.has(k)) continue;
       // Chão visto do outro lado, na mesma altura. Só a mesa em que a pessoa disse estar sentada dispensa, porque tapa o chão
       const chao = [k, (k + 1) % N, (k + N - 1) % N].reduce((n, i) => n + piso[i].filter(d => d > b.fim + 0.15 && d < b.fim + 2.5).length, 0);
       if (chao < 3 && !(f.sentado && b.frente < 1.2 && b.alto < 0.95)) continue;
