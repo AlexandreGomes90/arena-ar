@@ -43,11 +43,12 @@ const monta = ({chao, gente}) => {
   };
 };
 async function entra(jogo, op, sentado) {
-  const p = await jogo({guardado: {'arena-carreira': LIBERADO, ...(sentado ? {'arena-sentado': 1} : null)}, parado: false});
+  const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
   await p.evaluate(monta, op);
   await p.locator('#ar').click();
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
+  if (sentado) await p.locator('#pose [data-pose="1"]').click();
   return p;
 }
 const joga = () => {
@@ -86,9 +87,9 @@ const joga = () => {
   return o;
 };
 for (const [nome, op, sentado] of [
-  ['chão visto em volta da mesa', {chao: true}, false],
-  ['com gente sentada do outro lado', {chao: true, gente: true}, false],
-  ['chão nunca visto, com a opção Sentado', {chao: false, gente: true}, true],
+  ['chão visto em volta da mesa', {chao: true}, true],
+  ['com gente sentada do outro lado', {chao: true, gente: true}, true],
+  ['chão nunca visto', {chao: false}, true],
 ])
   test(`Sentado à mesa, ${nome}: inimigos atrás da mesa, do tamanho certo`, async ({jogo}) => {
     test.setTimeout(120000);
@@ -107,7 +108,7 @@ for (const [nome, op, sentado] of [
 
 test('A mesa e a pessoa da frente cobrem o corpo do inimigo que está atrás', async ({jogo}) => {
   test.setTimeout(120000);
-  const p = await entra(jogo, {chao: true}, false);
+  const p = await entra(jogo, {chao: true}, true);
   await p.evaluate(() => {
     const A = arena;
     A.car.sel = 0;
@@ -165,4 +166,94 @@ test('A mesa e a pessoa da frente cobrem o corpo do inimigo que está atrás', a
   expect(com.cima, 'da cintura para cima continua à vista').toBeGreaterThan(sem.cima * 0.8);
   expect(pessoa.cima + pessoa.baixo, 'metade coberta pela pessoa').toBeLessThan((sem.cima + sem.baixo) * 0.7);
   expect(pessoa.cima + pessoa.baixo).toBeGreaterThan((sem.cima + sem.baixo) * 0.3);
+});
+
+// ---- Segurança: na dúvida, móvel baixo é parede. Conta feita direto em campo.js, com pontos com erro
+import {readFileSync} from 'node:fs';
+const {createField} = await import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../campo.js', import.meta.url), 'utf8')));
+function varre(monta, sentado = false) {
+  let a = 11;
+  const R = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const lugares = [];
+  for (let vez = 0; vez < 25; vez++) {
+    const pts = [], pt = (x, y, z) => pts.push({x: x + (R() - 0.5) * 0.06, y: y + (R() - 0.5) * 0.05, z: z + (R() - 0.5) * 0.06});
+    monta(pt, R);
+    const f = createField();
+    f.sentado = sentado;
+    const x = (R() - 0.5) * 0.3, z = (R() - 0.5) * 0.3;
+    for (let i = 0; i < 3; i++) f.update(pts, x, z);
+    lugares.push(...f.places());
+  }
+  return lugares;
+}
+for (const sentado of [false, true])
+  test(`Ninguém do lado de fora: guarda-corpo, mureta, vidro largo e mezanino${sentado ? ', com a opção Sentado' : ''}`, () => {
+    const caixa = (pt, R, {w = 2.2, d = 6, h = 1.1, chaoFora = false, fundo = 6}) => {
+      for (let i = 0; i < 260; i++) { pt(w / 2, R() * 2.2, d * (R() - 0.5)); pt(w * (R() - 0.5), R() * 2.2, -d / 2); pt(w * (R() - 0.5), R() * 2.2, d / 2); pt(-w / 2, R() * h, d * (R() - 0.5)); }
+      for (let i = 0; i < 400; i++) pt(w * (R() - 0.5), 0, d * (R() - 0.5));
+      for (let i = 0; i < 400; i++) pt(-fundo - 4 * R(), R() * 2.2, 12 * (R() - 0.5));
+      for (let i = 0; i < 400; i++) pt(-w / 2 - 0.4 - 5 * R(), chaoFora ? 0 : -2.8, 10 * (R() - 0.5));
+    };
+    for (const h of [0.6, 0.8, 0.95, 1.1, 1.3]) {
+      const fora = varre((pt, R) => caixa(pt, R, {h}), sentado).filter(([x]) => x < -1.15);
+      expect(fora.length, `guarda-corpo de ${h} m, piso de baixo à vista`).toBe(0);
+    }
+    for (const h of [0.95, 1.1, 1.3]) {
+      const fora = varre((pt, R) => caixa(pt, R, {h, chaoFora: true}), sentado).filter(([x]) => x < -1.15);
+      expect(fora.length, `guarda-corpo de ${h} m, sem ver desnível`).toBe(0);
+    }
+    // Só o alto do guarda-corpo é visto, como em guarda-corpo de vidro
+    const vidro = varre((pt, R) => { caixa(pt, R, {h: 0.05}); for (let i = 0; i < 200; i++) pt(-1.1, 1.05 + R() * 0.05, 6 * (R() - 0.5)); }, sentado).filter(([x]) => x < -1.15);
+    expect(vidro.length, 'guarda-corpo de vidro').toBe(0);
+    // Mesa de jantar na varanda, encostada ou perto do guarda-corpo, sem ver nada embaixo
+    for (const vao of [0.05, 0.3, 0.7]) {
+      const mesa = varre((pt, R) => {
+        caixa(pt, R, {h: 1.1, d: 5, chaoFora: true});
+        for (let i = 0; i < 400; i++) pt(-1.1 + vao + (0.85 - vao) * R(), 0.74, -0.7 + 1.4 * R());
+      }, sentado).filter(([x]) => x < -1.15);
+      expect(mesa.length, `mesa a ${vao} m do guarda-corpo`).toBe(0);
+    }
+    // Sofá encostado em porta de vidro de 4 m, com outra sala atrás
+    const sofa = varre((pt, R) => {
+      for (let i = 0; i < 260; i++) { pt(-2.1, R() * 2.2, 5 * (R() - 0.5)); pt(2.1, R() * 2.2, 5 * (R() - 0.5)); pt(4.2 * (R() - 0.5), R() * 2.2, 2.5); pt(-1.2 + 2.4 * R(), R() * 0.85, -2.4 + 0.8 * R()); }
+      for (const x of [-2.05, 2.05]) for (let i = 0; i < 60; i++) pt(x, R() * 2.2, -2.5);
+      for (let i = 0; i < 700; i++) pt(-3 + 6 * R(), 0, -6 + 8.4 * R());
+      for (let i = 0; i < 500; i++) pt(-6 + 12 * R(), R() * 2.2, -6 - 3 * R());
+    }, sentado).filter(([, z]) => z < -2.5);
+    expect(sofa.length, 'além do vidro').toBe(0);
+  });
+test('Terraço e quintal: a escala continua certa com o jardim lá embaixo ou a casa alta', async ({jogo}) => {
+  test.setTimeout(150000);
+  for (const [nome, sentado, alto] of [['em pé', false, 1.4], ['sentado', true, 1.14]]) {
+    const p = await jogo({guardado: {'arena-carreira': LIBERADO}, preparado: true});
+    await p.evaluate(monta, {chao: true});
+    await p.evaluate(alto => {
+      const R = Math.random, k = 1.4 / alto; // aqui o rastreio achou o chão de verdade
+      let id = 0;
+      base.length = 0;
+      const pt = (x, y, z) => base.push({id: ++id, position: {x: x * k, y: y * k, z: z * k}});
+      for (let i = 0; i < 900; i++) pt(-2.5 + 5 * R(), (R() - 0.5) * 0.04, -2.5 + 5 * R());
+      for (let i = 0; i < 700; i++) pt(-6 + 12 * R(), -2.8 + (R() - 0.5) * 0.06, -3 - 6 * R());
+      for (let i = 0; i < 500; i++) pt(-6 + 12 * R(), R() * 5, 2.6); // fachada de 5 m
+      for (let i = 0; i < 300; i++) pt(-6 + 12 * R(), -2.8 + R() * 6, -9.2);
+    }, alto);
+    await p.locator('#ar').click();
+    await p.locator('#calok').waitFor();
+    await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
+    if (sentado) await p.locator('#pose [data-pose="1"]').click();
+    const r = await p.evaluate(() => {
+      const A = arena;
+      let i = 0;
+      for (; A.cal === 'ler' && i < 600; i++) { quadro((i / 240) * 6.283); A.sozinho(1 / 30); }
+      const cedo = A.regua.k;
+      for (i = 0; i < 600; i++) { A.P.hp = 100; quadro((i / 240) * 6.283); A.step(1 / 30); }
+      return {cedo, k: A.regua.k, olho: A.cam.position.y, fora: A.campo.places().filter(([, z]) => z < -2.7).length};
+    });
+    console.log('terraço', nome, JSON.stringify(r));
+    expect(r.olho, nome).toBeGreaterThan(alto - 0.12);
+    expect(r.olho, nome).toBeLessThan(alto + 0.12);
+    expect(r.k * (1.4 / alto), nome + ', escala final, 1 é a certa').toBeGreaterThan(0.88);
+    expect(r.k * (1.4 / alto)).toBeLessThan(1.12);
+    expect(r.fora, 'inimigo não passa da beira').toBe(0);
+  }
 });

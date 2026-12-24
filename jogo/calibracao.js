@@ -43,7 +43,9 @@ export function sozinho(dt) {
   if (E.cal !== 'ler' || falta()) return;
   if (xr.st !== 'LIMITED') lendo += dt;
   seenYaw.add(Math.floor(((((P.yaw / Math.PI / 2) % 1) + 1) % 1) * 12));
-  if ((lendo > 3 && campo.perfil.limite && seenYaw.size >= 3) || lendo > 9) startXRgame();
+  // Tempo de dizer se está sentado à mesa. Quem já escolheu, ou não tem mesa por perto, espera menos
+  const espera = postura.escolheu ? 2 : postura.suspeita ? 7 : 3.5;
+  if ((lendo > espera && campo.perfil.limite && seenYaw.size >= 3) || lendo > 9) startXRgame();
 }
 // Em pé ou sentado à mesa: muda a altura do chão, a distância e o tamanho dos inimigos
 export function pose() {
@@ -60,8 +62,9 @@ export function scan() {
   drop();
   clean();
   xr.pts.clear();
-  Object.assign(regua, {k: 1, chao: 0, y: [], mesa: false, mudou: false});
-  postura.auto = false;
+  Object.assign(regua, {k: 1, chao: 0, y: [], mesa: 0, mudou: false, negado: false});
+  Object.assign(postura, {sentado: false, escolheu: false, suspeita: false});
+  campo.sentado = false;
   semMoveis();
   campo.reset();
   seenYaw.clear();

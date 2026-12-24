@@ -1,7 +1,7 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
 import {createField, BAIXO} from '../campo.js?v=21';
-import {limpa, esquece, chaoLido, chaoFundo} from '../nuvem.js?v=21';
+import {limpa, esquece, chaoLido, chaoFundo, cerca} from '../nuvem.js?v=21';
 import {$, V, clamp} from './base.js?v=21';
 import {E, P, xr, bots, things, liga} from './estado.js?v=21';
 import {C} from './ajustes.js?v=21';
@@ -113,58 +113,74 @@ export const ambienteTexto = () => {
 };
 // Régua do rastreio. Ele não sabe o tamanho das coisas: mede tudo a partir da altura do celular no instante em que a câmera abre.
 // Quem abre com o celular baixo e depois ergue para jogar vê os inimigos encolhidos. Aqui a altura de jogo, durante a leitura, acerta a escala
-export const regua = {k: 1, chao: 0, y: [], t0: 0, mesa: false};
-// Em pé ou sentado à mesa. A escolha fica guardada; o jogo também percebe sozinho quando vê o chão abaixo do tampo
-const CHAVE = 'arena-sentado',
-  SENTADO = 1.14, // altura do celular até o chão para quem joga sentado
+export const regua = {k: 1, chao: 0, y: [], t0: 0, mesa: 0};
+// Em pé ou sentado à mesa. Só a pessoa sabe: vista pela câmera, a mesa com o chão em volta é igual a uma varanda com o jardim embaixo.
+// Não fica guardado: quem jogou sentado ontem pode estar em pé hoje
+const SENTADO = 1.14, // altura do celular até o chão para quem joga sentado
   TAMPO = 0.74;
-export const postura = {sentado: false};
-try {
-  postura.sentado = localStorage.getItem(CHAVE) === '1';
-} catch (e) {}
+export const postura = {sentado: false, escolheu: false, suspeita: false};
 export function senta(v) {
-  postura.sentado = v;
-  try {
-    localStorage.setItem(CHAVE, v ? '1' : '0');
-  } catch (e) {}
+  Object.assign(postura, {sentado: v, escolheu: true});
   regua.t0 = performance.now(); // a escala volta a se acertar por alguns segundos
-  if (!v && regua.mesa) {
-    const d = -regua.chao;
-    regua.chao = 0;
-    regua.mesa = false;
-    P.p.y -= d;
-    for (const p of xr.pts.values()) p.y -= d;
-  }
+  if (!v) sobe();
   regua.mudou = true;
 }
 // Desce o chão do tampo da mesa para o lugar certo
 function desce(y) {
   regua.chao += y;
-  regua.mesa = true;
   P.p.y -= y;
   cam.position.y -= y;
   for (const p of xr.pts.values()) p.y -= y;
   semMoveis();
 }
-function tampo() {
-  if (regua.mesa) return;
-  const h = P.p.y,
-    y = chaoFundo(xr.pts, P.p);
-  if (y !== null) {
-    // Sentado, o tampo fica a uns 65% da altura do celular. Em pé ao lado da mesa, a pouco mais da metade
-    if (-y / (h - y) > 0.6) postura.auto = true;
-    return desce(y);
-  }
-  if (!postura.sentado || xr.pts.size < 150) return;
-  // Chão nunca visto. Se o tampo passou por chão, as paredes parecem altas demais para um cômodo
-  const l = [...xr.pts.values()].map(p => p.y).sort((a, b) => a - b),
-    topo = l[Math.floor(l.length * 0.97)];
-  if ((topo / h) * SENTADO > 3.3) desce(-h * (TAMPO / (SENTADO - TAMPO)));
+function sobe() {
+  if (!regua.mesa) return;
+  desce(regua.mesa * P.p.y);
+  regua.mesa = 0;
+  campo.sentado = false;
 }
-const alturaAlvo = () => (postura.sentado || postura.auto ? SENTADO : C.altura);
+function tampo() {
+  const h = P.p.y;
+  if (regua.mesa) {
+    // Continuou lendo, e o "tampo" cerca a pessoa por todos os lados: era o chão. Desfaz e não tenta mais
+    if (cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8) {
+      sobe();
+      regua.negado = true;
+      regua.mudou = true;
+    }
+    return;
+  }
+  if (regua.negado || cerca(xr.pts, P.p, 0, 0.12 * h) >= 8) return;
+  const y = chaoFundo(xr.pts, P.p);
+  postura.suspeita = y !== null;
+  if (!postura.sentado) return;
+  let d = y;
+  if (d === null && xr.pts.size >= 150) {
+    // Chão nunca visto. Se o tampo passou por chão, as paredes ficam altas demais, e isso em mais de uma direção
+    const alto = new Set();
+    for (const p of xr.pts.values())
+      if ((p.y / h) * SENTADO > 3.3 && Math.hypot(p.x - P.p.x, p.z - P.p.z) < 14 * h) alto.add(Math.round(Math.atan2(p.x - P.p.x, p.z - P.p.z) * 1.9));
+    if (alto.size >= 3 && tampoVisto(h)) d = -h * (TAMPO / (SENTADO - TAMPO));
+  }
+  if (d === null) return;
+  desce(d);
+  campo.sentado = true;
+  regua.mesa = -d / P.p.y; // altura do tampo, como parte da altura do celular
+}
+// O tampo da mesa em que a pessoa está fica na frente dela, perto, e não vai longe: até umas 6 vezes a altura do celular acima dele
+function tampoVisto(h) {
+  let perto = 0,
+    longe = 0;
+  for (const p of xr.pts.values()) {
+    if (Math.abs(p.y) > 0.12 * h) continue;
+    Math.hypot(p.x - P.p.x, p.z - P.p.z) < 6 * h ? perto++ : longe++;
+  }
+  return perto >= 25 && longe < perto * 0.15;
+}
+const alturaAlvo = () => (postura.sentado ? SENTADO : C.altura);
 export function acerta(final) {
   const r = regua;
-  if (E.cal === 'ler' || performance.now() - r.t0 < 15000) tampo();
+  if (E.cal === 'ler' || r.mesa || performance.now() - r.t0 < 15000) tampo();
   // Chão fora do zero: corrige aos poucos
   const c = chaoLido(xr.pts);
   if (c !== null && Math.abs(c) < 0.6 && Math.abs(c) > 0.03) {
@@ -256,7 +272,9 @@ export function readEnv(force) {
         ? luz.m < 0.13
           ? 'Está escuro demais para a câmera se localizar. Acenda uma luz.'
           : 'Procurando referências. Mova o celular devagar de um lado para o outro.'
-        : campo.perfil.limite || campo.perfil.lido
+        : postura.suspeita && !postura.escolheu
+          ? 'Está sentado à mesa? Então toque em “Sentado à mesa”, para os inimigos não aparecerem em cima dela.'
+          : campo.perfil.limite || campo.perfil.lido
           ? ambienteTexto() + ' Fique longe de rua, escada e piscina.'
           : 'Em pé, com o celular na altura de jogo. Fique longe de rua, escada e piscina.';
 }

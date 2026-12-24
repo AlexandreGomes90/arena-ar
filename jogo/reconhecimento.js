@@ -133,8 +133,8 @@ export function openEye() {
         return;
       }
       olho.busy = 0;
-      if (d.cobre) return liga.pessoas && liga.pessoas(d);
       olho.ms = olho.ms ? olho.ms * 0.8 + (d.ms || 0) * 0.2 : d.ms || 0;
+      if (d.cobre) return liga.pessoas && liga.pessoas(d);
       olho.want = d.want || null;
       if (d.id === olho.n && olho.snap) found(d, olho.snap);
     };

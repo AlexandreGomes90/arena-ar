@@ -27,6 +27,7 @@ export const cartoes = [0, 1].map(() => {
 });
 const tela = document.createElement('canvas');
 let foto = null,
+  meio = null,
   prox = 0;
 export const pessoas = {vistas: 0, ligado: true};
 liga.pessoas = ({cobre}) => {
@@ -63,7 +64,7 @@ liga.pessoas = ({cobre}) => {
   });
 };
 export function limpaPessoas() {
-  foto = null;
+  foto = meio = null;
   cartoes.forEach(c => (c.m.visible = false));
 }
 // Guarda de onde a câmera olhava quando a imagem foi tirada
@@ -79,22 +80,27 @@ export function olhaPessoas(agora) {
   if (!olho.w) openEye();
   if (!olho.ok || (olho.busy && agora - olho.at < 3000) || agora < prox) return;
   if (!bots.some(b => !b.off && !b.dead && !b.fora)) return;
-  prox = agora + Math.max(420, olho.ms * 4);
   const src = $('xrc'),
-    w = 416,
-    h = Math.max(8, Math.round((416 * src.height) / src.width) || 8),
-    k = h > 640 ? 640 / h : 1;
-  tela.width = Math.round(w * k);
-  tela.height = Math.round(h * k);
+    k = 416 / Math.max(src.width, src.height, 1),
+    w = Math.max(8, Math.round(src.width * k)),
+    h = Math.max(8, Math.round(src.height * k));
   try {
-    const g = tela.getContext('2d', {willReadFrequently: true});
-    g.drawImage(src, 0, 0, tela.width, tela.height);
-    const px = g.getImageData(0, 0, tela.width, tela.height).data;
-    fotografa();
+    if (!meio) {
+      // Reduz na placa de vídeo em um quadro e lê no seguinte: ler direto da tela cheia trava o jogo
+      if (tela.width !== w || tela.height !== h) [tela.width, tela.height] = [w, h];
+      meio = tela.getContext('2d');
+      meio.drawImage(src, 0, 0, w, h);
+      fotografa();
+      return;
+    }
+    const px = meio.getImageData(0, 0, tela.width, tela.height).data;
+    meio = null;
+    prox = agora + Math.max(420, olho.ms * 4);
     olho.at = agora;
     olho.busy = 1;
     olho.w.postMessage({px, w: tela.width, h: tela.height, id: ++olho.n, cobre: 1}, [px.buffer]);
   } catch (e) {
+    meio = null;
     pessoas.ligado = false;
   }
 }

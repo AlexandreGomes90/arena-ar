@@ -75,6 +75,7 @@ Medido no próprio vídeo, em 60 instantes marcados à mão: rival certo de 32 p
 - [ ] Um contra um com outra pessoa por perto: o contorno fica no rival, inclusive quando um passa na frente do outro.
 - [ ] Depois de eliminar o rival, aparece “Rival fora por instantes”.
 - [ ] Sentado à mesa: ao abrir a câmera, toque em “Sentado à mesa”. Os inimigos ficam atrás da mesa, do tamanho de gente.
+- [ ] Ande com a escolha em pé perto de mesa, varanda e escada: nenhum inimigo do lado de fora nem gigante.
 - [ ] Pessoa ou mesa na frente do inimigo cobre o corpo dele.
 - [ ] Tiro na cabeça: um de rifle ou pistola, dois de SMG. No tronco, três ou quatro.
 - [ ] Inimigo ferido procura abrigo. Com patente maior, eles saem da mira e vêm de lados diferentes.

@@ -136,5 +136,22 @@ export function chaoFundo(pts, olho) {
   }
   let baixo = 0;
   for (let i = k + 3; i < 120; i++) baixo += f[i];
+  // Fora desta faixa não é mesa com cadeira: é o jardim visto da varanda, ou o andar de baixo
+  const y = k * p,
+    parte = y / (olho.y + y);
+  if (parte < 0.5 || parte > 0.76) return null;
   return m >= 24 && baixo < m * 0.25 ? -((f[k - 1] * (k - 0.5) + f[k] * (k + 0.5) + f[k + 1] * (k + 1.5)) / m) * p : null;
+}
+// Em quantas direções, de 12, há superfície nesta altura em volta da pessoa. Chão cerca; tampo de mesa fica só na frente.
+// Parede também tem ponto nesta altura, mas tem outros tantos logo acima
+export function cerca(pts, olho, y, folga) {
+  const s = new Uint16Array(12),
+    acima = new Uint16Array(12);
+  for (const q of pts.values()) {
+    const d = q.y - y;
+    if (d < -folga || d > 3 * folga || Math.hypot(q.x - olho.x, q.z - olho.z) < folga * 3) continue;
+    const k = Math.floor((Math.atan2(q.x - olho.x, olho.z - q.z) / (Math.PI * 2) + 1) * 12) % 12;
+    d < folga ? s[k]++ : acima[k]++;
+  }
+  return s.filter((n, k) => n >= 4 && n > 2.5 * acima[k]).length;
 }
