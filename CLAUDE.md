@@ -52,8 +52,8 @@ Regras:
 - Funciona no Safari do iPhone e no Chrome do Android. Toda mudança precisa servir aos dois.
 - A imagem da câmera nunca sai do aparelho. Nenhum código envia imagem, vídeo ou áudio.
 - Vídeo e foto de teste nunca entram na pasta nem no Git: o repositório é público.
-- Inimigo só aparece em espaço livre, nunca atrás de parede ou vidro. Atrás de móvel baixo (até 1,35 m) ou de gente pode, com o corpo coberto por `moveis` e `cartoes`, e nunca em cima da mesa.
-- Na dúvida, móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Só passa com chão visto atrás, na mesma altura. `testes/mesa.spec.js` confere; não afrouxe para ganhar espaço.
+- Inimigo só aparece em espaço livre, nunca atrás de parede, vidro ou móvel, e nunca em cima da mesa. Exceção: quem tocou em “Sentado à mesa” pode ter inimigo do outro lado da mesa, com o corpo coberto por `moveis` e `cartoes`.
+- Em pé, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Sentado, só passa com prova de chão atrás. `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço.
 - O que cobre o inimigo na tela é o mesmo bloco que segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
 - Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
 - No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar.

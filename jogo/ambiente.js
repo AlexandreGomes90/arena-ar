@@ -121,6 +121,7 @@ const SENTADO = 1.14, // altura do celular até o chão para quem joga sentado
 export const postura = {sentado: false, escolheu: false, suspeita: false};
 export function senta(v) {
   Object.assign(postura, {sentado: v, escolheu: true});
+  campo.sentado = v;
   regua.t0 = performance.now(); // a escala volta a se acertar por alguns segundos
   if (!v) sobe();
   regua.mudou = true;
@@ -137,7 +138,6 @@ function sobe() {
   if (!regua.mesa) return;
   desce(regua.mesa * P.p.y);
   regua.mesa = 0;
-  campo.sentado = false;
 }
 function tampo() {
   const h = P.p.y;
@@ -164,7 +164,6 @@ function tampo() {
   }
   if (d === null) return;
   desce(d);
-  campo.sentado = true;
   regua.mesa = -d / P.p.y; // altura do tampo, como parte da altura do celular
 }
 // O tampo da mesa em que a pessoa está fica na frente dela, perto, e não vai longe: até umas 6 vezes a altura do celular acima dele
@@ -175,7 +174,7 @@ function tampoVisto(h) {
     if (Math.abs(p.y) > 0.12 * h) continue;
     Math.hypot(p.x - P.p.x, p.z - P.p.z) < 6 * h ? perto++ : longe++;
   }
-  return perto >= 25 && longe < perto * 0.15;
+  return perto >= 25 && longe < perto * 0.6;
 }
 const alturaAlvo = () => (postura.sentado ? SENTADO : C.altura);
 export function acerta(final) {
@@ -298,6 +297,12 @@ export function semMoveis() {
   moveis.forEach(m => (m.visible = false));
 }
 function mobilia(pts) {
+  // Em pé ninguém fica atrás de móvel, e o bloco só atrapalharia: segurava tiro à toa e empurrava o inimigo para fora da mureta
+  if (!campo.sentado) {
+    B.length = 0;
+    semMoveis();
+    return;
+  }
   const g = new Map();
   for (const p of pts) {
     if (p.y < 0.3 || Math.hypot(p.x - P.p.x, p.z - P.p.z) > 6) continue;

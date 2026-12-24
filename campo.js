@@ -22,7 +22,7 @@ export function createField() {
     free,
     seen,
     known: 0,
-    sentado: false, // há uma mesa bem na frente: a pessoa disse, e o tampo foi reconhecido
+    sentado: false, // a pessoa disse que está sentada à mesa
     gente: null, // diz se há uma pessoa reconhecida naquela direção
     ocupado: null, // diz se há um móvel baixo naquele ponto
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
@@ -130,7 +130,7 @@ export function createField() {
           }
         }
       for (let i = 0; i < N; i++) if (raw[i] > teto[i]) raw[i] = teto[i];
-      passar(raw, borda, baixos, piso, vala, meia);
+      passar(raw, borda, baixos, piso, vala, meia, s);
       // Piso mais baixo à vista: o inimigo não passa de onde o chão daqui termina, mesmo sem guarda-corpo
       for (let i = 0; i < N; i++)
         if (vala[i] + vala[(i + 1) % N] + vala[(i + N - 1) % N] >= 6) {
@@ -195,7 +195,9 @@ export function createField() {
   };
   // Atrás de móvel baixo o inimigo só pode ficar com prova de que ali é o mesmo cômodo. Na dúvida, o móvel vale como parede:
   // guarda-corpo de varanda também é baixo, e um inimigo do lado de fora atrairia a pessoa para a borda
-  function passar(raw, borda, baixos, piso, vala, meia) {
+  // Só para quem disse que está sentado à mesa. Em pé, todo móvel baixo é parede: visto de cima da mureta, o prédio do lado parece chão
+  function passar(raw, borda, baixos, piso, vala, meia, s) {
+    if (!f.sentado) return;
     const livre = k => baixos[k] && !vala[k] && !vala[(k + 1) % N] && !vala[(k + N - 1) % N],
       alta = k => meia[k] && !(f.gente && f.gente((k + 0.5) * W)),
       // Acima de 0,95 m só gente, que é estreita ou foi reconhecida pela câmera. Coisa comprida dessa altura é guarda-corpo ou meia parede,
@@ -218,11 +220,16 @@ export function createField() {
     for (let k = 0; k < N; k++) {
       if (!livre(k)) continue;
       const b = baixos[k];
-      if (b.frente > 3) continue;
+      if (b.frente > 1.3) continue; // só a mesa em que a pessoa está
       if (grade.has(k)) continue;
-      // Chão visto do outro lado, na mesma altura. Só a mesa em que a pessoa disse estar sentada dispensa, porque tapa o chão
-      const chao = [k, (k + 1) % N, (k + N - 1) % N].reduce((n, i) => n + piso[i].filter(d => d > b.fim + 0.15 && d < b.fim + 2.5).length, 0);
-      if (chao < 3 && !(f.sentado && b.frente < 1.2 && b.alto < 0.95)) continue;
+      // Prova de chão do outro lado: pontos na mesma altura, espalhados em profundidade, sem nada em pé logo acima deles.
+      // Sentado, o tampo esconde o chão logo atrás dele: a prova aparece uns 3 m adiante.
+      // Parede vista por cima da mureta tem pontos nessa altura, mas todos na mesma distância e com outros acima
+      const viz = [k, (k + 1) % N, (k + N - 1) % N],
+        depois = viz
+          .flatMap(i => piso[i].filter(d => d > b.fim + 0.15 && d < b.fim + 5 && !s[i].some(q => Math.abs(q[0] - d) < 0.2)))
+          .sort((p, q) => p - q);
+      if (depois.length < 5 || depois.at(-2) - depois[1] < 0.6) continue;
       abre.push(k);
     }
     const passa = new Set(abre);
@@ -231,7 +238,8 @@ export function createField() {
       const acha = s => {
         for (let i = 1; i < N / 2; i++) {
           const q = (k + s * i + N) % N;
-          if (borda[q] && !passa.has(q)) return {q, i};
+          // Outro pedaço da mesma mesa, sem prova de chão, não é parede: só não ganha espaço
+          if (borda[q] && !passa.has(q) && !(livre(q) && !grade.has(q) && baixos[q].frente <= 1.3 && baixos[q].alto < 0.95)) return {q, i};
         }
         return null;
       };
@@ -243,7 +251,6 @@ export function createField() {
       const largo = !e || !d || e.i + d.i > N / 2 - 4,
         p = largo ? null : borda[e.q],
         q = largo ? null : borda[d.q];
-      if (largo && b.frente > 1.2) continue;
       for (const g of largo ? [] : [k, k + 0.5, k + 1]) {
         const ux = Math.sin(g * W),
           uz = -Math.cos(g * W),
@@ -254,6 +261,30 @@ export function createField() {
         const t = (p[1] * ez - p[2] * ex) / det;
         lim = t > 0 ? Math.min(lim, t - 0.3) : 0;
       }
+      // Porta de vidro larga com a mesa na frente: a moldura aparece dos dois lados, e o que se vê entre elas está bem mais longe
+      const altos = s.map(a => a.find(q => q[3] > BAIXO + 0.05)),
+        depoisDe = q => (altos[q] ? altos[q][0] : baixos[q] ? baixos[q].alem : 0);
+      for (let i = 1; i < N / 2; i++)
+        for (let j = 1; i + j < N / 2; j++) {
+          const A = (k - i + N) % N,
+            B = (k + j) % N,
+            a = altos[A],
+            c = altos[B];
+          if (!a || !c || Math.hypot(a[1] - c[1], a[2] - c[2]) > 4.6) continue;
+          const dA = depoisDe((A + 1) % N),
+            dB = depoisDe((B - 1 + N) % N);
+          if (!dA || !dB || dA - a[0] < 0.8 || dB - c[0] < 0.8) continue;
+          for (const g of [k, k + 0.5, k + 1]) {
+            const ux = Math.sin(g * W),
+              uz = -Math.cos(g * W),
+              ex = c[1] - a[1],
+              ez = c[2] - a[2],
+              det = ux * ez - uz * ex;
+            if (Math.abs(det) < 1e-6) continue;
+            const t = (a[1] * ez - a[2] * ex) / det;
+            if (t > 0) lim = Math.min(lim, t - 0.3);
+          }
+        }
       if (lim > b.fim + 0.35) raw[k] = Math.min(lim, LONGE);
     }
   }
