@@ -124,12 +124,12 @@ test('Inimigo não pisca quando a mão treme', async ({jogo}) => {
     console.log('piscadas', semente, JSON.stringify(r)); expect.soft(r.some, 'sumiços em 60 segundos').toBeLessThanOrEqual(2); expect.soft(r.segundosFora).toBeLessThan(3);
   }
 });
-test('Chefe em quarto pequeno: no máximo um reforço por vez', async ({jogo}) => {
+test('Chefe em quarto pequeno: luta sozinho, sem dois no mesmo canto', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2); await p.evaluate(comodo, COMODOS[0][1]); await p.evaluate(() => document.getElementById('redo').click());
   const r = await p.evaluate(() => { const A = window.arena, F = window.xrFalso; A.car.sel = 2; for (let i = 0; i < 24; i++) { F.olhar(i / 24 * Math.PI * 2, 0, 0); F.quadro(); } A.P.p.set(0, 1.4, 0); document.getElementById('calok').click(); let max = 0, chefe = false;
     for (let i = 0; i < 1200; i++) { A.P.hp = 100; if (i % 36 === 0) A.readEnv(true); A.cam.parent.updateMatrixWorld(true), A.step(1 / 40); const c = A.bots.find(b => b.tipo === 'chefe'); if (!c.off) { chefe = true; if (i > 300) c.hp = Math.min(c.hp, c.max * .5); if (i > 600) c.hp = Math.min(c.hp, c.max * .3); } max = Math.max(max, A.bots.filter(b => !b.off && !b.dead).length); }
     A.car.stop(); return {max, chefe}; });
-  expect(r).toEqual({max: 2, chefe: true});
+  expect(r).toEqual({max: 1, chefe: true});
 });
 test('Itens de campo na câmera: só em espaço livre lido, nunca além da parede ou do vidro', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}}); await entra(p, 2);

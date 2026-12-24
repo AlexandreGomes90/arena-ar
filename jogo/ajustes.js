@@ -170,7 +170,7 @@ export const TIPO = {
     tiros: 8,
     dano: 6,
     pausa: [1.5, 2.3],
-    k: 1.13,
+    k: 1.05,
   },
 };
 export const RAIO = {ex: 'exRaio', fu: 'fuRaio', fl: 'flRaio', mi: 'miRaio', de: 'deRaio'};

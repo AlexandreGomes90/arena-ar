@@ -8,7 +8,7 @@ const N = 24,
 export const PERTO = 2.4,
   LONGE = 10;
 const VAO = 3,
-  COLADO = 1.3; // distância mínima em lugar pequeno
+  COLADO = 1.35; // distância mínima em lugar pequeno
 export const BAIXO = 1.35; // até esta altura, dá para ver por cima
 export function createField() {
   const queda = new Float32Array(N).fill(Infinity), // distância até o desnível, em cada direção
@@ -18,6 +18,9 @@ export function createField() {
   let cx = 0,
     cz = 0,
     bom = null,
+    prof = 0, // até onde o lugar vai, já confirmado
+    firme = 0,
+    raso = 0,
     fresh = true;
   const f = {
     N,
@@ -29,6 +32,7 @@ export function createField() {
     recuo: false, // há um piso mais baixo que pode ser o chão de verdade: fica longe dele
     gente: null, // diz se há uma pessoa reconhecida naquela direção
     ocupado: null, // diz se há um móvel baixo naquele ponto
+    vista: 2.8, // a que distância o inimigo cabe na tela da cintura para cima. Celular deitado com as barras do navegador pede mais
     perfil: {tipo: 'fechado', alcance: 0, perto: 1.7, limite: 0, lido: false},
     reset() {
       free.fill(0);
@@ -37,6 +41,7 @@ export function createField() {
       bom = null;
       queda.fill(Infinity);
       f.known = 0;
+      prof = firme = raso = 0;
     },
     // pts: pontos {x,y,z} com o chão em y=0; alto: altura do celular
     update(pts, x, z, alto = 1.4) {
@@ -205,6 +210,17 @@ export function createField() {
       if (bom && queda.some((q, i) => q < bom.free[i] - 0.05)) bom = null;
       fresh = false;
       medir();
+      // Um ponto errado no caminho encurta o lugar por um ou dois segundos e traria o inimigo para cima da pessoa.
+      // Profundidade já vista em três leituras só é trocada por uma bem menor depois de mais três
+      if (f.perfil.limite) {
+        const a = f.perfil.alcance;
+        if (firme >= 3 && a < prof * 0.75 && ++raso <= 3) f.perfil = {...f.perfil, limite: 0};
+        else {
+          firme = raso > 3 || a < prof * 0.75 ? 1 : firme + 1;
+          prof = firme < 3 ? a : Math.max(a, prof * 0.96);
+          raso = 0;
+        }
+      }
       // Uma leitura ruim no mesmo lugar não apaga o espaço que estava bom há poucos segundos
       if (f.perfil.limite) bom = {free: free.slice(), cabe: cabe.slice(), perfil: f.perfil, cx, cz, q: 0};
       else if (bom && ++bom.q <= 9 && Math.hypot(cx - bom.cx, cz - bom.cz) < 1) {
@@ -409,8 +425,8 @@ export function createField() {
       for (let k = 0; k < 2 * N; k++) {
         const s = Math.sin((k * W) / 2),
           c = -Math.cos((k * W) / 2);
-        let d = Math.min(3.2, Math.max(free[(k >> 1) % N], free[((k >> 1) + N - 1) % N]));
-        // Quarto com cama: o corpo cabe perto da parede, a partir de 1,3 m
+        let d = Math.min(4, Math.max(free[(k >> 1) % N], free[((k >> 1) + N - 1) % N]));
+        // Quarto com cama: o corpo cabe perto da parede, a partir de 1,35 m
         while (d >= COLADO && f.at(cx + s * d, cz + c * d, 0.22) < d) d -= 0.1;
         cabe[k] = d < COLADO ? 0 : d;
       }
@@ -418,11 +434,15 @@ export function createField() {
     const alcance = terceiro(),
       amplos = cabe.filter(d => d >= (f.perfil.tipo === 'aberto' ? 4.4 : 5)).length,
       // Menos de 1,7 m só onde não cabe de outro jeito, como em um quarto com cama
-      perto = alcance < 1.9 ? Math.max(COLADO, alcance - 0.2) : clamp(alcance * 0.68, 1.7, 2.8);
-    const tipo = alcance < perto ? 'fechado' : amplos >= 4 ? 'aberto' : alcance < 3.3 ? 'pequeno' : 'médio';
+      // O ponto mais fundo em que duas direções vizinhas concordam. Em lugar pequeno é ali que o inimigo fica: a 1,4 m, ele não cabe na tela
+      fundo = Math.max(...cabe.map((d, k) => Math.min(d, Math.max(cabe[(k + 1) % (2 * N)], cabe[(k + 2 * N - 1) % (2 * N)], cabe[(k + 2) % (2 * N)], cabe[(k + 2 * N - 2) % (2 * N)])))),
+      apertado = alcance < 3.3,
+      ate = apertado ? fundo : alcance,
+      perto = ate < 2 ? Math.max(COLADO, ate - 0.2) : apertado ? clamp(ate * 0.8, 1.8, f.vista) : clamp(ate * 0.72, 1.8, f.vista);
+    const tipo = ate < perto ? 'fechado' : amplos >= 4 ? 'aberto' : apertado ? 'pequeno' : 'médio';
     f.perfil = {
       tipo,
-      alcance,
+      alcance: ate,
       perto,
       limite: {fechado: 0, pequeno: 1, médio: 2, aberto: 3}[tipo],
       lido: f.known >= 6,

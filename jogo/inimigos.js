@@ -51,8 +51,9 @@ const SO_CARREIRA = ['chefe', 'granadeiro'];
 function alcanceDe(t) {
   if (!xr.on) return t.faixa;
   const {perto: p, alcance: a} = campo.perfil,
-    k = Math.max(0, a - p);
-  return [p + k * t.zona[0], p + k * t.zona[1]];
+    k = Math.max(0, a - p),
+    m = campo.perfil.tipo === 'aberto' ? 0 : 0.5; // fora de área aberta, só a metade do fundo: perto demais, ele não cabe na tela
+  return [p + k * (m + (1 - m) * t.zona[0]), p + k * (m + (1 - m) * t.zona[1])];
 }
 // Chegada: em lugar pequeno, sempre do ponto mais fundo; em lugar aberto, ora de longe, ora na distância de combate
 function chegada(t) {
@@ -652,6 +653,8 @@ export function stepBots(dt) {
     }
     // Agacha atrás de mesa ou mureta enquanto se esconde
     if (b.esc > 0 && b.v.length() < 0.5 && baixo(b.p.x, b.p.z)) low = 1.8;
+    // Lugar apertado: parado, luta agachado e ocupa menos a tela
+    else if (xr.on && !b.arr && b.tipo !== 'chefe' && campo.perfil.tipo === 'pequeno' && dist < campo.vista && b.v.length() < 0.5) low = Math.max(low, 1.5);
     b.low = (b.low || 0) + (low - (b.low || 0)) * (1 - Math.exp(-dt * 8));
     b.g.position.set(b.p.x, 0, b.p.z);
     b.g.rotation.y = b.yaw;

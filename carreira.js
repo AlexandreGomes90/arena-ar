@@ -243,7 +243,7 @@ export function createCareer({$, P, say, tone, spawn, limite = () => 9, clear, b
         say('Reforços chegando', 1.8);
       }
       if (J.ref > 0 && J.wait < -8) J.ref = 0;
-      if (J.ref > 0 && J.wait <= 0 && vivos < Math.max(2, limite()) && spawn(m.fila[J.n++ % m.fila.length])) {
+      if (J.ref > 0 && J.wait <= 0 && vivos < Math.max(1, limite()) && spawn(m.fila[J.n++ % m.fila.length])) {
         J.ref--;
         J.wait = 1;
       }

@@ -81,3 +81,7 @@ Medido no próprio vídeo, em 60 instantes marcados à mão: rival certo de 32 p
 - [ ] Tiro na cabeça: um de rifle ou pistola, dois de SMG. No tronco, três ou quatro.
 - [ ] Inimigo ferido procura abrigo. Com patente maior, eles saem da mira e vêm de lados diferentes.
 - [ ] O jogo com câmera continua sem travar. Print do medidor (`#medir`), porque reconhecer pessoas custa processamento.
+Teste de 24/12 na 20, quintal pequeno, celular deitado no Safari: inimigos perto e grandes demais, dois no mesmo canto. A faixa de imagem que sobra é baixa: um homem de 1,90 m só cabe inteiro a quase 5 m. Na simulação, a distância no meio da partida foi de 1,7 para 2,9 m (Titã, de 1,4 para 2,5).
+- [ ] Quintal ou sala: os inimigos ficam no fundo do espaço, e não em cima de você.
+- [ ] Titã em lugar pequeno: vem sozinho e com tamanho de gente.
+- [ ] Abrir pelo ícone na Tela de Início: sem as barras do Safari, aparece mais do corpo.

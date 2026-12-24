@@ -133,7 +133,7 @@ const alturaLida = () => {
   return l.length < 20 ? 0 : l[l.length >> 1] - regua.chao / regua.k;
 };
 function alvo(v) {
-  v = clamp(v, 1, C.altura);
+  v = clamp(v, 1, Math.max(C.altura, 1.6));
   if (Math.abs(v / regua.alvo - 1) < 0.08) return;
   regua.alvo = v;
   regua.t0 = performance.now(); // a escala volta a se acertar por alguns segundos
@@ -237,7 +237,8 @@ function entende() {
   // Quem joga em uma cadeira, sem mesa: a medida em metros diz a altura
   if (metro && !duvida && (E.cal === 'ler' || now - regua.t0 < 15000)) {
     const r = alturaLida() * fita.metro;
-    if (r > 0.8) alvo(r < 0.88 * C.altura ? r : C.altura);
+    // Quem é alto segura o celular mais alto: com a altura certa, o inimigo sai do tamanho de gente, e não maior
+    if (r > 0.8) alvo(r < 0.88 * C.altura || (r > 1.06 * C.altura && fita.notas > 2) ? r : C.altura);
   }
 }
 // Sem sensor, antes de chamar de mesa: algo na altura da cintura em duas direções costuma ser guarda-corpo, e a pessoa está em pé na varanda.
@@ -332,6 +333,8 @@ export function readEnv(force) {
       new T.BufferAttribute(new Float32Array(pts.flatMap(p => [p.x, p.y, p.z])), 3),
     );
   mobilia(pts);
+  // Da cintura para cima são 1,25 m: a abertura vertical da imagem diz de que distância isso cabe na tela
+  campo.vista = clamp((1.25 / 2) * cam.projectionMatrix.elements[5], 2.4, 3.4);
   campo.update(pts, P.p.x, P.p.z, P.p.y);
   if (campo.perfil.lido) sabe.leu = true; // reler o lugar não apaga o que já se soube dele
   E.WP = campo.places();

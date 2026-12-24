@@ -34,11 +34,15 @@ const casa = (p, o) => {
 // Esquece o que foi desmentido e devolve só os pontos confiáveis. desde: hora da limpeza anterior
 export function limpa(pts, olho, desde) {
   const vistos = new Map();
+  // Vale tudo o que se viu nas últimas três leituras: em uma só, a câmera cobre poucas direções
+  let agora = desde;
+  for (const p of pts.values()) if (p.t > agora) agora = p.t;
+  const janela = agora - 3 * (agora - desde);
   for (const p of pts.values()) {
-    if (p.t < desde || p.n < 2) continue;
+    if (p.t < janela || p.n < 2) continue;
     const c = casa(p, olho),
       i = c.a * 100 + c.e;
-    vistos.has(i) ? vistos.get(i).push(c.d) : vistos.set(i, [c.d]);
+    vistos.has(i) ? vistos.get(i).push([c.d, p.t]) : vistos.set(i, [[c.d, p.t]]);
   }
   for (const [id, p] of pts) {
     if (p.t >= desde || p.y < 0.2) continue;
@@ -47,7 +51,7 @@ export function limpa(pts, olho, desde) {
     let alem = 0;
     for (let a = -1; a < 2; a++)
       for (let e = -1; e < 2; e++)
-        for (const d of vistos.get(((c.a + a + AZ) % AZ) * 100 + c.e + e) || []) if (d > c.d + 0.45) alem++;
+        for (const [d, t] of vistos.get(((c.a + a + AZ) % AZ) * 100 + c.e + e) || []) if (d > c.d + 0.45 && t > p.t) alem++; // visto depois dele
     // Moldura de porta de vidro foi vista muitas vezes: some só se for desmentida muitas vezes
     if (alem >= 2 && ++p.v >= (p.n > 25 ? 5 : 2)) pts.delete(id);
   }
