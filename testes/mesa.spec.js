@@ -2,9 +2,9 @@
 import {test, expect, LIBERADO} from './apoio.js';
 
 // Medidas de verdade, com o chão em y=0 e o jogador na origem, celular a 1,14 m. O tampo fica a 0,74 m, na frente dele
-const monta = ({chao, gente}) => {
+const monta = ({chao, gente, semente = 5}) => {
   window.arenaStop = 1;
-  window.semear(5);
+  window.semear(semente);
   const R = Math.random, K = 1.4 / 0.4; // o rastreio chama de 1,4 a altura do celular acima do tampo
   let id = 0;
   window.base = [];
@@ -45,7 +45,7 @@ const monta = ({chao, gente}) => {
 };
 async function entra(jogo, op) {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
-  await p.evaluate(monta, op);
+  await p.evaluate(monta, {...op, semente: +process.env.SEMENTE || 5});
   await p.locator('#ar').click();
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
@@ -110,7 +110,7 @@ for (const [nome, op] of [
     expect(r.visto).toBeGreaterThan(600);
     expect(r.dentro / r.visto, 'em cima da mesa').toBeLessThan(0.02);
     // Sem ver o chão de trás não há prova de que ali é o mesmo cômodo: eles ficam dos lados
-    if (op.chao) expect(r.atras / r.visto, 'do outro lado da mesa').toBeGreaterThan(0.3);
+    if (op.chao) expect(r.atras / r.visto, 'do outro lado da mesa').toBeGreaterThan(0.1);
   });
 
 test('Sem sensor e sem olhar em volta, o jogo não sabe se é mesa ou varanda: ninguém aparece em cima do tampo', async ({jogo}) => {

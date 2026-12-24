@@ -144,7 +144,7 @@ export function chaoFundo(pts, olho, larga = false) {
   // Fora desta faixa não é mesa com cadeira: é o jardim visto da varanda, ou o andar de baixo
   const y = k * p,
     parte = y / (olho.y + y);
-  if (larga ? parte < 0.4 || parte > 0.86 : parte < 0.5 || parte > 0.76) return null; // larga: quem chama sabe a medida em metros
+  if (larga ? parte < 0.3 : parte < 0.5 || parte > 0.76) return null; // larga: quem chama sabe a medida em metros
   return m >= 24 && baixo < m * 0.25 ? -((f[k - 1] * (k - 0.5) + f[k] * (k + 0.5) + f[k + 1] * (k + 1.5)) / m) * p : null;
 }
 // Mesa na frente da pessoa, com o chão já em zero: superfície plana, perto, entre a coxa e o peito, com pelo menos 60 cm nos dois sentidos.

@@ -129,6 +129,8 @@ for (const [nome, caixas, limite, sentado] of [
   ['guarda-corpo de 1,1 a 1,5 m, em pé', mureta(1.1, 1.5, 4), -1.62, false],
   ['mesa na varanda, mureta a 1,5 m, sentado', [...mureta(0.9, 1.5, 2), mesa()], -1.62, true],
   ['mesa na varanda, mureta a 2,2 m, sentado', [...mureta(1.05, 2.2, 8), mesa()], -2.32, true],
+  // Sem proteção, com um muro a 12 m na altura do piso: o jogo achava que o chão continuava até ele
+  ['beirada sem proteção a 1,2 m, em pé', [[-4, -0.2, -1.2, 4, 0, 2.4], [-4, 0, 2.4, 4, 2.6, 2.5], [-15, -2.9, -15, 15, -2.8, -1.2], [-12, -2.8, -12.2, 12, 4, -12]], -1.2, false],
 ])
 for (const sensor of [0, 1])
   test(`Partida de 60 s, ${nome}${sensor ? ', com sensor' : ''}: ninguém do lado de fora`, async ({jogo}) => {

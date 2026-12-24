@@ -38,13 +38,14 @@ export function createField() {
       queda.fill(Infinity);
       f.known = 0;
     },
-    // pts: pontos {x,y,z} com o chão em y=0
-    update(pts, x, z) {
+    // pts: pontos {x,y,z} com o chão em y=0; alto: altura do celular
+    update(pts, x, z, alto = 1.4) {
       cx = x;
       cz = z;
       const s = Array.from({length: N}, () => []),
         piso = Array.from({length: N}, () => []),
-        vala = new Uint16Array(N);
+        vala = new Uint16Array(N),
+        passa = Array.from({length: N}, () => []); // onde o olhar cruzou a altura do chão e seguiu para baixo
       for (const p of pts) {
         if (p.y > 2.1) continue;
         const dx = p.x - x,
@@ -52,8 +53,12 @@ export function createField() {
           d = Math.hypot(dx, dz);
         if (d < 0.4 || d > 30) continue;
         const k = Math.floor(((Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2)) / W) % N;
-        if (p.y < -0.35) {
-          if (p.y < -0.5) vala[k]++; // piso mais baixo: varanda, escada, mezanino
+        if (p.y < -0.28) {
+          // Degrau de 40 cm já conta. De longe a leitura do chão balança mais, e a folga cresce
+          if (p.y < -0.31 - 0.025 * d) {
+            vala[k]++; // piso mais baixo: varanda, escada, mezanino
+            passa[k].push((d * alto) / (alto - p.y));
+          }
           continue;
         }
         if (p.y < 0.25) piso[k].push(d);
@@ -151,8 +156,14 @@ export function createField() {
       // Piso mais baixo à vista: o inimigo não passa de onde o chão daqui termina, mesmo sem guarda-corpo
       for (let i = 0; i < N; i++)
         if (vala[i] + vala[(i + 1) % N] + vala[(i + N - 1) % N] >= 6) {
+          // O chão daqui é o pedaço contínuo a partir da pessoa. Depois de uma falha já é outra coisa: um muro lá longe, na mesma altura
           const c = piso[i].sort((p, q) => p - q);
-          raw[i] = Math.min(raw[i], c.length ? Math.max(0, c[Math.floor((c.length - 1) * 0.7)] - 0.3) : 0);
+          let e = 0;
+          while (e + 1 < c.length && c[e + 1] - c[e] < 0.6) e++;
+          // E se a câmera viu o piso de baixo por ali, naquele ponto não há chão: o olhar passou
+          const v = (passa[i].length > 2 ? passa[i] : [...passa[i], ...passa[(i + 1) % N], ...passa[(i + N - 1) % N]]).sort((p, q) => p - q),
+            beira = Math.min(c.length ? c[Math.floor(e * 0.7)] : 0, v[Math.floor(v.length * 0.1)]);
+          raw[i] = Math.min(raw[i], Math.max(0, beira - 0.3));
           queda[i] = raw[i];
         } else queda[i] = Infinity;
       if (f.recuo) {
@@ -177,7 +188,7 @@ export function createField() {
       for (let i = 0; i < N; i++) {
         const a = raw[(i + 1) % N],
           b = raw[(i - 1 + N) % N];
-        seen[i] = raw[i] ? 1 : 0;
+        seen[i] = antes[2][i] ? 1 : 0; // o que se leu agora, mesmo ainda sem confirmação para abrir
         f.known += seen[i];
         let v = raw[i] || (a && b ? Math.min(a, b) : 0);
         // Vão estreito entre duas molduras conta como fechado

@@ -175,14 +175,20 @@ function entende() {
   if (!(h > 0.1)) return;
   if (regua.mesa) {
     // Continuou lendo, e o "tampo" cerca a pessoa por todos os lados, ou está alto demais do chão: era o chão. Desfaz e não tenta mais
+    // A medida em metros manda. Só sem ela valem as pistas de forma: cadeiras e muretas em volta também parecem superfície
     if (real > 1.9) sabe.varanda = true;
-    if (real > 1.9 || cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8 || tampoAcima(regua.mesa * h, h * (1 - regua.mesa))) sobe();
+    if (metro ? real > 1.9 : cerca(xr.pts, P.p, regua.mesa * h, 0.06 * h) >= 8 || tampoAcima(regua.mesa * h, h * (1 - regua.mesa))) sobe();
     return;
   }
   // Uma vez visto em volta da pessoa toda, é chão até o fim: esquecer pontos não traz a dúvida de volta
-  sabe.chao = sabe.volta || !!regua.negado || real > 1.05 || tampoAcima(0, h);
-  if (!sabe.volta && cerca(xr.pts, P.p, 0, 0.12 * h) >= 8) sabe.chao = sabe.volta = true;
+  const volta = sabe.volta ? 12 : cerca(xr.pts, P.p, 0, 0.12 * h);
+  if (volta >= 8) sabe.volta = true;
+  // A medida e a forma se vigiam: o sensor pode errar um terço, e um degrau de jardim viraria mesa
+  sabe.chao = metro ? real > 0.76 || (sabe.volta && real > 0.55) : sabe.volta || !!regua.negado || tampoAcima(0, h);
   let duvida = 0;
+  // Celular a mais de 2,4 m da superfície lida: ela é o jardim visto da varanda, e o piso da pessoa ninguém leu ainda
+  const alta = metro && fita.notas > 2 && real > 2.4;
+  if (alta) sabe.varanda = true;
   const y = sabe.chao && !metro ? null : chaoFundo(xr.pts, P.p, !!metro);
   if (y !== null && metro && -y * metro > 1.2) sabe.varanda = true;
   if (!sabe.chao) {
@@ -203,7 +209,9 @@ function entende() {
           visto.add(a);
           if ((p.y / h) * SENTADO > 3.3 && Math.hypot(p.x - P.p.x, p.z - P.p.z) < 14 * h) alto.add(a);
         }
-        if (alto.size >= 3) {
+        // Desnível raso ou fundo demais não é chão de sala, mas é beira do mesmo jeito
+        if (chaoFundo(xr.pts, P.p, true) !== null) duvida = 1;
+        else if (alto.size >= 3) {
           if (visto.size >= 9) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
           duvida = 2;
         }
@@ -217,7 +225,7 @@ function entende() {
   const demora = duvida && now - sabe.desde > 7000;
   if (demora && duvida === 2) return desceMesa(-h * (TAMPO / (SENTADO - TAMPO)), 0);
   sabe.duvida = duvida;
-  campo.segura = !!duvida && !demora;
+  campo.segura = alta || (!!duvida && !demora);
   campo.recuo = duvida === 1 || (sabe.varanda && !sabe.chao);
   // Com o chão no lugar, procura uma mesa na frente da pessoa: só assim o inimigo pode ficar atrás de móvel baixo
   const t = duvida ? 0 : mesaPerto(xr.pts, P.p);
@@ -232,10 +240,12 @@ function entende() {
     if (r > 0.8) alvo(r < 0.88 * C.altura ? r : C.altura);
   }
 }
-// Há um tampo acima desta altura, mais ou menos onde fica o de uma mesa? Então o que está embaixo é o chão, e não o tampo
+// Há um tampo de mesa acima desta altura? Então o que está embaixo é o chão, e não o tampo. Encosto de cadeira e topo de mureta são estreitos e não contam
 function tampoAcima(base, h) {
-  for (let y = 0.5; y < 0.8; y += 0.05) if (cerca(xr.pts, P.p, base + y * h, 0.04 * h, 8) >= 2) return true;
-  return false;
+  const pts = new Map();
+  let i = 0;
+  for (const p of xr.pts.values()) if (p.y > base) pts.set(i++, {...p, y: p.y - base});
+  return !!mesaPerto(pts, {x: P.p.x, y: h, z: P.p.z});
 }
 // O tampo da mesa em que a pessoa está fica na frente dela, perto, e não vai longe: até umas 6 vezes a altura do celular acima dele
 function tampoVisto(h) {
@@ -316,7 +326,7 @@ export function readEnv(force) {
       new T.BufferAttribute(new Float32Array(pts.flatMap(p => [p.x, p.y, p.z])), 3),
     );
   mobilia(pts);
-  campo.update(pts, P.p.x, P.p.z);
+  campo.update(pts, P.p.x, P.p.z, P.p.y);
   if (campo.perfil.lido) sabe.leu = true; // reler o lugar não apaga o que já se soube dele
   E.WP = campo.places();
   Object.assign(L, {x0: -30, x1: 30, z0: -30, z1: 30});

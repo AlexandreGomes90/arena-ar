@@ -75,7 +75,7 @@ function lugar() {
       x = P.p.x - Math.sin(a) * d,
       z = P.p.z - Math.cos(a) * d;
     if (xr.on) {
-      if (campo.at(x, z, 0.25) < d + 0.15) continue;
+      if (campo.at(x, z, 0.5) < d + 0.2) continue;
     } else {
       if (x < L.x0 + 0.5 || x > L.x1 - 0.5 || z < L.z0 + 0.5 || z > L.z1 - 0.5) continue;
       if (B.some(b => b[1] < 1.2 && x > b[0] - 0.3 && x < b[3] + 0.3 && z > b[2] - 0.3 && z < b[5] + 0.3)) continue;
