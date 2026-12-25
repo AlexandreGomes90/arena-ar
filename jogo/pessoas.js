@@ -1,12 +1,12 @@
 // Pessoas de verdade na frente dos inimigos: o corpo delas, recortado da câmera, cobre o inimigo que está mais longe.
 // O recorte acontece dentro do aparelho, e a imagem é descartada em seguida
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=22';
-import {E, bots, xr, liga} from './estado.js?v=22';
-import {scene, cam} from './cena.js?v=22';
-import {olho, openEye} from './reconhecimento.js?v=22';
-import {ritmo} from './camera.js?v=22';
-import {campo} from './ambiente.js?v=22';
+import {$, V, clamp} from './base.js?v=23';
+import {E, bots, xr, liga} from './estado.js?v=23';
+import {scene, cam} from './cena.js?v=23';
+import {olho, openEye} from './reconhecimento.js?v=23';
+import {ritmo} from './camera.js?v=23';
+import {campo} from './ambiente.js?v=23';
 
 const LADO = 128,
   VALE = 1100; // por quanto tempo um recorte vale, em ms

@@ -8,7 +8,7 @@ Os arquivos GLB vieram do projeto [mini-cry](https://github.com/vvanghelue/mini-
 - rifle_ak.glb: AKM, LonesomeDucky, CC0. https://opengameart.org/content/akm
 - smg.glb e shotgun.glb: 3D Model Haven gun pack, Rajil Jose Macatangay, CC0. https://archive.org/details/gun_models.7z
 - rpg.glb: "RPG-7", Tactical_Gamer, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptado: escala, rotação e texturas. https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd
-- m2/tita.glb e m2/granadeiro.glb: armaduras próprias do Arena AR, modeladas por código em ferramentas/pecas/pecas.py.
+- m2/tita.glb, m2/granadeiro.glb e m2/elite.glb: armaduras próprias do Arena AR, modeladas por código em ferramentas/pecas/pecas.py.
 
 ## Microsoft Rocketbox: MIT License
 

@@ -1,27 +1,28 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=22';
-import {E, P, things, bots, xr, liga} from './estado.js?v=22';
-import {C, ARM, mags, refill} from './ajustes.js?v=22';
-import {R, scene, cam, proj} from './cena.js?v=22';
-import {fp} from './carga.js?v=22';
-import {tone, toca} from './som.js?v=22';
-import {clear, inSmoke, push} from './colisao.js?v=22';
-import {say, last, put, paused} from './interface.js?v=22';
-import {gun, views, held} from './modelos.js?v=22';
-import {furos} from './lugares.js?v=22';
-import {net} from './rede.js?v=22';
-import {olho, glance, boxHit} from './reconhecimento.js?v=22';
-import {shoot, naFaixa} from './armas.js?v=22';
-import {olhaPessoas} from './pessoas.js?v=22';
-import {campo, luz, readEnv} from './ambiente.js?v=22';
-import {inf, preview, stepThings} from './granadas.js?v=22';
-import {guarda, mede} from './aquece.js?v=22';
-import {stepItens, hudItens, campoItens} from './itens.js?v=22';
-import {stepBots, lz} from './inimigos.js?v=22';
-import {lensFx, pose, ritmo} from './camera.js?v=22';
-import {netTick} from './duelo.js?v=22';
-import {home} from './fluxo.js?v=22';
-import {preparo, sozinho} from './calibracao.js?v=22';
+import {$, V, clamp, eye, chest} from './base.js?v=23';
+import {E, P, things, bots, xr, liga} from './estado.js?v=23';
+import {C, ARM, TIPO, mags, paiol, enche, refill} from './ajustes.js?v=23';
+import {R, scene, cam, proj} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {tone, toca} from './som.js?v=23';
+import {clear, inSmoke, push} from './colisao.js?v=23';
+import {say, last, put, paused} from './interface.js?v=23';
+import {gun, views, held} from './modelos.js?v=23';
+import {furos} from './lugares.js?v=23';
+import {net} from './rede.js?v=23';
+import {olho, glance, boxHit} from './reconhecimento.js?v=23';
+import {shoot, naFaixa} from './armas.js?v=23';
+import {olhaPessoas} from './pessoas.js?v=23';
+import {campo, luz, readEnv} from './ambiente.js?v=23';
+import {inf, preview, stepThings} from './granadas.js?v=23';
+import {guarda, mede} from './aquece.js?v=23';
+import {stepItens, hudItens, campoItens} from './itens.js?v=23';
+import {ponto, stepPonto} from './ponto.js?v=23';
+import {stepBots, lz} from './inimigos.js?v=23';
+import {lensFx, pose, ritmo} from './camera.js?v=23';
+import {netTick} from './duelo.js?v=23';
+import {home} from './fluxo.js?v=23';
+import {preparo, sozinho} from './calibracao.js?v=23';
 
 export function step(dt) {
   E.time += dt;
@@ -33,7 +34,7 @@ export function step(dt) {
     P.rel -= dt;
     if (P.rel <= 0) {
       P.rel = 0;
-      mags[E.cur] = ARM[E.cur].m;
+      enche(E.cur);
     }
   }
   if (P.dead) {
@@ -45,7 +46,7 @@ export function step(dt) {
         P.safe = 2;
         say('Protegido por 2 segundos. Procure abrigo', 2);
       }
-      ARM.forEach((a, i) => (mags[i] = a.m));
+      if (paiol.n === null) ARM.forEach((a, i) => (mags[i] = a.m));
       home();
       refill();
     }
@@ -69,6 +70,7 @@ export function step(dt) {
   }
   stepBots(dt);
   stepThings(dt);
+  stepPonto(dt);
   stepItens(dt, cam.getWorldDirection(V()));
   E.lzT -= dt;
   lz.visible = E.lzT > 0;
@@ -121,6 +123,7 @@ function radar() {
   });
   // Longe de onde começou: o ponto amarelo mostra o caminho de volta
   if (longe() > 2) dot(campo.base[0], campo.base[1], '#ffc23d');
+  if (ponto.on) dot(ponto.p.x, ponto.p.z, '#57e0c8', 1);
   if (campoItens.item) dot(campoItens.item.p.x, campoItens.item.p.z, '#4fd07a', 1);
   c.restore();
 }
@@ -138,11 +141,13 @@ export function hud(dt) {
   );
   {
     const t = P.rel ? '...' : String(mags[E.cur]),
-      u = P.rel ? 'recarga' : 'de ' + ARM[E.cur].m;
+      u = P.rel ? 'recarga' : paiol.n === null ? 'de ' + ARM[E.cur].m : '+ ' + paiol.n;
     if (last.am !== t + u) {
       last.am = t + u;
       $('ammo').firstChild.data = t;
       $('ammo').lastChild.textContent = u;
+      $('ammo').classList.toggle('conta', paiol.n !== null);
+      $('ammo').classList.toggle('pouca', paiol.n !== null && mags[E.cur] + paiol.n <= 15);
     }
   }
   $('hurt').style.opacity = Math.max(P.dead ? 0.6 : 0, $('hurt').style.opacity - dt * 2);
@@ -200,7 +205,7 @@ export function hud(dt) {
       Math.abs(proj.x) < 1.1 &&
       clear(P.p, eye(b)) &&
       !inSmoke(P.p, chest(b));
-    const vv = v && (E.time - (b.vis ?? -9) < 2.2 || b.st) && b.tipo !== 'chefe';
+    const vv = v && (E.time - (b.vis ?? -9) < 2.2 || b.st) && !TIPO[b.tipo]?.forte;
     b.el.style.display = vv ? '' : 'none';
     if (vv) {
       b.el.style.transform = `translate(${((proj.x + 1) / 2) * innerWidth}px,${((1 - proj.y) / 2) * innerHeight}px) translate(-50%,-100%)`;

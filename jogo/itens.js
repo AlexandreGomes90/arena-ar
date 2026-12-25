@@ -1,14 +1,14 @@
 // Itens de campo da carreira: kit de vida, colete e munição. Pega apontando a câmera por 1 segundo, sem andar
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=22';
-import {E, P, xr, liga} from './estado.js?v=22';
-import {G, ARM, mags} from './ajustes.js?v=22';
-import {scene, B, L} from './cena.js?v=22';
-import {fp} from './carga.js?v=22';
-import {tone, toca, panTo} from './som.js?v=22';
-import {clear} from './colisao.js?v=22';
-import {say} from './interface.js?v=22';
-import {campo} from './ambiente.js?v=22';
+import {$, V, clamp} from './base.js?v=23';
+import {E, P, xr, liga} from './estado.js?v=23';
+import {G, ARM, mags, paiol, enche} from './ajustes.js?v=23';
+import {scene, B, L} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {tone, toca, panTo} from './som.js?v=23';
+import {clear} from './colisao.js?v=23';
+import {say} from './interface.js?v=23';
+import {campo} from './ambiente.js?v=23';
 
 export const ITEM = {
   kit: {n: 'Kit de vida', cor: 0x4fd07a, d: '+40 de vida', i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},
@@ -118,7 +118,11 @@ function pega(k) {
   if (k === 'kit') P.hp = Math.min(100, P.hp + 40);
   else if (k === 'colete') P.colete = 50;
   else {
-    ARM.forEach((a, i) => (mags[i] = a.m));
+    if (paiol.n === null) ARM.forEach((a, i) => (mags[i] = a.m));
+    else {
+      paiol.n += E.car.nivel.caixa || 15;
+      if (!mags[E.cur]) enche(E.cur);
+    }
     if (P.rel) {
       P.rel = 0;
       fp.cancel();
@@ -128,10 +132,11 @@ function pega(k) {
   }
   if (navigator.vibrate) navigator.vibrate(30);
   tone(660, 1320, 0.22, 'triangle', 0.12);
-  say(ITEM[k].n + ': ' + ITEM[k].d, 1.6);
+  say(ITEM[k].n + ': ' + (k === 'municao' && paiol.n !== null ? '+' + (E.car.nivel.caixa || 15) + ' balas' : ITEM[k].d), 1.6);
 }
 // Vida baixa pede kit. Fora isso, sorteia entre o que faz falta
 const escolhe = () => {
+  if (paiol.n !== null) return P.hp < 45 ? 'kit' : 'municao';
   if (P.hp < 50) return 'kit';
   const l = ['municao'];
   if (!P.colete) l.push('colete');

@@ -1,20 +1,20 @@
 // Um contra um: sala, presença e eventos
-import {$, V, LINK} from './base.js?v=22';
-import {E, P, things, bots, liga} from './estado.js?v=22';
-import {DEF, FORM, C, ARM} from './ajustes.js?v=22';
-import {scene} from './cena.js?v=22';
-import {tone, panTo} from './som.js?v=22';
-import {say, paused} from './interface.js?v=22';
-import {line, bang} from './efeitos.js?v=22';
-import {net, num, LOCAL, sendCfg} from './rede.js?v=22';
-import {inHand, bodyRig, openEye} from './reconhecimento.js?v=22';
-import {hurtMe} from './dano.js?v=22';
-import {boom, smoke} from './granadas.js?v=22';
-import {rest, ai} from './inimigos.js?v=22';
-import {gshow} from './controles.js?v=22';
-import {form} from './painel.js?v=22';
-import {wheelArms} from './modelos.js?v=22';
-import {pick} from './armas.js?v=22';
+import {$, V, LINK} from './base.js?v=23';
+import {E, P, things, bots, liga} from './estado.js?v=23';
+import {DEF, FORM, C, ARM} from './ajustes.js?v=23';
+import {scene} from './cena.js?v=23';
+import {tone, panTo} from './som.js?v=23';
+import {say, paused} from './interface.js?v=23';
+import {line, bang} from './efeitos.js?v=23';
+import {net, num, LOCAL, sendCfg} from './rede.js?v=23';
+import {inHand, bodyRig, openEye} from './reconhecimento.js?v=23';
+import {hurtMe} from './dano.js?v=23';
+import {boom, smoke} from './granadas.js?v=23';
+import {rest, ai} from './inimigos.js?v=23';
+import {gshow} from './controles.js?v=23';
+import {form} from './painel.js?v=23';
+import {wheelArms} from './modelos.js?v=23';
+import {pick} from './armas.js?v=23';
 
 export function spawn() {
   const f = E.foe && net.foe ? E.foe.p : V(0, 0, (net.me || 'a') < (net.foe || 'b') ? -9 : 9);

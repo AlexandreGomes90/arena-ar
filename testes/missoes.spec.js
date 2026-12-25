@@ -1,4 +1,4 @@
-// As três missões sem câmera, jogadas por um jogador que acerta, desvia e ataca primeiro quem está sem escudo, e por um que fica parado
+// As seis missões sem câmera, jogadas por um jogador que acerta, desvia e ataca primeiro quem está sem escudo, e por um que fica parado
 import {test, expect, LIBERADO} from './apoio.js';
 
 // Roda dentro da página. Simula em passos fixos, sem depender da velocidade do computador
@@ -22,8 +22,8 @@ function partida({missao, nivel, atira, semente}) {
     return {fim: novo === 1, venceu: !!(p && p.ok), segundos: Math.round(t), precisao: p && p.p};
   })();
 }
-const NOMES = ['Primeiro contato', 'Cerco', 'Titã'], NIVEIS = ['Recruta', 'Soldado', 'Veterano'];
-for (let m = 0; m < 3; m++) test(`${NOMES[m]}: quem acerta vence, quem fica parado perde`, async ({jogo}) => {
+const NOMES = ['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'], NIVEIS = ['Recruta', 'Soldado', 'Veterano'];
+for (let m = 0; m < 6; m++) test(`${NOMES[m]}: quem acerta vence, quem fica parado perde`, async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: true});
   // As armas dos inimigos chegam em segundo plano: espera todas, para a partida sair sempre igual
   await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));

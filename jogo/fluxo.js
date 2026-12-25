@@ -1,24 +1,25 @@
 // Começar, trocar de modo e sair
 import * as T from 'three';
-import {createCareer} from '../carreira.js?v=22';
-import {$} from './base.js?v=22';
-import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=22';
-import {C, ARM, mags, refill} from './ajustes.js?v=22';
-import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=22';
-import {tone} from './som.js?v=22';
-import {say, stow, menus} from './interface.js?v=22';
-import {parts} from './efeitos.js?v=22';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=22';
-import {net} from './rede.js?v=22';
-import {pick} from './armas.js?v=22';
-import {aviso, campo, semMoveis} from './ambiente.js?v=22';
-import {limpaItens} from './itens.js?v=22';
-import {rest, call, ai} from './inimigos.js?v=22';
-import {size, stopXR} from './camera.js?v=22';
-import {limpaPessoas} from './pessoas.js?v=22';
-import {aquece, termina, pronto} from './aquece.js?v=22';
-import {save} from './painel.js?v=22';
-import {spawn} from './duelo.js?v=22';
+import {createCareer} from '../carreira.js?v=23';
+import {$} from './base.js?v=23';
+import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=23';
+import {C, ARM, mags, paiol, refill} from './ajustes.js?v=23';
+import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=23';
+import {tone} from './som.js?v=23';
+import {say, stow, menus} from './interface.js?v=23';
+import {parts} from './efeitos.js?v=23';
+import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=23';
+import {net} from './rede.js?v=23';
+import {pick} from './armas.js?v=23';
+import {aviso, campo, semMoveis} from './ambiente.js?v=23';
+import {limpaItens, campoItens, poe} from './itens.js?v=23';
+import {ponto, poePonto, tiraPonto} from './ponto.js?v=23';
+import {rest, call, sai, despe, ai} from './inimigos.js?v=23';
+import {size, stopXR} from './camera.js?v=23';
+import {limpaPessoas} from './pessoas.js?v=23';
+import {aquece, termina, pronto} from './aquece.js?v=23';
+import {save} from './painel.js?v=23';
+import {spawn} from './duelo.js?v=23';
 
 export const home = () => {
   if (E.duel && E.mode === 'sala') {
@@ -44,8 +45,21 @@ E.car = createCareer({
   say: (...a) => say(...a),
   tone: (...a) => tone(...a),
   spawn: t => call(t),
+  sai,
+  // Munição contada: n é o total de balas, com o pente cheio dentro da conta. null volta ao normal
+  municao: {
+    conta: n => {
+      ARM.forEach((a, i) => (mags[i] = a.m));
+      paiol.n = n === null ? null : n - ARM[2].m;
+    },
+    resta: () => mags[2] + (paiol.n || 0),
+    caixa: () => poe('municao'),
+    temCaixa: () => !!campoItens.item && campoItens.item.k === 'municao',
+    voando: () => P.stock.ex > 0 || things.some(o => o.k === 'ex' || o.k === 'mi'),
+  },
+  ponto: Object.assign(Object.create(ponto), {poe: () => poePonto(), tira: tiraPonto}),
   limite: () => {
-    const n = xr.on ? campo.perfil.limite : 9;
+    const n = liga.teto ?? (xr.on ? campo.perfil.limite : 9); // liga.teto: só para teste
     if (!n) aviso();
     return n;
   },
@@ -122,6 +136,7 @@ export function clean() {
 }
 export const place = () => {
   if (E.duel) return;
+  despe();
   ai.forEach(b => {
     rest(b);
     b.wait = 0.4 + ai.indexOf(b) * 0.9;
@@ -130,7 +145,7 @@ export const place = () => {
   if (E.run) {
     if (E.car.want) {
       E.car.start();
-      if (!E.car.libera(E.cur)) pick(2);
+      if (!E.car.libera(E.cur) || E.car.so !== null) pick(2);
     } else E.car.stop();
     refill();
     E.firing = false;

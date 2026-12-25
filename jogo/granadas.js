@@ -1,17 +1,17 @@
 // Granadas, mina e isca
 import * as T from 'three';
-import {V, clamp, eye, rnd} from './base.js?v=22';
-import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=22';
-import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=22';
-import {scene, cam, mat, add, L, B} from './cena.js?v=22';
-import {M, fp} from './carga.js?v=22';
-import {tone, toca, panTo} from './som.js?v=22';
-import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=22';
-import {say} from './interface.js?v=22';
-import {line, part, glowT, blast, stepParts, puff} from './efeitos.js?v=22';
-import {muzzle, kit, ghostM} from './modelos.js?v=22';
-import {send, tell} from './rede.js?v=22';
-import {hurtBot, hurtMe} from './dano.js?v=22';
+import {V, clamp, eye, rnd} from './base.js?v=23';
+import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=23';
+import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=23';
+import {scene, cam, mat, add, L, B} from './cena.js?v=23';
+import {M, fp} from './carga.js?v=23';
+import {tone, toca, panTo} from './som.js?v=23';
+import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=23';
+import {say} from './interface.js?v=23';
+import {line, part, glowT, blast, stepParts, puff} from './efeitos.js?v=23';
+import {muzzle, kit, ghostM} from './modelos.js?v=23';
+import {send, tell} from './rede.js?v=23';
+import {hurtBot, hurtMe} from './dano.js?v=23';
 
 export const inf = () => C.infinito && !E.car.on && !E.turma;
 export function boom(q, dano, raio, src) {

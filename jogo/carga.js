@@ -1,16 +1,16 @@
 // Carrega os modelos antes de o jogo começar. Os outros arquivos já encontram tudo pronto
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {createFP} from '../fp/fp.js?v=22';
-import {$} from './base.js?v=22';
-import {ARM} from './ajustes.js?v=22';
-import {scene} from './cena.js?v=22';
+import {createFP} from '../fp/fp.js?v=23';
+import {$} from './base.js?v=23';
+import {ARM} from './ajustes.js?v=23';
+import {scene} from './cena.js?v=23';
 
 export const M = {};
 export let sold = null,
   fp = null;
 export async function carregar() {
   $('ar').textContent = 'Carregando os modelos';
-  const corpos = ['soldado', 'tita', 'granadeiro'], // o corpo e as armaduras
+  const corpos = ['soldado', 'tita', 'granadeiro', 'elite'], // o corpo e as armaduras
     N = [...corpos, ...ARM.map(a => a.id), 'Grenade'];
   let k = 0;
   await Promise.all(

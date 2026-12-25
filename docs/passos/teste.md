@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 a 22. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
+Versões em avaliação: 14 a 23. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
@@ -93,5 +93,12 @@ Teste de 24/12 na 20, um contra um à noite, com mais duas crianças ao lado do 
 - [ ] De longe, dá para saber quem é o Titã e quem é o granadeiro antes de ver a cor.
 - [ ] Nenhuma peça solta, piscando ou atravessando a arma quando eles correm, agacham e caem.
 - [ ] Missão do Titã com câmera: sem travar. Print do medidor (`#medir`).
-- [ ] Atirar na mochila ou na aba do capacete parece justo? Só o corpo conta como acerto: do que se vê do Titã, de 17% a 27% não vale tiro.
 - [ ] Ao chegar e ao cair, o inimigo some inteiro, sem luz solta no ar.
+
+## Versão 23: capítulo 2 e tiro na armadura
+- [ ] Atirar na mochila e nas chaminés do Titã, e no tubo do granadeiro: conta como acerto.
+- [ ] O capítulo 2 aparece aberto, e as estrelas e a patente de antes continuam lá.
+- [ ] Munição contada: dá para ver quantas balas sobram, e a caixa na pausa é fácil de pegar.
+- [ ] Proteja o ponto, com a câmera: a antena fica no chão de verdade, perto de você, e dá para notar quem atira nela.
+- [ ] Dupla de elite: dá para entender quem ataca e quem se protege. Em lugar pequeno, eles se revezam.
+- [ ] Quanto tempo durou cada missão? A meta é de 2 a 4 minutos.

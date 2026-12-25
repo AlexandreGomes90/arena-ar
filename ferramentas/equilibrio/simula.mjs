@@ -1,5 +1,5 @@
 // Mede a dificuldade: joga cada missão muitas vezes com um jogador mediano (acerta perto de 35% dos tiros)
-// Uso: node ferramentas/equilibrio/simula.mjs [partidas=200] [missões=0,1,2] [níveis=0,1,2] [ajuste.js]
+// Uso: node ferramentas/equilibrio/simula.mjs [partidas=200] [missões=0,1,2,3,4,5] [níveis=0,1,2] [ajuste.js]
 // ajuste.js é opcional: código que roda na página antes das partidas, para testar números sem mexer no jogo
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -21,7 +21,7 @@ function lote({missao, nivel, de, ate, erro}) {
       for (; t < 420 && !c.fim; t += dt) {
         if ((mt -= dt) <= 0) { mt = .8 + Math.random() * 1.6; mv = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1; } A.mover(mv, 0);
         if (P.rel && P.relT && !P.relF) { if (rt === null) rt = Math.random() < .6 ? (P.relZ[0] + P.relZ[1]) / 2 + G() * .13 : 99; if (P.relT - P.rel >= rt) A.reload(); } else if (!P.rel) rt = null;
-        const it = A.itens && A.itens.item; if (it !== itv) { itv = it; quer = Math.random() < .6; }
+        const it = A.itens && A.itens.item; if (it !== itv) { itv = it; quer = Math.random() < .6 || (A.paiol.n !== null && it && it.k === 'municao'); }
         if (!P.dead) {
           let m = null, md = 1e9;
           const gb = A.things.find(o => o.k === 'gb'); if (gb && gb.vai === undefined) gb.vai = Math.random() < .7;
@@ -40,7 +40,7 @@ function lote({missao, nivel, de, ate, erro}) {
         }
         A.cam.parent.updateMatrixWorld(true); A.step(dt);
       }
-      const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills}); A.mover(0, 0); c.stop();
+      const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills, e: p ? p.e : 0, b: A.paiol.n === null ? 0 : A.mags[2] + A.paiol.n, v: Math.round(A.ponto.hp)}); A.mover(0, 0); c.stop();
     }
     return sai;
   })();
@@ -55,7 +55,7 @@ for (let i = 0; i < ABAS; i++) {
 }
 const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO}); }
 await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
-const med = (l, k) => l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1];
+const med = (l, k) => (l.length ? l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1] : '-');
 console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');
-for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length}`); }
+for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length} | estrelas ${[0, 1, 2, 3].map(e => l.filter(x => x.e === e).length).join('/')} | abates ${med(l, 'k')} | ponto ${med(l, 'v')} | vitória em ${med(l.filter(x => x.ok), 's')} s`); }
 if (erros.length) console.log('ERROS', erros.slice(0, 5)); await nav.close(); srv.kill();

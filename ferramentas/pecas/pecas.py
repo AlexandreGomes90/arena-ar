@@ -1,7 +1,7 @@
-"""Armaduras do Titã e do granadeiro, modeladas por código no Blender. Sem gerador de 3D e sem serviço pago.
+"""Armaduras do Titã, do granadeiro e da dupla de elite, modeladas por código no Blender. Sem gerador de 3D e sem serviço pago.
 
 Uso:  pip install bpy
-      python ferramentas/pecas/pecas.py m2/soldado.glb m2 tita   (ou granadeiro)
+      python ferramentas/pecas/pecas.py m2/soldado.glb m2 tita   (ou granadeiro, ou elite)
 
 Gera m2/<nome>.glb: uma malha por osso, com cor e desgaste nos vértices, e dois materiais (pecas e luz).
 O jogo junta tudo e prende cada peça ao osso de mesmo nome (veja armadura, em fp/soldado.js).
@@ -215,6 +215,40 @@ def granadeiro():
         peca(n, caixa((.07, .14, .11), (.8, .8), (.75, .75)), ACO, (j.x - .095, j.y, j.z), chanfro=.018)
 
 
+def elite():
+    """Dupla de elite: placas claras, para o jogo pintar cada um de uma cor."""
+    ACO, PLACA, PRETO, LUZ = (.20, .205, .22), (.62, .62, .62), (.03, .03, .035), (1, 1, 1)
+    # 1. capacete com crista alta e fenda única
+    peca('Head', cupula(.165, (1.12, .92, 1.05), n=16), PLACA, (-.03, 0, 1.70))
+    peca('Head', caixa((.13, .20, .14), (1, 1.1), (.4, .8)), ACO, (-.14, 0, 1.61), chanfro=.012)
+    peca('Head', caixa((.03, .20, .03), (1, 1), (.9, 1)), LUZ, (-.20, 0, 1.70), luz=True)
+    peca('Head', caixa((.36, .028, .17), (.62, .5)), PLACA, (.0, 0, 1.92), (0, -.12, 0), .008)
+    peca('Head', caixa((.30, .034, .02)), LUZ, (.0, 0, 1.845), (0, -.12, 0), luz=True)
+    # 2. peito em cunha
+    for s in (-1, 1):
+        peca('Chest', caixa((.09, .22, .29), (1, .95), (.85, .85)), PLACA, (-.22, s * .117, 1.335), (0, .1, s * .22), .015)
+    peca('Chest', caixa((.03, .05, .20)), LUZ, (-.262, 0, 1.33), luz=True)
+    peca('Chest', caixa((.18, .42, .08), (.75, .7)), ACO, (0, 0, 1.51), chanfro=.018)
+    peca('Chest', caixa((.13, .32, .36), (.8, .8)), ACO, (.215, 0, 1.30), chanfro=.024)
+    # 3. ombreiras em ponta, viradas para cima: a marca da dupla
+    for n in ('UpperArmL', 'UpperArmR'):
+        h, s = ponto(n), lado(n)
+        peca('Chest', caixa((.24, .20, .13), (.7, .5)), PLACA, (h.x, h.y + s * .05, h.z + .08), (-s * .25, 0, 0), .022)
+        peca('Chest', caixa((.15, .035, .34), (.15, 1)), PLACA, (h.x + .01, h.y + s * .15, h.z + .22), (-s * .34, 0, 0), .008)
+        peca('Chest', caixa((.03, .045, .20), (.4, 1)), LUZ, (h.x - .045, h.y + s * .135, h.z + .15), (-s * .34, 0, 0), luz=True)
+        peca(n, caixa((.18, .16, .12), (.9, .85)), ACO, (h.x, h.y + s * .14, h.z - .06), (-s * .66, 0, 0), .016)
+    # 4. cintura, coxas e canelas
+    peca('Hips', caixa((.05, .16, .20), (1, 1.2)), PLACA, (-.175, 0, .87), (0, .08, 0), .012)
+    for n in ('ThighL', 'ThighR', 'CalfL', 'CalfR'):
+        coxa = n.startswith('Thigh')
+        c = meio(n)
+        peca(n, caixa((.07, .16 if coxa else .14, .26 if coxa else .33), (1, 1.12), (.7, .92)), ACO if coxa else PLACA,
+             (c.x - (.10 if coxa else .08), c.y, c.z), chanfro=.014)
+        if not coxa:
+            j = ponto(n)
+            peca(n, caixa((.08, .13, .12), (.8, .8), (.7, .7)), ACO, (j.x - .10, j.y, j.z + .01), chanfro=.018)
+
+
 def materiais():
     out = []
     for nome, metal, rugoso, brilho in (('pecas', .45, .55, 0), ('luz', 0, .4, 5)):
@@ -260,7 +294,7 @@ bpy.ops.import_scene.gltf(filepath=ENTRADA)
 arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
 arm.data.pose_position = 'REST'
 bpy.context.view_layer.update()
-{'tita': tita, 'granadeiro': granadeiro}[NOME]()
+{'tita': tita, 'granadeiro': granadeiro, 'elite': elite}[NOME]()
 PECAS = junta()
 tri = 0
 for o in PECAS:

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {makeArms, VIEW, ADD} from './fp.js?v=22';
+import {makeArms, VIEW, ADD} from './fp.js?v=23';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro
@@ -18,7 +18,8 @@ const HOLD = {
 const juntas = new Map();
 function armadura(cena, ossos) {
   if (juntas.has(cena)) return juntas.get(cena);
-  const r = {};
+  const r = {},
+    partes = []; // cada peça com o seu osso: é onde o tiro confere
   cena.updateMatrixWorld(true);
   cena.traverse(o => {
     if (!o.isMesh) return;
@@ -29,6 +30,7 @@ function armadura(cena, ossos) {
       n = g.attributes.position.count,
       peso = new Float32Array(n * 4);
     if (i < 0) throw new Error('Armadura sem osso: ' + osso);
+    partes.push([i, o.geometry.clone().applyMatrix4(o.matrixWorld)]);
     for (let v = 0; v < n; v++) peso[v * 4] = 1;
     g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(n * 4).map((_, v) => (v % 4 ? 0 : i)), 4));
     g.setAttribute('skinWeight', new T.BufferAttribute(peso, 4));
@@ -40,8 +42,9 @@ function armadura(cena, ossos) {
     q.g.computeBoundingSphere();
     delete q.l;
   }
-  juntas.set(cena, r);
-  return r;
+  const tudo = {malhas: r, partes};
+  juntas.set(cena, tudo);
+  return tudo;
 }
 export function soldierKit(gltf, fp) {
   // O avanço do passo sai da animação: quem move o inimigo é o jogo
@@ -100,10 +103,13 @@ export function soldierKit(gltf, fp) {
     ghost = null,
     luz = 0xff7a3c,
     pecas = null, // armadura rígida, feita em ferramentas/pecas/pecas.py: uma malha por osso
+    guardada = false, // a armadura vem escondida: g.veste(true) troca o corpo comum por ela
   } = {}) {
     const g = new T.Group();
     g.rotation.order = 'YXZ';
     const mats = [],
+      capacete = [],
+      placas = [], // malhas da armadura
       acesas = [], // luzes: somem com o corpo, mas não escurecem com o lugar
       rig = {scene: clone(gltf.scene)},
       A = makeArms(rig),
@@ -120,7 +126,10 @@ export function soldierKit(gltf, fp) {
       const m = (o.material = o.material.clone()),
         n = m.name;
       // A armadura traz o próprio capacete
-      if (pecas && /helmet/.test(n)) o.visible = false;
+      if (pecas && /helmet/.test(n)) {
+        capacete.push(o);
+        o.visible = guardada;
+      }
       m.color.set(
         /head/.test(n) ? cor[3] || cor[1] : /body/.test(n) ? cor[0] : /helmet/.test(n) ? cor[2] : cor[1],
       );
@@ -133,11 +142,14 @@ export function soldierKit(gltf, fp) {
       chest = bone('Chest'),
       gun = new T.Group();
     body.add(gun);
+    let luzes = null,
+      oculos = null;
     if (pecas && !ghost) {
       let pele = null;
       rig.scene.traverse(o => (pele = pele || (o.isSkinnedMesh && o)));
-      const m = {};
-      for (const [nome, geo] of Object.entries(armadura(pecas, pele.skeleton.bones))) {
+      const m = {},
+        {malhas, partes} = armadura(pecas, pele.skeleton.bones);
+      for (const [nome, geo] of Object.entries(malhas)) {
         const q = new T.SkinnedMesh(geo.g, (m[nome] = geo.m.clone()));
         q.name = 'peca';
         q.position.copy(pele.position);
@@ -149,14 +161,32 @@ export function soldierKit(gltf, fp) {
         q.boundingSphere = geo.g.boundingSphere.clone();
         q.boundingSphere.radius *= 1.5;
         pele.parent.add(q);
+        placas.push(q);
       }
       m.pecas.envMapIntensity = 0.9;
       m.luz.emissive.set(luz);
       m.luz.emissiveIntensity = 1.6;
       mats.push([m.pecas, m.pecas.color.clone(), 0.9]);
-      g.lens = m.luz;
       acesas.push(m.luz);
-    } else if (!ghost) {
+      luzes = m.luz;
+      // Tiro na armadura que não passou pelo corpo: devolve a distância, ou infinito. Só se usa depois de o corpo falhar
+      const alvo = new T.Mesh(partes[0][1], m.pecas),
+        raio = new T.Raycaster();
+      g.placa = (o, d, max) => {
+        if (!placas[0].visible) return Infinity;
+        g.updateMatrixWorld(true);
+        raio.set(o, d);
+        let perto = max;
+        for (const [i, geo] of partes) {
+          alvo.geometry = geo;
+          alvo.matrixWorld.multiplyMatrices(pele.skeleton.bones[i].matrixWorld, pele.skeleton.boneInverses[i]).multiply(pele.bindMatrix);
+          raio.far = perto;
+          for (const q of raio.intersectObject(alvo, false)) perto = Math.min(perto, q.distance);
+        }
+        return perto < max ? perto : Infinity;
+      };
+    }
+    if ((!pecas || guardada) && !ghost) {
       // Óculos com a cor do tipo de inimigo: cobre o rosto e ajuda a achar o alvo no escuro
       const hb = bone('Head'),
         G = new T.Group(),
@@ -184,10 +214,30 @@ export function soldierKit(gltf, fp) {
       body.add(G);
       G.updateMatrixWorld(true);
       hb.attach(G);
+      oculos = G;
       mats.push([rim.material, rim.material.color.clone(), 1]);
       g.lens = lens.material;
       acesas.push(lens.material);
     }
+    // Com e sem armadura, no mesmo corpo
+    g.veste = v => {
+      if (!placas.length) return;
+      placas.forEach(q => (q.visible = v));
+      capacete.forEach(q => (q.visible = !v));
+      if (oculos) oculos.visible = !v;
+      g.lens = v ? luzes : oculos.children[1].material;
+    };
+    // Cor das placas e das luzes. As placas saem claras do modelo para isto
+    g.tinge = (placa, luz) => {
+      const m = mats.find(q => q[0] === placas[0].material);
+      m[1].set(placa);
+      m[0].color.copy(m[1]);
+      luzes.color.set(luz).multiplyScalar(0.4);
+      luzes.emissive.set(luz);
+      g.lit = -1;
+    };
+    if (pecas && !ghost) g.lens = luzes;
+    if (pecas && guardada && !ghost) g.veste(false);
     body.scale.setScalar(k);
     const mix = new T.AnimationMixer(rig.scene),
       walk = mix.clipAction(clip('walk')),

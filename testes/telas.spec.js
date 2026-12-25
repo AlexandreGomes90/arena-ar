@@ -4,6 +4,7 @@ import {test, expect, LIBERADO} from './apoio.js';
 test('Todas as telas abrem sem erro', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}}), sair = async () => { await p.locator('#open').click(); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#exit').click(); await expect(p.locator('#start')).toBeVisible(); };
   for (let i = 0; i < 3; i++) { await p.locator('.mi').nth(i).click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible(); await expect(p.locator('#espera')).toBeHidden(); await sair(); }
+  await p.locator('[data-c="2"]').click(); await p.locator('.mi').first().click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible(); await expect(p.locator('#espera')).toBeHidden(); await sair(); await p.locator('[data-c="1"]').click();
   await p.locator('#vb').click(); await expect(p.locator('#loc button')).toHaveCount(3);
   for (let i = 0; i < 3; i++) { await p.locator('#loc button').nth(i).click(); await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible(); await expect(p.locator('#espera')).toBeHidden(); await sair(); }
   await p.locator('#vp').click(); await expect(p.locator('#sala')).toBeVisible();

@@ -1,35 +1,36 @@
 // Liga os botões do começo e inicia o jogo
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {$, LINK} from './base.js?v=22';
-import {E, smokes, P, things, bots, xr, liga} from './estado.js?v=22';
-import {C, G, ARM, S, mags, TIPO} from './ajustes.js?v=22';
-import {R, cam, scene, L, B} from './cena.js?v=22';
-import {fp} from './carga.js?v=22';
-import {ac, sound, gravados, toca} from './som.js?v=22';
-import {fly} from './colisao.js?v=22';
-import {say} from './interface.js?v=22';
-import {parts, jolt, blast, bang} from './efeitos.js?v=22';
-import {thumbs, wheelArms} from './modelos.js?v=22';
-import {locais, vai, ambiente, furos} from './lugares.js?v=22';
-import {net} from './rede.js?v=22';
-import {ori, inHand, olho, openEye, found, boxHit} from './reconhecimento.js?v=22';
-import {hurtMe, hurtBot} from './dano.js?v=22';
-import {pick, shoot, reload} from './armas.js?v=22';
-import {luz, campo, readEnv, aviso, regua, moveis, sabe, fita} from './ambiente.js?v=22';
-import {cartoes, pessoas, fotografa} from './pessoas.js?v=22';
-import {boom, target, launch, use} from './granadas.js?v=22';
-import {wake, call, ai} from './inimigos.js?v=22';
-import {size, ritmo, startXR} from './camera.js?v=22';
-import {gshow, hold, drop} from './controles.js?v=22';
-import './painel.js?v=22';
-import {setDuel, sala, enter} from './duelo.js?v=22';
-import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=22';
-import {scan, begin, startXRgame, measure, calUI, sozinho} from './calibracao.js?v=22';
-import {med, aquece, pronto, falta} from './aquece.js?v=22';
-import {poe, campoItens} from './itens.js?v=22';
-import {turma, setTurma, entra} from './turma.js?v=22';
-import {step, hud, draw, frame} from './quadro.js?v=22';
+import {$, LINK} from './base.js?v=23';
+import {E, smokes, P, things, bots, xr, liga} from './estado.js?v=23';
+import {C, G, ARM, S, mags, paiol, TIPO} from './ajustes.js?v=23';
+import {R, cam, scene, L, B} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {ac, sound, gravados, toca} from './som.js?v=23';
+import {fly} from './colisao.js?v=23';
+import {say} from './interface.js?v=23';
+import {parts, jolt, blast, bang} from './efeitos.js?v=23';
+import {thumbs, wheelArms} from './modelos.js?v=23';
+import {locais, vai, ambiente, furos} from './lugares.js?v=23';
+import {net} from './rede.js?v=23';
+import {ori, inHand, olho, openEye, found, boxHit} from './reconhecimento.js?v=23';
+import {hurtMe, hurtBot} from './dano.js?v=23';
+import {pick, shoot, reload} from './armas.js?v=23';
+import {luz, campo, readEnv, aviso, regua, moveis, sabe, fita} from './ambiente.js?v=23';
+import {cartoes, pessoas, fotografa} from './pessoas.js?v=23';
+import {boom, target, launch, use} from './granadas.js?v=23';
+import {wake, call, ai} from './inimigos.js?v=23';
+import {size, ritmo, startXR} from './camera.js?v=23';
+import {gshow, hold, drop} from './controles.js?v=23';
+import './painel.js?v=23';
+import {setDuel, sala, enter} from './duelo.js?v=23';
+import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=23';
+import {scan, begin, startXRgame, measure, calUI, sozinho} from './calibracao.js?v=23';
+import {med, aquece, pronto, falta} from './aquece.js?v=23';
+import {poe, campoItens} from './itens.js?v=23';
+import {ponto, poePonto, ferePonto} from './ponto.js?v=23';
+import {turma, setTurma, entra} from './turma.js?v=23';
+import {step, hud, draw, frame} from './quadro.js?v=23';
 
 // As outras armas chegam em segundo plano; depois, as miniaturas passam a ser delas
 (async () => {
@@ -331,6 +332,10 @@ window.arena = {
   hurtBot,
   poe,
   itens: campoItens,
+  paiol,
+  ponto,
+  poePonto,
+  ferePonto,
   G,
   get cur() {
     return E.cur;
