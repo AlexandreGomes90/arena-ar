@@ -278,3 +278,16 @@ test('Terraço e quintal: a escala continua certa com o jardim lá embaixo ou a 
     expect(r.fora, 'inimigo não passa da beira').toBe(0);
   }
 });
+test('Proteja o ponto, sentado à mesa: a antena fica fora do tampo, e quem não atira perde', async ({jogo}) => {
+  const p = await entra(jogo, {chao: true, sensor: 1});
+  const r = await p.evaluate(() => {
+    const A = arena, P = A.P, c = A.car, o = {dentro: 0, postas: 0}; c.sel = 4; c.S.nivel = 0; let i = 0;
+    for (; A.cal === 'ler' && i < 600; i++) { quadro(Math.sin(i / 40) * 1.2); A.sozinho(1 / 30); }
+    const noTampo = () => { const q = A.ponto.p; return Math.abs(q.x) < 0.95 && q.z < -0.25 && q.z > -1.75; };
+    for (const y of [-0.8, -0.4, 0, 0.4, 0.8]) { for (i = 0; i < 60; i++) quadro(y * Math.min(1, i / 20)); if (A.poePonto()) { o.postas++; if (noTampo() || A.campo.ocupado(A.ponto.p.x, A.ponto.p.z)) o.dentro++; } }
+    c.start();
+    for (i = 0; i < 30 * 130 && !c.fim; i++) { P.hp = 100; P.deaths = 0; quadro(Math.sin(i / 60) * 0.7); A.step(1 / 30); if (A.ponto.on && noTampo()) o.dentro++; }
+    o.fim = c.fim; o.ok = c.S.partidas.at(-1).ok; o.hp = Math.round(A.ponto.hp); return o;
+  });
+  console.log('antena e mesa', JSON.stringify(r)); expect(r.postas).toBeGreaterThan(3); expect(r.dentro).toBe(0); expect(r.fim).toBe(true); expect(r.ok).toBe(false);
+});

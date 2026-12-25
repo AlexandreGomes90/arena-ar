@@ -237,6 +237,7 @@ function goal(b) {
         m * (b.esc > 0 ? 0.45 : 0.15) +
         Math.random() * 1.4 +
         (abriga ? cob(b, w) : 0) +
+        (ponto.on && b.noPonto && !clear(V(w[0], 1.5, w[1]), alvoPonto()) ? 2.5 : 0) +
         outros.reduce((n, a) => n + Math.max(0, 0.9 - entre(g, a)) * 2 * b.tat, 0) +
         (bots.some(o => o !== b && !o.dead && o.go && Math.hypot(o.go.x - w[0], o.go.z - w[1]) < 0.9)
           ? 2
@@ -475,7 +476,15 @@ export function stepBots(dt) {
       b.esc = Math.max(b.esc, 0.2);
       b.rest = b.mira = 0; // para a rajada no meio: a vez é do outro
     }
-    if (mira) look = ponto.p;
+    if (mira) {
+      look = ponto.p;
+      // Sem linha de tiro até a antena, não fica parado: depois de 3 segundos, ataca o jogador
+      b.semVer = ve || b.born > 0 ? 0 : (b.semVer || 0) + dt;
+      if (b.semVer > 3) {
+        b.semVer = 0;
+        b.bravo = E.time + 6;
+      }
+    }
     if (ve && !(b.esc > 0) && !t.forte) esquiva(b, dt);
     if (b.arr && (!ve || b.blind || d)) b.arr = 0;
     if (b.blind) {

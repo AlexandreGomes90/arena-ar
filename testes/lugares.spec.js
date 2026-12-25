@@ -100,7 +100,7 @@ const monta = ({w, d, moveis, eu, k = 1}) => {
 };
 async function entra(jogo, lugar, missao, k) {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: false});
-  await p.evaluate(monta, {...LUGARES[lugar], k});
+  await p.evaluate(monta, {...(LUGARES[lugar] || lugar), k});
   await p.locator('#ar').click();
   await p.locator('#calok').waitFor();
   await p.waitForFunction(() => !arena.falta(), null, {timeout: 60000});
@@ -111,6 +111,27 @@ async function entra(jogo, lugar, missao, k) {
   }, [missao, k]);
   return p;
 }
+
+// Quarto apertado também tem que receber a antena. Os dois lugares extras só servem para este teste
+const APERTADO = {...LUGARES, cama3x3: {w: 3, d: 3, moveis: [[-1.45, -1.45, 1.4, 1.9, 0.6]], eu: [0.75, 0.2]}, vazio2x3: {w: 2.6, d: 3, moveis: [], eu: [0, 0]}};
+for (const lugar of Object.keys(APERTADO))
+  test(`Proteja o ponto no lugar ${lugar}: a antena entra logo, em chão livre, e a missão tem fim`, async ({jogo}) => {
+    const p = await entra(jogo, APERTADO[lugar], 4), {moveis, eu} = APERTADO[lugar];
+    const r = await p.evaluate(([mov, eu]) => {
+      const A = arena, P = A.P, c = A.car, o = {comecou: comeca(), entrou: 99, movel: 0, fora: 0}; let i = 0;
+      for (; i < 30 * 200 && !c.fim; i++) {
+        P.hp = 100; P.deaths = 0; quadro(i / 60); A.step(1 / 30);
+        if (!A.ponto.on) continue;
+        A.ponto.hp = 100; if (o.entrou === 99) o.entrou = +(i / 30).toFixed(1);
+        const q = A.ponto.p;
+        if (mov.some(([x, z, a, b]) => q.x > x - eu[0] && q.x < x - eu[0] + a && q.z > z - eu[1] && q.z < z - eu[1] + b)) o.movel += 1 / 30;
+        if (q.x < casa[0] || q.x > casa[1] || q.z < casa[2] || q.z > casa[3]) o.fora += 1 / 30;
+      }
+      o.fim = c.fim; o.s = Math.round(i / 30); return o;
+    }, [moveis, eu]);
+    console.log('antena', lugar, JSON.stringify(r));
+    expect(r.entrou).toBeLessThan(10); expect(r.movel).toBeLessThan(1.5); expect(r.fora).toBe(0); expect(r.fim).toBe(true);
+  });
 
 for (const lugar of Object.keys(LUGARES))
   test(`Titã no lugar ${lugar}: fica à vista e cai`, async ({jogo}) => {

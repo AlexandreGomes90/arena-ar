@@ -43,7 +43,7 @@ test('Quem já jogava não perde nada, e o capítulo 2 abre com o 1 concluído e
 });
 test('A tela de missões cabe no celular deitado, com os dois botões à vista', async ({jogo}) => {
   const p = await jogo({guardado: {'arena-carreira': LIBERADO}, parado: true});
-  for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) {
+  for (const [width, height] of [[844, 390], [740, 360], [667, 375], [667, 331]]) {
     await p.setViewportSize({width, height});
     for (const cap of ['1', '2']) {
       await p.locator(`[data-c="${cap}"]`).click();
@@ -84,6 +84,14 @@ test('Munição contada: 60 balas de verdade, só o rifle, a caixa soma e cair n
   expect(r.caixa).toBe(r.caiu[0]); expect(r.caixa).toBeGreaterThanOrEqual(15); expect(r.pente).toBeGreaterThan(0);
   expect(r.tela).toContain('+'); expect(r.normal).toEqual([25, null]); expect(r.livre).toBe(0);
 });
+test('Munição contada: a última caixa não vence enquanto não há bala', async ({jogo}) => {
+  const p = await entra(jogo, 3);
+  const r = await p.evaluate(() => { const A = arena, c = A.car, o = {}; const vivo = () => { A.P.hp = 100; A.P.deaths = 0; A.P.yaw += .1; };
+    A.mags[2] = 0; A.paiol.n = 0; A.P.stock.ex = 0; A.itens.prox = 1e9; anda(3, vivo); o.veio = !!A.itens.item; A.P.yaw = Math.atan2(A.itens.item.p.x - A.P.p.x, A.itens.item.p.z - A.P.p.z);
+    anda(30, () => { A.P.hp = 100; A.P.deaths = 0; A.cam.rotation.set(1.2, 0, 0); A.cam.updateMatrixWorld(); }); o.ficou = [!!A.itens.item, c.fim];
+    A.mags[2] = 5; anda(14, () => { A.P.hp = 100; }); o.vence = !A.itens.item; return o; });
+  expect(r).toEqual({veio: true, ficou: [true, false], vence: true});
+});
 test('Munição contada: levas de 2, 2, 3 e 3 com caixa na pausa, e sem balas a missão não fica presa', async ({jogo}) => {
   const p = await entra(jogo, 3);
   const r = await p.evaluate(() => {
@@ -108,9 +116,10 @@ test('Munição contada: levas de 2, 2, 3 e 3 com caixa na pausa, e sem balas a 
     // Sem balas nem granadas: última caixa e, gasta essa, fim
     A.mags[2] = 0; A.paiol.n = 0; A.P.stock.ex = 0; A.itens.prox = 1e9; if (A.itens.item) { A.itens.item.t = 99; A.itens.item.mira = 0; }
     o.caixa = anda(4, () => { A.P.hp = 100; return !!A.itens.item; }) && A.itens.item.k;
+    A.itens.item.mira = 1.2; anda(1 / 40); o.pegou = A.mags[2] > 0; A.mags[2] = 0; A.paiol.n = 0; A.P.stock.ex = 0; A.itens.prox = 1e9;
     o.acabou = anda(25, () => { A.P.hp = 100; return c.fim; }); o.ok = c.S.partidas.at(-1).ok; return o;
   });
-  console.log(JSON.stringify(s)); expect(s).toEqual({saiu: 1, voltou: 2, caixa: 'municao', acabou: true, ok: false});
+  console.log(JSON.stringify(s)); expect(s).toEqual({saiu: 1, voltou: 2, caixa: 'municao', pegou: true, acabou: true, ok: false});
 });
 test('Proteja o ponto: fica a até 2 m, em chão livre, apanha de quem mira nele, e atirar no inimigo o distrai', async ({jogo}) => {
   const p = await entra(jogo, 4);
@@ -119,7 +128,11 @@ test('Proteja o ponto: fica a até 2 m, em chão livre, apanha de quem mira nele
     for (const l of [0, 1, 2, 3, 4, 5]) { A.setMode('sala'); P.yaw = l; c.start(); anda(.1); const q = A.ponto.p; o.lugares.push([A.ponto.on, +Math.hypot(q.x - P.p.x, q.z - P.p.z).toFixed(2), A.B.some(b => b[1] < 1.2 && q.x > b[0] && q.x < b[3] && q.z > b[2] && q.z < b[5])]); }
     A.setMode('sala'); c.start();
     anda(40, () => { P.hp = 100; A.itens.prox = 99; return A.ponto.hp < 100; }); o.apanhou = A.ponto.hp < 100;
-    const b = vivos().find(b => b.noPonto && b.tipo !== 'atirador'); A.hurtBot(b, 5, 'tiro'); anda(.1); o.bravo = b.bravo - A.ai.length > -1e9 && b.bravo > 0;
+    
+    // Só um inimigo em campo, sempre à vista: 20 s em paz e 20 s depois de levar tiro
+    const passo = c.step, dano = raiva => { A.setMode('sala'); c.start(); anda(.1); c.step = () => {}; A.itens.prox = 1e9; const b = A.wake(A.ai.find(b => b.tipo === 'assalto')); b.noPonto = true; b.hp = b.max = 1e5; let d = 0; anda(20, () => { P.hp = 100; P.last = 1e9; if (raiva) b.bravo = 1e9; d += 100 - A.ponto.hp; A.ponto.hp = 100; }); c.step = passo; return Math.round(d); };
+    o.calmo = dano(false); o.raiva = dano(true);
+    A.setMode('sala'); c.start(); anda(12, () => { P.hp = 100; return vivos().length > 0; }); const b = vivos()[0]; A.hurtBot(b, 5, 'tiro'); const antes = b.bravo; anda(.1); o.bravo = b.bravo > antes;
     // Ninguém fica em cima dele
     let perto = 9; anda(20, () => { P.hp = 100; A.ponto.hp = 100; for (const b of vivos()) perto = Math.min(perto, Math.hypot(b.p.x - A.ponto.p.x, b.p.z - A.ponto.p.z)); }); o.perto = perto;
     A.ponto.hp = 1; A.ferePonto(5); anda(.1); o.perdeu = [c.fim, c.S.partidas.at(-1).ok];
@@ -128,7 +141,7 @@ test('Proteja o ponto: fica a até 2 m, em chão livre, apanha de quem mira nele
   });
   console.log(JSON.stringify(r));
   for (const [on, d, dentro] of r.lugares) { expect(on).toBe(true); expect(d).toBeLessThanOrEqual(2.01); expect(d).toBeGreaterThan(1.1); expect(dentro).toBe(false); }
-  expect(r.apanhou).toBe(true); expect(r.bravo).toBe(true); expect(r.perto).toBeGreaterThan(0.3); expect(r.perdeu).toEqual([true, false]); expect(r.venceu[0]).toBe(true); expect(r.venceu[1]).toBe(120); expect(r.sumiu).toEqual([false, null]);
+  expect(r.apanhou).toBe(true); expect(r.bravo).toBe(true); expect(r.calmo).toBeGreaterThan(15); expect(r.raiva).toBe(0); expect(r.perto).toBeGreaterThan(0.3); expect(r.perdeu).toEqual([true, false]); expect(r.venceu[0]).toBe(true); expect(r.venceu[1]).toBe(120); expect(r.sumiu).toEqual([false, null]);
 });
 test('Dupla de elite: um ataca e o outro se protege, trocam, quem se protege leva dano normal, e no fim o corpo volta ao comum', async ({jogo}) => {
   const p = await entra(jogo, 5);

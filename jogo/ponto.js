@@ -42,21 +42,31 @@ export function antena() {
   g.anel = anel;
   return g;
 }
+// Na câmera: espaço lido, chão, longe de beira, fora de mesa e móvel, e à vista. Dentro do tampo, a mesa segurava os tiros e a missão se ganhava sozinha
+const serve = (x, z, d, folga) =>
+  campo.at(x, z, 0.25) >= d + folga && campo.pisa(x, z) && !campo.cai(x, z) && !campo.ocupado(x, z) && clear(P.p, V(x, ALTO, z));
 // Chão livre e à vista, a 2 m, um pouco ao lado da frente, para não tapar os inimigos. Lugar apertado: mais perto
 function lugar() {
-  for (const d of [2, 1.7, 1.4, 1.15])
+  for (const d of [2, 1.7, 1.4, 1.15, 0.95])
     for (const lado of [0.5, -0.5, 0.8, -0.8, 0.25, -0.25, 0, 1.2, -1.2, 1.8, -1.8, 2.5, -2.5, 3.1]) {
       const a = P.yaw + lado,
         x = P.p.x - Math.sin(a) * d,
         z = P.p.z - Math.cos(a) * d;
       if (xr.on) {
-        if (campo.at(x, z, 0.4) < d + 0.3 || !campo.pisa(x, z)) continue;
+        if (!serve(x, z, d, d > 1 ? 0.3 : 0.15)) continue;
       } else {
         if (x < L.x0 + 0.5 || x > L.x1 - 0.5 || z < L.z0 + 0.5 || z > L.z1 - 0.5) continue;
         if (B.some(b => b[1] < 1.2 && x > b[0] - 0.35 && x < b[3] + 0.35 && z > b[2] - 0.35 && z < b[5] + 0.35)) continue;
         if (!clear(P.p, V(x, ALTO, z))) continue;
       }
       return V(x, 0, z);
+    }
+  // Lugar apertado: onde um inimigo caberia, a antena também cabe
+  if (xr.on)
+    for (const [x, z] of [...E.WP].sort((a, b) => Math.hypot(a[0] - P.p.x, a[1] - P.p.z) - Math.hypot(b[0] - P.p.x, b[1] - P.p.z))) {
+      const d = Math.hypot(x - P.p.x, z - P.p.z);
+      if (d > 2.6) break;
+      if (d > 0.9 && serve(x, z, d, 0)) return V(x, 0, z);
     }
   return null;
 }
@@ -73,6 +83,7 @@ export function poePonto(max = 100) {
   return true;
 }
 export function tiraPonto() {
+  ponto.hp = ponto.max;
   if (!ponto.g) return;
   scene.remove(ponto.g);
   ponto.g.traverse(o => {
@@ -98,9 +109,9 @@ export function ferePonto(d) {
 }
 export function stepPonto(dt) {
   if (!ponto.on) return;
-  // A leitura mostrou que ali não é chão: muda de lugar com a vida que tinha
+  // A leitura mostrou que ali não é chão, ou que há um móvel: muda de lugar com a vida que tinha
   if (xr.on && xr.st !== 'LIMITED') {
-    ponto.ruim = campo.cai(ponto.p.x, ponto.p.z) ? (ponto.ruim || 0) + dt : 0;
+    ponto.ruim = campo.cai(ponto.p.x, ponto.p.z) || campo.ocupado(ponto.p.x, ponto.p.z) ? (ponto.ruim || 0) + dt : 0;
     if (ponto.ruim > 1) {
       const p = lugar();
       if (p) {

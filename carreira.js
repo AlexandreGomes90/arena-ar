@@ -73,7 +73,7 @@ export const MISSOES = [
     max: 3,
     fila: ['assalto', 'invasor', 'assalto', 'invasor', 'atirador'],
     crit: ['ponto', 'pontaria'],
-    aj: [{max: 2, ponto: 0.75}, {max: 2, hit: 0.42, dano: 0.65, ponto: 0.6}, {max: 2, hit: 0.46, dano: 0.62, ponto: 0.7, react: 0.8}],
+    aj: [{max: 2, ponto: 0.75}, {max: 2, hit: 0.42, dano: 0.65, ponto: 0.6}, {max: 2, hit: 0.46, dano: 0.58, ponto: 0.62, react: 0.8}],
   },
   {
     id: 'c2m3',
@@ -315,14 +315,20 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     // Sem espaço para inimigo, o tempo de resistir espera. Até 60 s no total, para a missão nunca ficar sem fim
     if ((m.tipo === 'tempo' || (m.tipo === 'ponto' && ponto.on)) && !vivos && !limite() && (J.parado = (J.parado || 0) + dt) < 60) return;
     // O ponto precisa de chão livre por perto. Enquanto não há, a missão espera, como já espera por espaço para inimigo
-    if (m.tipo === 'ponto' && !ponto.on && !ponto.poe()) return void limite();
+    // Espera no máximo 60 s, como o Cerco: depois disso o tempo corre sem a antena, e ela ainda entra se aparecer lugar
+    if (m.tipo === 'ponto' && !ponto.on && !ponto.poe()) {
+      J.semLugar = (J.semLugar || 0) + dt;
+      if (J.semLugar % 6 < dt && J.semLugar < 60) say('Aponte para o chão livre perto de você', 2.4);
+      if (J.semLugar < 60) return;
+      if (J.semLugar - dt < 60) say('Sem lugar para a antena. Resista até o fim', 2.6);
+    }
     J.t += dt;
     if ((m.tipo === 'tempo' || m.tipo === 'ponto') && J.t >= m.meta) return fim(true);
     if (J.hist > 0 && (J.hist -= dt) <= 0) say(m.h[0], 3.6);
     J.wait -= dt;
     if (m.tipo === 'ponto') {
       barra(0, ponto.hp / ponto.max);
-      if (ponto.hp <= 0) {
+      if (ponto.on && ponto.hp <= 0) {
         say('O ponto foi destruído', 1.6);
         return fim(false);
       }

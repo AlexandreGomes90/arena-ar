@@ -152,6 +152,9 @@ export function stepItens(dt, olhar) {
     c.prox = poe(escolhe()) ? E.car.nivel.itens : 1.5;
   const o = c.item;
   if (!o) return;
+  // Sem nenhuma bala, a caixa espera: perdê-la por demora ou por falha do rastreio encerraria a missão
+  const espera = o.k === 'municao' && paiol.n === 0 && !mags[E.cur];
+  if (espera) o.t = Math.min(o.t, VIDA - 3);
   o.t += dt;
   const alvo = V(o.p.x, ALTO, o.p.z).sub(P.p),
     d = alvo.length(),
