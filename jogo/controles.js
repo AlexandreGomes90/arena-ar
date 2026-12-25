@@ -1,11 +1,11 @@
 // Toque, rodas, direcional e teclado
-import {$, clamp} from './base.js?v=21';
-import {E, P} from './estado.js?v=21';
-import {C, G, ARM, kinds, armas, mags} from './ajustes.js?v=21';
-import {tone} from './som.js?v=21';
-import {icon, wheel, say, paused, menus} from './interface.js?v=21';
-import {pick, reload, shoot, naFaixa, ativa} from './armas.js?v=21';
-import {inf, lob, use} from './granadas.js?v=21';
+import {$, clamp} from './base.js?v=23';
+import {E, P} from './estado.js?v=23';
+import {C, G, ARM, kinds, armas, mags} from './ajustes.js?v=23';
+import {tone} from './som.js?v=23';
+import {icon, wheel, say, paused, menus} from './interface.js?v=23';
+import {pick, reload, shoot, naFaixa, ativa} from './armas.js?v=23';
+import {inf, lob, use} from './granadas.js?v=23';
 
 export function gshow() {
   if (!kinds().includes(E.gk)) E.gk = 'ex';

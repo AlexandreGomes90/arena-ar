@@ -1,14 +1,14 @@
 // Itens de campo da carreira: kit de vida, colete e munição. Pega apontando a câmera por 1 segundo, sem andar
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=21';
-import {E, P, xr, liga} from './estado.js?v=21';
-import {G, ARM, mags} from './ajustes.js?v=21';
-import {scene, B, L} from './cena.js?v=21';
-import {fp} from './carga.js?v=21';
-import {tone, toca, panTo} from './som.js?v=21';
-import {clear} from './colisao.js?v=21';
-import {say} from './interface.js?v=21';
-import {campo} from './ambiente.js?v=21';
+import {$, V, clamp} from './base.js?v=23';
+import {E, P, xr, liga} from './estado.js?v=23';
+import {G, ARM, mags, paiol, enche} from './ajustes.js?v=23';
+import {scene, B, L} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {tone, toca, panTo} from './som.js?v=23';
+import {clear} from './colisao.js?v=23';
+import {say} from './interface.js?v=23';
+import {campo} from './ambiente.js?v=23';
 
 export const ITEM = {
   kit: {n: 'Kit de vida', cor: 0x4fd07a, d: '+40 de vida', i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},
@@ -118,7 +118,11 @@ function pega(k) {
   if (k === 'kit') P.hp = Math.min(100, P.hp + 40);
   else if (k === 'colete') P.colete = 50;
   else {
-    ARM.forEach((a, i) => (mags[i] = a.m));
+    if (paiol.n === null) ARM.forEach((a, i) => (mags[i] = a.m));
+    else {
+      paiol.n += E.car.nivel.caixa || 15;
+      if (!mags[E.cur]) enche(E.cur);
+    }
     if (P.rel) {
       P.rel = 0;
       fp.cancel();
@@ -128,10 +132,11 @@ function pega(k) {
   }
   if (navigator.vibrate) navigator.vibrate(30);
   tone(660, 1320, 0.22, 'triangle', 0.12);
-  say(ITEM[k].n + ': ' + ITEM[k].d, 1.6);
+  say(ITEM[k].n + ': ' + (k === 'municao' && paiol.n !== null ? '+' + (E.car.nivel.caixa || 15) + ' balas' : ITEM[k].d), 1.6);
 }
 // Vida baixa pede kit. Fora isso, sorteia entre o que faz falta
 const escolhe = () => {
+  if (paiol.n !== null) return P.hp < 45 ? 'kit' : 'municao';
   if (P.hp < 50) return 'kit';
   const l = ['municao'];
   if (!P.colete) l.push('colete');
@@ -147,6 +152,9 @@ export function stepItens(dt, olhar) {
     c.prox = poe(escolhe()) ? E.car.nivel.itens : 1.5;
   const o = c.item;
   if (!o) return;
+  // Sem nenhuma bala, a caixa espera: perdê-la por demora ou por falha do rastreio encerraria a missão
+  const espera = o.k === 'municao' && paiol.n === 0 && !mags[E.cur];
+  if (espera) o.t = Math.min(o.t, VIDA - 3);
   o.t += dt;
   const alvo = V(o.p.x, ALTO, o.p.z).sub(P.p),
     d = alvo.length(),

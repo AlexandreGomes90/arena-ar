@@ -23,5 +23,5 @@ Meta: 7 de 10 duplas pedem revanche.
 - Falta em grupo: se alguém sai e outra pessoa recarrega a página na mesma partida, essa pessoa não vê os pontos de quem saiu e pode ler outro vencedor.
 - Em grupo, cada celular informa os próprios pontos. Serve para família; para prêmio ou ranking, precisa do servidor da C2.
 
-## Falha conhecida: fim de partida com quem chegou tarde
-24/12/2026: no teste “Quem criou sai no meio”, a tela de resultado não aparece em um dos celulares em cerca de metade das vezes. Já era assim na versão 20 (4 de 8). Ver antes de lançar o modo em grupo.
+## Corrigida na versão 21: fim de partida com quem chegou tarde
+24/12/2026: no teste “Quem criou sai no meio”, a tela de resultado não aparece em um dos celulares em cerca de metade das vezes. Já era assim na versão 20 (4 de 8). A vaga de quem cai agora fica reservada e o placar final espera a volta dele.

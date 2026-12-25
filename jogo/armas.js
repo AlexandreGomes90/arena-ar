@@ -1,23 +1,26 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=21';
-import {E, P, things, bots, xr, liga} from './estado.js?v=21';
-import {ARM, PARTE, mags} from './ajustes.js?v=21';
-import {scene, cam, mat} from './cena.js?v=21';
-import {fp} from './carga.js?v=21';
-import {tone, toca} from './som.js?v=21';
-import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=21';
-import {say, stow} from './interface.js?v=21';
-import {line, bang, spark, jolt} from './efeitos.js?v=21';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=21';
-import {casca, furo} from './lugares.js?v=21';
-import {send, tell} from './rede.js?v=21';
-import {boxHit} from './reconhecimento.js?v=21';
-import {hurtBot} from './dano.js?v=21';
+import {$, V} from './base.js?v=23';
+import {E, P, things, bots, xr, liga} from './estado.js?v=23';
+import {ARM, PARTE, mags, paiol, enche} from './ajustes.js?v=23';
+import {scene, cam, mat} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {tone, toca} from './som.js?v=23';
+import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=23';
+import {say, stow} from './interface.js?v=23';
+import {line, bang, spark, jolt} from './efeitos.js?v=23';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=23';
+import {casca, furo} from './lugares.js?v=23';
+import {send, tell} from './rede.js?v=23';
+import {boxHit} from './reconhecimento.js?v=23';
+import {hurtBot} from './dano.js?v=23';
 
 export function pick(i) {
   if (E.duel && ARM[i].gl) i = 2;
   if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
+  if (E.car.on && E.car.so !== null && i !== E.car.so) {
+    if (i !== E.cur) return say('Nesta missão, só ' + ARM[E.car.so].n.toLowerCase(), 1.6);
+  }
   if (E.nade) stow();
   if (i !== E.cur) E.prev2 = E.cur;
   E.cur = i;
@@ -61,7 +64,7 @@ export function ativa() {
   dica = 0;
   P.rel = 0;
   P.relOk = 0.35;
-  mags[E.cur] = ARM[E.cur].m;
+  enche(E.cur);
   P.cool = Math.min(P.cool, 0.08);
   fp.cancel();
   toca(RECARGA[E.cur][1], {vol: 0.8}) || tone(2600, 500, 0.06, '', 0.25, 0, true);
@@ -70,6 +73,7 @@ export function ativa() {
 export function reload() {
   const w = ARM[E.cur];
   if (P.rel) return ativa();
+  if (paiol.n === 0) return mags[E.cur] || say('Sem balas', 0.8);
   if (mags[E.cur] < w.m) {
     P.rel = P.relT = w.r;
     P.relF = P.relOk = 0;
@@ -172,7 +176,7 @@ export function shoot() {
         const K = b.hk || 1,
           c = V(b.p.x, 0.95 * K, b.p.z).sub(o),
           ao = c.dot(q);
-        if (ao < -1 || c.lengthSq() - ao * ao > 1.5) continue;
+        if (ao < -1 || c.lengthSq() - ao * ao > 2.2) continue;
         const partes = corpos.get(b) || b.g.corpo();
         corpos.set(b, partes);
         for (const [parte, de, ate, r] of partes) {
@@ -181,6 +185,15 @@ export function shoot() {
             far = u;
             who = b;
             zona = parte;
+          }
+        }
+        // Mochila, chaminés e tubo também são ele: valem como tronco. A armadura só conta se o tiro não pegou o corpo, para não roubar tiro na cabeça
+        if (who !== b && b.g.placa) {
+          const u = b.g.placa(o, q, far);
+          if (u < far) {
+            far = u;
+            who = b;
+            zona = 'tronco';
           }
         }
         head = who === b ? zona === 'cabeca' : head;

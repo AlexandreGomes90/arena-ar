@@ -1,18 +1,19 @@
 // Prepara tudo o que a placa de vídeo vai precisar antes da partida, e mede o desempenho
 import * as T from 'three';
-import {$, V} from './base.js?v=21';
-import {E, P, xr, bots, fx} from './estado.js?v=21';
-import {C, G} from './ajustes.js?v=21';
-import {R, scene, cam, sun, room} from './cena.js?v=21';
-import {fp} from './carga.js?v=21';
-import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=21';
-import {kit, ghostM} from './modelos.js?v=21';
-import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=21';
-import {cartoes} from './pessoas.js?v=21';
-import {furos, locais} from './lugares.js?v=21';
-import {nadeBody} from './granadas.js?v=21';
-import {ITEM, corpo} from './itens.js?v=21';
-import {ritmo, NITIDEZ} from './camera.js?v=21';
+import {$, V} from './base.js?v=23';
+import {E, P, xr, bots, fx} from './estado.js?v=23';
+import {C, G} from './ajustes.js?v=23';
+import {R, scene, cam, sun, room} from './cena.js?v=23';
+import {fp} from './carga.js?v=23';
+import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=23';
+import {kit, ghostM} from './modelos.js?v=23';
+import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=23';
+import {cartoes} from './pessoas.js?v=23';
+import {furos, locais} from './lugares.js?v=23';
+import {nadeBody} from './granadas.js?v=23';
+import {ITEM, corpo} from './itens.js?v=23';
+import {antena} from './ponto.js?v=23';
+import {ritmo, NITIDEZ} from './camera.js?v=23';
 
 // O three.js apaga o programa gráfico quando o último material que o usava é destruído, e o próximo tiro compila tudo de novo.
 // No iPhone isso trava a imagem a cada rajada. Contar um uso a mais em cada programa impede que ele seja apagado
@@ -45,6 +46,7 @@ function amostras() {
     new T.Sprite(new T.SpriteMaterial({map: puff, transparent: true, depthWrite: false})), // fumaça da granada
     ...G.map(q => nadeBody(q[0])),
     ...Object.keys(ITEM).map(corpo),
+    antena(), // ponto a proteger
     kit({ghost: ghostM}), // boneco do decoy
     ...[moveis[0], cartoes[0].m].map(o => new T.Mesh(o.geometry, o.material)), // o que cobre o inimigo na câmera
   );

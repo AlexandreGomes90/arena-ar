@@ -1,11 +1,11 @@
 // Dano no inimigo e no jogador
-import {$} from './base.js?v=21';
-import {P, E, liga} from './estado.js?v=21';
-import {S} from './ajustes.js?v=21';
-import {tone, toca} from './som.js?v=21';
-import {say, stow, menus} from './interface.js?v=21';
-import {jolt} from './efeitos.js?v=21';
-import {send} from './rede.js?v=21';
+import {$} from './base.js?v=23';
+import {P, E, liga} from './estado.js?v=23';
+import {S, TIPO} from './ajustes.js?v=23';
+import {tone, toca} from './som.js?v=23';
+import {say, stow, menus} from './interface.js?v=23';
+import {jolt} from './efeitos.js?v=23';
+import {send} from './rede.js?v=23';
 
 export function hurtBot(b, d, src, quiet, cab, parte) {
   if (b.net) {
@@ -19,12 +19,12 @@ export function hurtBot(b, d, src, quiet, cab, parte) {
   b.hp -= d;
   b.vis = E.time;
   b.ferido = E.time;
-  // Perna: manca. Braço: a pontaria piora. O Titã aguenta
-  if (b.tipo !== 'chefe') {
+  // Perna: manca. Braço: a pontaria piora. Titã e dupla de elite aguentam
+  if (!TIPO[b.tipo].forte) {
     if (parte === 'perna') b.manca = E.time + 2.5;
     if (parte === 'braco') b.treme = E.time + 2.5;
   }
-  b.g.flinch(Math.min(1, d / 45) * (b.tipo === 'chefe' ? 0.35 : 1));
+  b.g.flinch(Math.min(1, d / 45) * (TIPO[b.tipo].forte ? 0.35 : 1));
   if (src !== 'tiro' && !quiet) S[src].efeito++;
   const preparava = b.arr > 0;
   if (b.hp <= 0) {

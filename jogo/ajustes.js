@@ -1,5 +1,5 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
-import {P, E} from './estado.js?v=21';
+import {P, E} from './estado.js?v=23';
 
 export const DEF = {
   exDano: 60,
@@ -101,6 +101,14 @@ G.forEach(g => (S[g[0]] = {uso: 0, efeito: 0, abate: 0}));
 export const DUO = ['ex', 'fu', 'fl', 'de'],
   kinds = () => (E.duel ? DUO : G.map(g => g[0]));
 export const mags = ARM.map(a => a.m);
+// Munição contada: quantas balas há fora do pente. null é sem limite
+export const paiol = {n: null};
+export const enche = i => {
+  if (paiol.n === null) return (mags[i] = ARM[i].m);
+  const k = Math.min(ARM[i].m - mags[i], paiol.n);
+  mags[i] += k;
+  paiol.n -= k;
+};
 // Armas à escolha. No um contra um não há lançador: a granada já tem botão próprio, e ele deixava o rival sem ter como responder
 export const armas = () => ARM.map((a, i) => String(i)).filter(i => !(E.duel && ARM[i].gl));
 export const refill = () => G.forEach(g => (P.stock[g[0]] = g[2]));
@@ -149,6 +157,7 @@ export const TIPO = {
   // Não atira com arma: avisa, arremessa e dá tempo de responder
   granadeiro: {
     n: 'Brasa',
+    pecas: 'granadeiro',
     arma: 'SMG_2',
     cor: [0x6b5a44, 0xa8481c, 0x3b342c, 0x54483a],
     luz: 0xff5a10,
@@ -162,6 +171,7 @@ export const TIPO = {
   },
   chefe: {
     n: 'Titã',
+    pecas: 'tita',
     arma: 'AR_3',
     cor: [0x8d8478, 0x5a4a44, 0x7a2f28, 0x6a625c],
     luz: 0xff2a2a,
@@ -173,6 +183,40 @@ export const TIPO = {
     dano: 6,
     pausa: [1.5, 2.3],
     k: 1.05,
+    forte: 1,
+  },
+  // Dupla de elite: usam o corpo e a arma do tipo em base, com armadura própria. Um ataca enquanto o outro se protege
+  martelo: {
+    n: 'Martelo',
+    base: 'assalto',
+    pecas: 'elite',
+    tinta: 0x3f7fd0,
+    arma: 'AR_3',
+    luz: 0x4aa8ff,
+    hp: 600,
+    v: 1.05,
+    zona: [0.3, 0.8],
+    faixa: [3, 5.5],
+    tiros: 6,
+    dano: 6,
+    pausa: [1.2, 1.9],
+    forte: 1,
+  },
+  raio: {
+    n: 'Raio',
+    base: 'invasor',
+    pecas: 'elite',
+    tinta: 0xe0a21c,
+    arma: 'SMG_2',
+    luz: 0xffc21c,
+    hp: 520,
+    v: 1.7,
+    zona: [0.1, 0.5],
+    faixa: [2.4, 4],
+    tiros: 8,
+    dano: 4.5,
+    pausa: [1, 1.6],
+    forte: 1,
   },
 };
 export const RAIO = {ex: 'exRaio', fu: 'fuRaio', fl: 'flRaio', mi: 'miRaio', de: 'deRaio'};

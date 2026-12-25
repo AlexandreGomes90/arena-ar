@@ -21,7 +21,8 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
 | `sons/` | Gravações em um arquivo só. `jogo/sons.js` diz onde está cada uma; os dois saem de `ferramentas/sons/monta.py` |
-| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, e da granada |
+| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, da granada, e as armaduras do Titã, do granadeiro e da dupla de elite |
+| `ferramentas/pecas/` | Modela as armaduras por código, no Blender (`pip install bpy`) |
 | `sala.js` | Conexão entre dois celulares por código de sala |
 | `conexao.html` | Página solta para testar a conexão |
 | `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
@@ -36,7 +37,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
 - Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
-- Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `inimigos`, `camera` (rastreio), `pessoas` (gente de verdade cobre o inimigo).
+- Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `ponto` (antena a proteger, no capítulo 2), `inimigos`, `camera` (rastreio), `pessoas` (gente de verdade cobre o inimigo).
 - Telas e laço: `controles`, `painel`, `duelo`, `aquece` (prepara a placa de vídeo e mede), `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
 
 Regras:
@@ -46,7 +47,7 @@ Regras:
 - Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
-- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 22`.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 23`.
 
 ## Regras
 
@@ -58,8 +59,10 @@ Regras:
 - Fora de área aberta, o inimigo fica na metade mais funda do espaço, e só cola (1,35 m) onde não cabe de outro jeito: com o celular deitado, de perto ele não cabe na tela (pedido do dono, 24/12/2026).
 - Sem mesa reconhecida, todo móvel baixo é parede: guarda-corpo de varanda também é baixo, e inimigo do lado de fora atrai a pessoa para a borda. Atrás da mesa, ele só pisa onde a câmera viu chão naquele ponto (`pisa`, em `campo.js`), nunca por dedução. Desnível visto vale na hora. `testes/lugar.spec.js`, `testes/codex.spec.js`, `testes/beira.spec.js` e `testes/mesa.spec.js` conferem; não afrouxe para ganhar espaço, e repita com vários sorteios (`SEMENTE=3`): com um só, uma falha grave passou.
 - O que cobre o inimigo na tela, móvel ou pessoa, também segura o tiro. Se os dois se separarem, ele volta a parecer imortal.
-- Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
+- Tiro vale pela parte do corpo (`PARTE`, em `ajustes.js`; `corpo()`, em `fp/soldado.js`). Armadura vale como tronco (`placa()`), e só conta se o tiro não pegou o corpo (pedido do dono, 25/12/2026). Dificuldade se ajusta com esperteza, pontaria e dano dos inimigos, nunca com mais vida.
 - No um contra um, `olho.js` acompanha todas as pessoas e escolhe uma. A roupa do rival fica só na memória, em quatro números, e some ao fechar. Com mais gente por perto, só vale quem mostrou o celular nos últimos segundos: na dúvida, não marca ninguém.
+- O capítulo 2 abre com o 1 concluído em qualquer nível. Os níveis Soldado e Veterano dependem só do capítulo 1: quem já jogava não pode perder nada. `testes/capitulo2.spec.js` confere.
+- A dupla de elite usa os corpos de assalto e invasor (`base`, em `TIPO`): enquanto ela está em campo, os reforços são atirador e granadeiro. Quem se protege leva dano normal.
 - Mudança na carreira não pode quebrar o um contra um, nem o contrário. Teste os dois.
 - Nunca exija que a pessoa corra, pule ou ande de costas no modo câmera. Nunca mande procurar outro lugar no meio da partida: em 23/12/2026 isso levou o dono para a rua. O aviso é sempre voltar para onde começou.
 - A leitura do lugar é contínua e a partida começa sozinha. Não crie etapa em que a pessoa precise parar para ler o lugar.

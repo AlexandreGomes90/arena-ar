@@ -1,11 +1,11 @@
 // Locais de combate do modo sem câmera, som de ambiente e marcas de tiro
 import * as T from 'three';
-import {createPlaces} from '../cenario.js?v=21';
-import {$, V, rnd} from './base.js?v=21';
-import {E} from './estado.js?v=21';
-import {R, scene, sun, L, B} from './cena.js?v=21';
-import {ac} from './som.js?v=21';
-import {part, puff} from './efeitos.js?v=21';
+import {createPlaces} from '../cenario.js?v=23';
+import {$, V, rnd} from './base.js?v=23';
+import {E} from './estado.js?v=23';
+import {R, scene, sun, L, B} from './cena.js?v=23';
+import {ac} from './som.js?v=23';
+import {part, puff} from './efeitos.js?v=23';
 
 // Locais de combate do modo sem câmera
 export const LUG = {galpao: 'Galpão', rua: 'Rua de néon', garagem: 'Garagem'},

@@ -1,20 +1,22 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=21';
-import {PERTO} from '../campo.js?v=21';
-import {$, V, clamp, eye, rnd} from './base.js?v=21';
-import {E, P, things, bots, xr, liga} from './estado.js?v=21';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=21';
-import {scene, cam, proj, B} from './cena.js?v=21';
-import {tone, panTo, toca} from './som.js?v=21';
-import {clear, sees, push} from './colisao.js?v=21';
-import {say} from './interface.js?v=21';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=21';
-import {kit} from './modelos.js?v=21';
-import {stepFoe} from './reconhecimento.js?v=21';
-import {boom, nadeBody} from './granadas.js?v=21';
-import {hurtMe, hurtBot} from './dano.js?v=21';
-import {aviso, luz, campo, corB} from './ambiente.js?v=21';
+import {ADD} from '../fp/fp.js?v=23';
+import {PERTO} from '../campo.js?v=23';
+import {$, V, clamp, eye, rnd} from './base.js?v=23';
+import {E, P, things, bots, xr, liga} from './estado.js?v=23';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=23';
+import {scene, cam, proj, B} from './cena.js?v=23';
+import {tone, panTo, toca} from './som.js?v=23';
+import {clear, sees, push} from './colisao.js?v=23';
+import {say} from './interface.js?v=23';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=23';
+import {kit} from './modelos.js?v=23';
+import {M} from './carga.js?v=23';
+import {stepFoe} from './reconhecimento.js?v=23';
+import {boom, nadeBody} from './granadas.js?v=23';
+import {hurtMe, hurtBot} from './dano.js?v=23';
+import {aviso, luz, campo, corB} from './ambiente.js?v=23';
+import {ponto, alvoPonto, ferePonto} from './ponto.js?v=23';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
@@ -22,7 +24,9 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   el.className = 'tag';
   el.innerHTML = '<i><b></b></i><span></span>';
   $('tags').append(el);
-  const g = kit({cor: t.cor, luz: t.luz, k: t.k || 1});
+  // Assalto e invasor também fazem a dupla de elite: a armadura dela fica guardada no corpo deles
+  const elite = Object.values(TIPO).some(q => q.base === tipo),
+    g = kit({cor: t.cor, luz: t.luz, k: t.k || 1, pecas: M[t.pecas || (elite && 'elite')] || null, guardada: elite});
   scene.add(g);
   g.arm('AR_3');
   g.visible = false;
@@ -45,6 +49,14 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
     st: '',
   });
 }
+// Troca o papel de um corpo: o comum vira elite e, no fim da missão, volta
+const veste = (b, tipo) => {
+  const t = TIPO[tipo];
+  Object.assign(b, {tipo, n: t.n, resto: 0});
+  b.g.veste(!!t.pecas);
+  if (t.tinta !== undefined && M[t.pecas]) b.g.tinge(t.tinta, t.luz);
+};
+export const despe = () => ai.forEach(b => TIPO[b.tipo].base && veste(b, TIPO[b.tipo].base));
 // Só entram quando uma missão chama
 const SO_CARREIRA = ['chefe', 'granadeiro'];
 // Distância de combate: na câmera, cada tipo ocupa uma parte do espaço que o lugar tem. Sem câmera, vale a faixa fixa
@@ -105,7 +117,7 @@ export function wake(b, at) {
   Object.assign(b, {
     off: false,
     dead: 0,
-    max: t.hp * (b.tipo === 'chefe' ? D.chefe || 1 : D.hp),
+    max: t.hp * (t.forte ? D.chefe || 1 : D.hp),
     blind: 0,
     see: 0,
     cool: 1 + Math.random(),
@@ -129,6 +141,10 @@ export function wake(b, at) {
     tat: D.tat ?? 0.3,
     vis: -9,
     esc: 0,
+    guarda: false, // elite se protegendo enquanto o par ataca
+    furia: false, // elite que ficou sozinha
+    noPonto: Math.random() < 0.7, // na missão do ponto, prefere destruir o ponto a atirar no jogador
+    bravo: 0,
   });
   // Quem saiu de campo ferido, por falha de leitura, volta com a vida que tinha
   b.hp = b.max * (b.resto || 1);
@@ -162,11 +178,26 @@ export const rest = b => {
   b.g.visible = false;
   b.el.style.display = 'none';
 };
+// Sai de campo com uma nuvem de fumaça e guarda a vida que tinha
+export function sai(b) {
+  const resto = b.hp / b.max;
+  for (let i = 0; i < 6; i++)
+    part(V(b.p.x, 0.2 + i * 0.3, b.p.z).add(rnd(0.4)), V(0, 0.3, 0), 0xffffff, 0.6, 1, {sprite: 1, map: smokeT[i % 2], g: -0.1, grow: 0.8, op: 0.5});
+  rest(b);
+  b.resto = resto;
+}
 export const call = tipo => {
   if (xr.on && xr.st === 'LIMITED') return null;
+  const base = TIPO[tipo].base;
+  if (base) {
+    const b = ai.find(o => o.off && o.tipo === tipo) || ai.find(o => o.off && o.tipo === base);
+    if (!b) return null;
+    if (b.tipo !== tipo) veste(b, tipo);
+    return wake(b);
+  }
   const b =
     ai.find(o => o.tipo === tipo && o.off && o.resto) ||
-    ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => !SO_CARREIRA.includes(o.tipo) && o.off));
+    ai.find(o => o.tipo === tipo && o.off) || (tipo !== 'chefe' && ai.find(o => !SO_CARREIRA.includes(o.tipo) && !TIPO[o.tipo].base && o.off));
   return b ? wake(b) : null;
 };
 // Abrigo: escondido em pé vale mais; agachado atrás de mesa ou mureta também serve. Caminho bloqueado por peça vale menos
@@ -206,6 +237,7 @@ function goal(b) {
         m * (b.esc > 0 ? 0.45 : 0.15) +
         Math.random() * 1.4 +
         (abriga ? cob(b, w) : 0) +
+        (ponto.on && b.noPonto && !clear(V(w[0], 1.5, w[1]), alvoPonto()) ? 2.5 : 0) +
         outros.reduce((n, a) => n + Math.max(0, 0.9 - entre(g, a)) * 2 * b.tat, 0) +
         (bots.some(o => o !== b && !o.dead && o.go && Math.hypot(o.go.x - w[0], o.go.z - w[1]) < 0.9)
           ? 2
@@ -248,13 +280,13 @@ function esquiva(b, dt) {
   b.gt = 0.9;
 }
 // Tiro do inimigo: sai da arma dele, e a chance de acertar depende do nível, da distância e de o jogador ter saído do lugar
-function enemyShot(b, t, D, sure) {
+function enemyShot(b, t, D, sure, noPonto) {
   const m = b.g.muzzle(V()),
-    d = m.distanceTo(P.p),
-    moved = b.lock ? Math.hypot(P.p.x - b.lock.x, P.p.z - b.lock.z) : 0,
+    d = m.distanceTo(noPonto || P.p),
+    moved = b.lock && !noPonto ? Math.hypot(P.p.x - b.lock.x, P.p.z - b.lock.z) : 0,
     p = sure ? (moved > 0.35 ? 0 : 1) : D.hit * clamp(1.25 - d * 0.07, 0.6, 1.1) * (moved > 0.3 ? 0.5 : 1) * (E.time < (b.treme || 0) ? 0.5 : 1),
     hit = Math.random() < p,
-    e = P.p.clone();
+    e = (noPonto || P.p).clone();
   b.g.fire();
   if (!hit)
     e.add(
@@ -268,7 +300,8 @@ function enemyShot(b, t, D, sure) {
   const pan = panTo(b.p),
     w = ARM.findIndex(a => a.id === t.arma);
   bang(w, clamp(0.5 - d * 0.045, 0.16, 0.45), pan, d);
-  if (hit) hurtMe(t.dano * D.dano, b.p);
+  if (noPonto) hit && ferePonto(t.dano * (D.ponto || 0.5));
+  else if (hit) hurtMe(t.dano * D.dano, b.p);
   else tone(3200, 900, 0.07, '', 0.05, -pan, true);
 }
 // Granadeiro: ergue o braço, com luz e bipe, e só depois arremessa. Uma granada por vez no jogo todo
@@ -401,7 +434,8 @@ export function stepBots(dt) {
       b.dead -= dt;
       const f = clamp((3 - b.dead) / 0.55, 0, 1);
       b.g.step(dt, 0, {dead: f});
-      b.g.rotation.x = f * f * 1.42;
+      // Quem tem mochila cai por cima dela: sem isso ela entra no chão, e com a câmera dá para ver
+      b.g.rotation.x = f * f * (TIPO[b.tipo]?.pecas ? 1.2 : 1.42);
       b.g.position.y = 0.1 * f;
       b.g.fade(clamp(b.dead / 0.7 - 1, 0, 1));
       if (b.dead <= 0.7) {
@@ -427,15 +461,31 @@ export function stepBots(dt) {
       low = 0;
     const d = things.find(o => o.on > 0 && !o.rem && o.p.distanceTo(b.p) < C.deRaio),
       dist = Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z),
-      ve = !P.dead && !lost && !b.fora && sees(eye(b), P.p);
+      // Tiro no inimigo o distrai: por alguns segundos ele esquece o ponto e vem no jogador
+      mira = ponto.on && !E.car.fim && !['atirador', 'granadeiro'].includes(b.tipo) && (P.dead || (b.noPonto && E.time > b.bravo)) ? alvoPonto() : null,
+      ve = (mira || !P.dead) && !lost && !b.fora && sees(eye(b), mira || P.p);
     b.st = '';
     b.tat = D.tat ?? 0.3;
     // Levou tiro: quem é esperto procura abrigo na hora
     if (b.ferido > (b.reagiu || 0)) {
       b.reagiu = b.ferido;
-      if (!b.dead && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
+      b.bravo = E.time + 5;
+      if (!b.dead && !t.base && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
     }
-    if (ve && !(b.esc > 0) && b.tipo !== 'chefe') esquiva(b, dt);
+    if (b.guarda) {
+      b.esc = Math.max(b.esc, 0.2);
+      b.rest = b.mira = 0; // para a rajada no meio: a vez é do outro
+    }
+    if (mira) {
+      look = ponto.p;
+      // Sem linha de tiro até a antena, não fica parado: depois de 3 segundos, ataca o jogador
+      b.semVer = ve || b.born > 0 ? 0 : (b.semVer || 0) + dt;
+      if (b.semVer > 3) {
+        b.semVer = 0;
+        b.bravo = E.time + 6;
+      }
+    }
+    if (ve && !(b.esc > 0) && !t.forte) esquiva(b, dt);
     if (b.arr && (!ve || b.blind || d)) b.arr = 0;
     if (b.blind) {
       b.st = 'Cego';
@@ -499,11 +549,11 @@ export function stepBots(dt) {
             b.next -= dt;
             if (b.next <= 0) {
               b.next = t.tiros > 4 ? 0.09 : 0.12;
-              enemyShot(b, t, D);
+              enemyShot(b, t, D, false, mira);
               if (!--b.rest) {
-                b.cool = rndR(t.pausa);
+                b.cool = rndR(t.pausa) * (b.furia ? 0.6 : 1);
                 b.gt = 0;
-                if (Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
+                if (!t.base && Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
               }
             }
           }
@@ -554,6 +604,16 @@ export function stepBots(dt) {
             b.p.z += (Z / D) * (0.85 - D) * 0.2;
           }
         }
+      // Ninguém pisa no ponto
+      if (ponto.on) {
+        const X = b.p.x - ponto.p.x,
+          Z = b.p.z - ponto.p.z,
+          D = Math.hypot(X, Z) || 0.01;
+        if (D < 0.6) {
+          b.p.x += (X / D) * (0.6 - D) * 0.3;
+          b.p.z += (Z / D) * (0.6 - D) * 0.3;
+        }
+      }
       // Na câmera, inimigo dentro da parede ou colado no jogador some na hora e volta em um lugar livre
       if (xr.on) {
         const perde = lost ? (b.cego = (b.cego || 0) + dt) : (b.cego = 0),
@@ -653,13 +713,17 @@ export function stepBots(dt) {
     }
     // Agacha atrás de mesa ou mureta enquanto se esconde
     if (b.esc > 0 && b.v.length() < 0.5 && baixo(b.p.x, b.p.z)) low = 1.8;
+    // Elite se protegendo onde não há abrigo: agacha e não atira, mas leva dano normal. Escudo não existe neste jogo
+    else if (b.guarda && b.v.length() < 0.5) low = 1.8;
     // Lugar apertado: parado, luta agachado e ocupa menos a tela
-    else if (xr.on && !b.arr && b.tipo !== 'chefe' && campo.perfil.tipo === 'pequeno' && dist < campo.vista && b.v.length() < 0.5) low = Math.max(low, 1.5);
+    else if (xr.on && !b.arr && !t.forte && campo.perfil.tipo === 'pequeno' && dist < campo.vista && b.v.length() < 0.5) low = Math.max(low, 1.5);
     b.low = (b.low || 0) + (low - (b.low || 0)) * (1 - Math.exp(-dt * 8));
     b.g.position.set(b.p.x, 0, b.p.z);
     b.g.rotation.y = b.yaw;
     b.g.step(dt, Math.hypot(b.v.x, b.v.z), {
-      aim: Math.atan2(P.p.y - 1.42 * b.hk, Math.max(dist, 1)) * 0.8,
+      aim: mira
+        ? Math.atan2(mira.y - 1.42 * b.hk, Math.max(Math.hypot(b.p.x - mira.x, b.p.z - mira.z), 1)) * 0.8
+        : Math.atan2(P.p.y - 1.42 * b.hk, Math.max(dist, 1)) * 0.8,
       low: b.low,
       ergue: (b.ergue += ((b.arr ? 1 : 0) - b.ergue) * (1 - Math.exp(-dt * 11))),
     });
