@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 a 21. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
+Versões em avaliação: 14 a 22. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
@@ -62,7 +62,6 @@ Abra o endereço com `#medir` no fim para ver o medidor.
 ## Versão 20: inimigo que não morria e leitura contínua
 Resultado do teste de 23/12 na 19: "o bot parece ser imortal". O teste não disse a missão. Na simulação, a causa mais forte: quando a leitura falhava em lugar apertado, o inimigo ficava invisível e sem levar tiro (o Titã, 43 de 79 segundos em uma varanda), e o escudo dele cortava 85% do dano sem dizer nada.
 - [ ] Todo inimigo cai com alguns tiros certos. Se algum não cair, anote a missão e o nome dele.
-- [ ] Titã: dá para notar quando ele está com escudo e quando o escudo cai.
 - [ ] A partida começa sozinha poucos segundos depois de girar o celular.
 - [ ] Quarto: chegam inimigos, um por vez.
 - [ ] Sala, varanda e quintal: a quantidade e a distância combinam com cada lugar.
@@ -90,3 +89,8 @@ Teste de 24/12 na 20, um contra um à noite, com mais duas crianças ao lado do 
 - [ ] Um contra um com três ou mais pessoas à vista: marca só quem está com o celular na frente do rosto. Se ficar em dúvida, não marca ninguém por alguns segundos.
 - [ ] Trocar de arma: com o pente cheio, tocar no botão da arma abre a roda. Depois é só tocar na arma. Não há lançador no um contra um.
 
+## Versão 22: Titã e granadeiro com armadura própria
+- [ ] De longe, dá para saber quem é o Titã e quem é o granadeiro antes de ver a cor.
+- [ ] Nenhuma peça solta, piscando ou atravessando a arma quando eles correm, agacham e caem.
+- [ ] Missão do Titã com câmera: sem travar. Print do medidor (`#medir`).
+- [ ] Atirar na mochila ou na aba do capacete parece justo? Só o corpo conta como acerto.

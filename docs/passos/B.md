@@ -11,6 +11,7 @@ Meta: 30% das pessoas voltam no dia seguinte.
 
 - B2 (versão 16): sons gravados de cada arma, recarga em duas partes, cápsula, passo do inimigo, impacto, explosão e zumbido. O som vem do lado certo e abafa com a distância. Tiro na cabeça tem som próprio. Marca de tiro some em 6 segundos, também na câmera, onde o lugar foi lido.
 - B3 (versão 18): recarga ativa, itens de campo, granadeiro e dificuldade ajustada por missão e nível. Números em `B3.md`.
+- B3-arte (versão 22): armadura própria do Titã e do granadeiro, para reconhecer cada um pela silhueta a 5 m. Feita por código, sem serviço pago. Titã: 2.708 triângulos, 136 KB. Granadeiro: 2.960 triângulos, 149 KB. Com 4 inimigos na tela, o quadro ficou de 4% a 7% mais lento em computador sem placa de vídeo; falta medir no iPhone. A área de acerto não mudou.
 
 ## Falta
 - B1: em andamento. Teste de 22/12 no iPhone (varanda com parede branca lisa): inimigos dentro da parede e perto demais. Corrigido nas versões 12 e 13, e a chegada passou a depender do ambiente na 14; falta confirmar no celular, em lugar escuro e perto de vidro.
