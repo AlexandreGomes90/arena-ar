@@ -93,4 +93,5 @@ Teste de 24/12 na 20, um contra um à noite, com mais duas crianças ao lado do 
 - [ ] De longe, dá para saber quem é o Titã e quem é o granadeiro antes de ver a cor.
 - [ ] Nenhuma peça solta, piscando ou atravessando a arma quando eles correm, agacham e caem.
 - [ ] Missão do Titã com câmera: sem travar. Print do medidor (`#medir`).
-- [ ] Atirar na mochila ou na aba do capacete parece justo? Só o corpo conta como acerto.
+- [ ] Atirar na mochila ou na aba do capacete parece justo? Só o corpo conta como acerto: do que se vê do Titã, de 17% a 27% não vale tiro.
+- [ ] Ao chegar e ao cair, o inimigo some inteiro, sem luz solta no ar.

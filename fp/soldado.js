@@ -104,6 +104,7 @@ export function soldierKit(gltf, fp) {
     const g = new T.Group();
     g.rotation.order = 'YXZ';
     const mats = [],
+      acesas = [], // luzes: somem com o corpo, mas não escurecem com o lugar
       rig = {scene: clone(gltf.scene)},
       A = makeArms(rig),
       body = A.root;
@@ -154,6 +155,7 @@ export function soldierKit(gltf, fp) {
       m.luz.emissiveIntensity = 1.6;
       mats.push([m.pecas, m.pecas.color.clone(), 0.9]);
       g.lens = m.luz;
+      acesas.push(m.luz);
     } else if (!ghost) {
       // Óculos com a cor do tipo de inimigo: cobre o rosto e ajuda a achar o alvo no escuro
       const hb = bone('Head'),
@@ -184,6 +186,7 @@ export function soldierKit(gltf, fp) {
       hb.attach(G);
       mats.push([rim.material, rim.material.color.clone(), 1]);
       g.lens = lens.material;
+      acesas.push(lens.material);
     }
     body.scale.setScalar(k);
     const mix = new T.AnimationMixer(rig.scene),
@@ -329,8 +332,12 @@ export function soldierKit(gltf, fp) {
       sh.material.opacity = clamp(0.35 + l * 0.5, 0.35, 0.85);
     };
     g.fade = v => {
-      for (const [m] of mats) {
-        m.transparent = v < 1;
+      for (const m of [...mats.map(q => q[0]), ...acesas]) {
+        // Sem o aviso, o motor segue com o programa opaco e o corpo não some: as duas formas já saem prontas do aquece.js
+        if (m.transparent !== v < 1) {
+          m.transparent = v < 1;
+          m.needsUpdate = true;
+        }
         m.opacity = v;
         m.depthWrite = v > 0.5;
       }

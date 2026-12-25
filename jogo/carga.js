@@ -15,9 +15,13 @@ export async function carregar() {
   let k = 0;
   await Promise.all(
     N.map(async n => {
-      const f = await new GLTFLoader().loadAsync('m2/' + n + '.glb');
+      const f = await new GLTFLoader().loadAsync('m2/' + n + '.glb').catch(e => {
+        // Sem a armadura, o inimigo vem com o corpo comum. Sem o resto não há jogo
+        if (n === 'soldado' || !corpos.includes(n)) throw e;
+        console.warn(e);
+      });
       if (n === 'soldado') sold = f;
-      M[n] = f.scene;
+      M[n] = f ? f.scene : null;
       $('ar').textContent = `Carregando os modelos, ${++k} de ${N.length}`;
     }),
   );
