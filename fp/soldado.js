@@ -1,7 +1,8 @@
 // Inimigos: soldado realista (Microsoft Rocketbox, MIT) segurando as mesmas armas do jogador.
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {makeArms, VIEW, ADD} from './fp.js?v=21';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {makeArms, VIEW, ADD} from './fp.js?v=22';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro
@@ -13,6 +14,35 @@ const HOLD = {
   Sniper_1: [0.105, 1.4, -0.2],
   Grenade_1: [0.13, 1.42, -0.2],
 };
+// Junta a armadura em duas malhas, placas e luzes, cada peça presa a um osso só: dois desenhos por inimigo em vez de onze
+const juntas = new Map();
+function armadura(cena, ossos) {
+  if (juntas.has(cena)) return juntas.get(cena);
+  const r = {};
+  cena.updateMatrixWorld(true);
+  cena.traverse(o => {
+    if (!o.isMesh) return;
+    const osso = (/^peca_/.test(o.parent.name) ? o.parent : o).name.replace(/^peca_|_\d+$/g, ''),
+      // O quadril do corpo não move a pele: quem move é a bacia
+      i = ossos.findIndex(b => b.name === (osso === 'Hips' ? 'Bip01_Pelvis' : osso)),
+      g = o.geometry.clone().applyMatrix4(o.matrixWorld),
+      n = g.attributes.position.count,
+      peso = new Float32Array(n * 4);
+    if (i < 0) throw new Error('Armadura sem osso: ' + osso);
+    for (let v = 0; v < n; v++) peso[v * 4] = 1;
+    g.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(n * 4).map((_, v) => (v % 4 ? 0 : i)), 4));
+    g.setAttribute('skinWeight', new T.BufferAttribute(peso, 4));
+    const q = (r[o.material.name] = r[o.material.name] || {m: o.material, l: []});
+    q.l.push(g);
+  });
+  for (const q of Object.values(r)) {
+    q.g = mergeGeometries(q.l);
+    q.g.computeBoundingSphere();
+    delete q.l;
+  }
+  juntas.set(cena, r);
+  return r;
+}
 export function soldierKit(gltf, fp) {
   // O avanço do passo sai da animação: quem move o inimigo é o jogo
   for (const c of gltf.animations)
@@ -69,10 +99,12 @@ export function soldierKit(gltf, fp) {
     k = 1,
     ghost = null,
     luz = 0xff7a3c,
+    pecas = null, // armadura rígida, feita em ferramentas/pecas/pecas.py: uma malha por osso
   } = {}) {
     const g = new T.Group();
     g.rotation.order = 'YXZ';
     const mats = [],
+      acesas = [], // luzes: somem com o corpo, mas não escurecem com o lugar
       rig = {scene: clone(gltf.scene)},
       A = makeArms(rig),
       body = A.root;
@@ -87,6 +119,8 @@ export function soldierKit(gltf, fp) {
       }
       const m = (o.material = o.material.clone()),
         n = m.name;
+      // A armadura traz o próprio capacete
+      if (pecas && /helmet/.test(n)) o.visible = false;
       m.color.set(
         /head/.test(n) ? cor[3] || cor[1] : /body/.test(n) ? cor[0] : /helmet/.test(n) ? cor[2] : cor[1],
       );
@@ -99,8 +133,31 @@ export function soldierKit(gltf, fp) {
       chest = bone('Chest'),
       gun = new T.Group();
     body.add(gun);
-    // Óculos com a cor do tipo de inimigo: cobre o rosto e ajuda a achar o alvo no escuro
-    if (!ghost) {
+    if (pecas && !ghost) {
+      let pele = null;
+      rig.scene.traverse(o => (pele = pele || (o.isSkinnedMesh && o)));
+      const m = {};
+      for (const [nome, geo] of Object.entries(armadura(pecas, pele.skeleton.bones))) {
+        const q = new T.SkinnedMesh(geo.g, (m[nome] = geo.m.clone()));
+        q.name = 'peca';
+        q.position.copy(pele.position);
+        q.quaternion.copy(pele.quaternion);
+        q.scale.copy(pele.scale);
+        q.castShadow = nome === 'pecas';
+        q.bind(pele.skeleton, pele.bindMatrix);
+        // Folga para o corpo agachado ou caindo não sumir na beira da tela
+        q.boundingSphere = geo.g.boundingSphere.clone();
+        q.boundingSphere.radius *= 1.5;
+        pele.parent.add(q);
+      }
+      m.pecas.envMapIntensity = 0.9;
+      m.luz.emissive.set(luz);
+      m.luz.emissiveIntensity = 1.6;
+      mats.push([m.pecas, m.pecas.color.clone(), 0.9]);
+      g.lens = m.luz;
+      acesas.push(m.luz);
+    } else if (!ghost) {
+      // Óculos com a cor do tipo de inimigo: cobre o rosto e ajuda a achar o alvo no escuro
       const hb = bone('Head'),
         G = new T.Group(),
         eye = (o =>
@@ -129,6 +186,7 @@ export function soldierKit(gltf, fp) {
       hb.attach(G);
       mats.push([rim.material, rim.material.color.clone(), 1]);
       g.lens = lens.material;
+      acesas.push(lens.material);
     }
     body.scale.setScalar(k);
     const mix = new T.AnimationMixer(rig.scene),
@@ -274,8 +332,12 @@ export function soldierKit(gltf, fp) {
       sh.material.opacity = clamp(0.35 + l * 0.5, 0.35, 0.85);
     };
     g.fade = v => {
-      for (const [m] of mats) {
-        m.transparent = v < 1;
+      for (const m of [...mats.map(q => q[0]), ...acesas]) {
+        // Sem o aviso, o motor segue com o programa opaco e o corpo não some: as duas formas já saem prontas do aquece.js
+        if (m.transparent !== v < 1) {
+          m.transparent = v < 1;
+          m.needsUpdate = true;
+        }
         m.opacity = v;
         m.depthWrite = v > 0.5;
       }

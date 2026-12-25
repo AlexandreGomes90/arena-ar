@@ -1,5 +1,5 @@
 // Estado do jogo. O que muda durante a partida e é escrito por mais de um arquivo fica em E
-import {V} from './base.js?v=21';
+import {V} from './base.js?v=22';
 
 export const E = {
   nade: null,

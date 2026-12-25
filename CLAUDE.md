@@ -21,7 +21,8 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
 | `sons/` | Gravações em um arquivo só. `jogo/sons.js` diz onde está cada uma; os dois saem de `ferramentas/sons/monta.py` |
-| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, e da granada |
+| `m2/` | Modelos do soldado, das armas dos inimigos e ícones, da granada, e as armaduras do Titã e do granadeiro |
+| `ferramentas/pecas/` | Modela as armaduras por código, no Blender (`pip install bpy`) |
 | `sala.js` | Conexão entre dois celulares por código de sala |
 | `conexao.html` | Página solta para testar a conexão |
 | `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |

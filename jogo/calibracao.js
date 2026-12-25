@@ -1,20 +1,20 @@
 // Leitura do ambiente e medição manual
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=21';
-import {E, P, xr} from './estado.js?v=21';
-import {C} from './ajustes.js?v=21';
-import {L, B, arG, lineM} from './cena.js?v=21';
-import {tone} from './som.js?v=21';
-import {say} from './interface.js?v=21';
-import {net} from './rede.js?v=21';
-import {ori} from './reconhecimento.js?v=21';
-import {campo, seenYaw, cloud, readEnv, regua, acerta, sabe, zera, fita, semMoveis} from './ambiente.js?v=21';
-import {ground} from './granadas.js?v=21';
-import {rest, ai} from './inimigos.js?v=21';
-import {size} from './camera.js?v=21';
-import {aquece, falta} from './aquece.js?v=21';
-import {drop} from './controles.js?v=21';
-import {home, clean, place} from './fluxo.js?v=21';
+import {$, V, clamp} from './base.js?v=22';
+import {E, P, xr} from './estado.js?v=22';
+import {C} from './ajustes.js?v=22';
+import {L, B, arG, lineM} from './cena.js?v=22';
+import {tone} from './som.js?v=22';
+import {say} from './interface.js?v=22';
+import {net} from './rede.js?v=22';
+import {ori} from './reconhecimento.js?v=22';
+import {campo, seenYaw, cloud, readEnv, regua, acerta, sabe, zera, fita, semMoveis} from './ambiente.js?v=22';
+import {ground} from './granadas.js?v=22';
+import {rest, ai} from './inimigos.js?v=22';
+import {size} from './camera.js?v=22';
+import {aquece, falta} from './aquece.js?v=22';
+import {drop} from './controles.js?v=22';
+import {home, clean, place} from './fluxo.js?v=22';
 
 function grid() {
   const w = [];

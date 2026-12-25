@@ -1,20 +1,21 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=21';
-import {PERTO} from '../campo.js?v=21';
-import {$, V, clamp, eye, rnd} from './base.js?v=21';
-import {E, P, things, bots, xr, liga} from './estado.js?v=21';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=21';
-import {scene, cam, proj, B} from './cena.js?v=21';
-import {tone, panTo, toca} from './som.js?v=21';
-import {clear, sees, push} from './colisao.js?v=21';
-import {say} from './interface.js?v=21';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=21';
-import {kit} from './modelos.js?v=21';
-import {stepFoe} from './reconhecimento.js?v=21';
-import {boom, nadeBody} from './granadas.js?v=21';
-import {hurtMe, hurtBot} from './dano.js?v=21';
-import {aviso, luz, campo, corB} from './ambiente.js?v=21';
+import {ADD} from '../fp/fp.js?v=22';
+import {PERTO} from '../campo.js?v=22';
+import {$, V, clamp, eye, rnd} from './base.js?v=22';
+import {E, P, things, bots, xr, liga} from './estado.js?v=22';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=22';
+import {scene, cam, proj, B} from './cena.js?v=22';
+import {tone, panTo, toca} from './som.js?v=22';
+import {clear, sees, push} from './colisao.js?v=22';
+import {say} from './interface.js?v=22';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=22';
+import {kit} from './modelos.js?v=22';
+import {M} from './carga.js?v=22';
+import {stepFoe} from './reconhecimento.js?v=22';
+import {boom, nadeBody} from './granadas.js?v=22';
+import {hurtMe, hurtBot} from './dano.js?v=22';
+import {aviso, luz, campo, corB} from './ambiente.js?v=22';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
@@ -22,7 +23,7 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   el.className = 'tag';
   el.innerHTML = '<i><b></b></i><span></span>';
   $('tags').append(el);
-  const g = kit({cor: t.cor, luz: t.luz, k: t.k || 1});
+  const g = kit({cor: t.cor, luz: t.luz, k: t.k || 1, pecas: t.pecas ? M[t.pecas] : null});
   scene.add(g);
   g.arm('AR_3');
   g.visible = false;
@@ -401,7 +402,8 @@ export function stepBots(dt) {
       b.dead -= dt;
       const f = clamp((3 - b.dead) / 0.55, 0, 1);
       b.g.step(dt, 0, {dead: f});
-      b.g.rotation.x = f * f * 1.42;
+      // Quem tem mochila cai por cima dela: sem isso ela entra no chão, e com a câmera dá para ver
+      b.g.rotation.x = f * f * (TIPO[b.tipo]?.pecas ? 1.2 : 1.42);
       b.g.position.y = 0.1 * f;
       b.g.fade(clamp(b.dead / 0.7 - 1, 0, 1));
       if (b.dead <= 0.7) {

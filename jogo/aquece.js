@@ -1,18 +1,18 @@
 // Prepara tudo o que a placa de vídeo vai precisar antes da partida, e mede o desempenho
 import * as T from 'three';
-import {$, V} from './base.js?v=21';
-import {E, P, xr, bots, fx} from './estado.js?v=21';
-import {C, G} from './ajustes.js?v=21';
-import {R, scene, cam, sun, room} from './cena.js?v=21';
-import {fp} from './carga.js?v=21';
-import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=21';
-import {kit, ghostM} from './modelos.js?v=21';
-import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=21';
-import {cartoes} from './pessoas.js?v=21';
-import {furos, locais} from './lugares.js?v=21';
-import {nadeBody} from './granadas.js?v=21';
-import {ITEM, corpo} from './itens.js?v=21';
-import {ritmo, NITIDEZ} from './camera.js?v=21';
+import {$, V} from './base.js?v=22';
+import {E, P, xr, bots, fx} from './estado.js?v=22';
+import {C, G} from './ajustes.js?v=22';
+import {R, scene, cam, sun, room} from './cena.js?v=22';
+import {fp} from './carga.js?v=22';
+import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=22';
+import {kit, ghostM} from './modelos.js?v=22';
+import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=22';
+import {cartoes} from './pessoas.js?v=22';
+import {furos, locais} from './lugares.js?v=22';
+import {nadeBody} from './granadas.js?v=22';
+import {ITEM, corpo} from './itens.js?v=22';
+import {ritmo, NITIDEZ} from './camera.js?v=22';
 
 // O three.js apaga o programa gráfico quando o último material que o usava é destruído, e o próximo tiro compila tudo de novo.
 // No iPhone isso trava a imagem a cada rajada. Contar um uso a mais em cada programa impede que ele seja apagado

@@ -1,19 +1,19 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=21';
-import {E, P, things, bots, xr, liga} from './estado.js?v=21';
-import {ARM, PARTE, mags} from './ajustes.js?v=21';
-import {scene, cam, mat} from './cena.js?v=21';
-import {fp} from './carga.js?v=21';
-import {tone, toca} from './som.js?v=21';
-import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=21';
-import {say, stow} from './interface.js?v=21';
-import {line, bang, spark, jolt} from './efeitos.js?v=21';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=21';
-import {casca, furo} from './lugares.js?v=21';
-import {send, tell} from './rede.js?v=21';
-import {boxHit} from './reconhecimento.js?v=21';
-import {hurtBot} from './dano.js?v=21';
+import {$, V} from './base.js?v=22';
+import {E, P, things, bots, xr, liga} from './estado.js?v=22';
+import {ARM, PARTE, mags} from './ajustes.js?v=22';
+import {scene, cam, mat} from './cena.js?v=22';
+import {fp} from './carga.js?v=22';
+import {tone, toca} from './som.js?v=22';
+import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=22';
+import {say, stow} from './interface.js?v=22';
+import {line, bang, spark, jolt} from './efeitos.js?v=22';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=22';
+import {casca, furo} from './lugares.js?v=22';
+import {send, tell} from './rede.js?v=22';
+import {boxHit} from './reconhecimento.js?v=22';
+import {hurtBot} from './dano.js?v=22';
 
 export function pick(i) {
   if (E.duel && ARM[i].gl) i = 2;
