@@ -55,7 +55,7 @@ test('A armadura acompanha o corpo em pé, agachado, correndo e caído, e não m
   expect(r['assalto pe'].n).toBe(0);
   // O mesmo inimigo, na mesma pose, com e sem armadura: cada parte do corpo fica no mesmo lugar (a respiração começa sorteada: até 3 cm) e com o mesmo tamanho
   const pares = await p.evaluate(async () => {
-    const {kit} = await import('/jogo/modelos.js?v=23'), {M} = await import('/jogo/carga.js?v=23'), o = [];
+    const {kit} = await import('/jogo/modelos.js?v=24'), {M} = await import('/jogo/carga.js?v=24'), o = [];
     for (const tipo of ['chefe', 'granadeiro']) for (const [vel, op, tomba] of [[0, {}, 0], [0, {low: 1.8}, 0], [2.4, {}, 0], [0, {dead: 1}, 1.2]]) {
       const t = arena.TIPO[tipo], par = [];
       for (const pecas of [M[t.pecas], null]) {
@@ -78,7 +78,7 @@ test('Ao nascer e ao morrer, corpo, armadura e luzes somem juntos', async ({jogo
   await p.locator('#go').click();
   await expect(p.locator('#hud')).toBeVisible({timeout: 60000});
   const r = await p.evaluate(async () => {
-    const A = arena, {R, scene} = await import('/jogo/cena.js?v=23'), gl = R.getContext(), o = {};
+    const A = arena, {R, scene} = await import('/jogo/cena.js?v=24'), gl = R.getContext(), o = {};
     A.B.length = 0;
     A.bots.forEach(b => { b.g.visible = false; b.off = true; });
     scene.children.forEach(q => { let luz = false; q.traverse(l => (luz = luz || l.isLight)); if (!luz) q.visible = false; });

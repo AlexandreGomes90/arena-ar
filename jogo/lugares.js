@@ -1,11 +1,11 @@
 // Locais de combate do modo sem câmera, som de ambiente e marcas de tiro
 import * as T from 'three';
-import {createPlaces} from '../cenario.js?v=23';
-import {$, V, rnd} from './base.js?v=23';
-import {E} from './estado.js?v=23';
-import {R, scene, sun, L, B} from './cena.js?v=23';
-import {ac} from './som.js?v=23';
-import {part, puff} from './efeitos.js?v=23';
+import {createPlaces} from '../cenario.js?v=24';
+import {$, V, rnd} from './base.js?v=24';
+import {E} from './estado.js?v=24';
+import {R, scene, sun, L, B} from './cena.js?v=24';
+import {ac} from './som.js?v=24';
+import {part, puff} from './efeitos.js?v=24';
 
 // Locais de combate do modo sem câmera
 export const LUG = {galpao: 'Galpão', rua: 'Rua de néon', garagem: 'Garagem'},
@@ -111,7 +111,7 @@ for (let i = 0; i < 28; i++) {
     }),
   );
   m.visible = false;
-  m.renderOrder = 2;
+  m.renderOrder = -0.4;
   scene.add(m);
   furos.push(m);
 }
@@ -128,7 +128,7 @@ export const casca = (o, q) => {
   return t;
 };
 // real: na câmera, a superfície já vem medida, com o lado e a claridade dela
-export function furo(p, q, real) {
+export function furo(p, q, real, lascas = 4) {
   const e = 0.012,
     n = V();
   if (real) n.copy(real.n);
@@ -180,5 +180,18 @@ export function furo(p, q, real) {
       0.1,
       0.4 + Math.random() * 0.35,
       {sprite: 1, map: puff, g: 0.4, grow: 2.4, op: 0.45},
+    );
+  // Lascas que saltam da parede e caem
+  for (let i = 0; i < lascas; i++)
+    part(
+      p.clone().addScaledVector(n, 0.03),
+      n
+        .clone()
+        .multiplyScalar(0.8 + Math.random() * 1.4)
+        .add(rnd(1.6))
+        .add(V(0, 0.7, 0)),
+      new T.Color(0.3 * k, 0.27 * k, 0.23 * k),
+      0.007 + Math.random() * 0.012,
+      0.4 + Math.random() * 0.3,
     );
 }

@@ -1,17 +1,17 @@
 // Granadas, mina e isca
 import * as T from 'three';
-import {V, clamp, eye, rnd} from './base.js?v=23';
-import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=23';
-import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=23';
-import {scene, cam, mat, add, L, B} from './cena.js?v=23';
-import {M, fp} from './carga.js?v=23';
-import {tone, toca, panTo} from './som.js?v=23';
-import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=23';
-import {say} from './interface.js?v=23';
-import {line, part, glowT, blast, stepParts, puff} from './efeitos.js?v=23';
-import {muzzle, kit, ghostM} from './modelos.js?v=23';
-import {send, tell} from './rede.js?v=23';
-import {hurtBot, hurtMe} from './dano.js?v=23';
+import {V, clamp, eye, rnd} from './base.js?v=24';
+import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=24';
+import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=24';
+import {scene, cam, mat, add, L, B} from './cena.js?v=24';
+import {M, fp} from './carga.js?v=24';
+import {tone, toca, panTo} from './som.js?v=24';
+import {rayBox, clear, inSmoke, sees, push, RAD, FAR, firm, fly} from './colisao.js?v=24';
+import {say} from './interface.js?v=24';
+import {line, part, glowT, blast, stepParts, nevoaT} from './efeitos.js?v=24';
+import {muzzle, kit, ghostM} from './modelos.js?v=24';
+import {send, tell} from './rede.js?v=24';
+import {hurtBot, hurtMe} from './dano.js?v=24';
 
 export const inf = () => C.infinito && !E.car.on && !E.turma;
 export function boom(q, dano, raio, src) {
@@ -67,6 +67,20 @@ function flash(p) {
     }
   }
 }
+// A fumaça recebe a luz do lugar: sem isso, ela brilhava no escuro
+const luzF = new T.Color();
+function pinta(s) {
+  if (E.mode === 'sala' && E.lugar && !E.duel) {
+    const [r, g, b] = E.lugar.light(s.p.x, s.p.z),
+      f = v => clamp(0.1 + (v / (0.35 + v)) * 0.8, 0.1, 0.85);
+    luzF.setRGB(f(r), f(g), f(b));
+  } else if (E.mode === 'ar' && liga.luzCamera) {
+    const l = liga.luzCamera();
+    luzF.copy(l.c).multiplyScalar(clamp(0.12 + l.m * 1.1, 0.15, 0.85));
+  }
+  else luzF.setScalar(0.75);
+  for (const c of s.g.children) c.material.color.copy(luzF).multiplyScalar(c.tom);
+}
 export function smoke(q) {
   tone(2600, 500, 1.4, '', 0.16, panTo(q), true);
   const p = V(q.x, Math.max(q.y, C.fuRaio * 0.62), q.z),
@@ -75,11 +89,10 @@ export function smoke(q) {
   for (let i = 0; i < 30; i++) {
     const m = new T.Sprite(
       new T.SpriteMaterial({
-        map: puff,
-        color: new T.Color().setHSL(0.48, 0.12, 0.66 + Math.random() * 0.2),
+        map: nevoaT[i % 3],
         transparent: true,
         depthWrite: false,
-        rotation: Math.random() * 6,
+        rotation: Math.random() - 0.5,
       }),
     );
     const y = 1 - (2 * (i + 0.5)) / 30,
@@ -87,11 +100,13 @@ export function smoke(q) {
       r = Math.sqrt(1 - y * y),
       k = 0.35 + (0.38 * ((i * 7) % 10)) / 10;
     m.position.set(Math.cos(a) * r * k, y * k * 0.8, Math.sin(a) * r * k);
-    m.scale.setScalar(1.15);
+    m.scale.setScalar(1 + ((i * 3) % 7) * 0.05);
+    m.tom = 0.62 + (y * 0.5 + 0.5) * 0.38 + (Math.random() - 0.5) * 0.12; // mais clara em cima
     g.add(m);
   }
   scene.add(g);
   const n = {p, g, t: C.fuDur, max: C.fuDur, R: C.fuRaio, r: 0.1};
+  pinta(n);
   smokes.push(n);
   return n;
 }
@@ -508,9 +523,10 @@ export function stepThings(dt) {
       f = clamp(s.t / 1.2, 0, 1);
     s.r = s.R * a * (f > 0.4 ? 1 : f / 0.4);
     s.g.scale.setScalar(s.R * (0.15 + 0.85 * a));
+    if (E.mode === 'ar') pinta(s); // a luz da câmera muda durante a partida
     s.g.children.forEach((c, j) => {
-      c.material.opacity = 0.85 * f;
-      c.material.rotation += dt * (j % 2 ? 0.12 : -0.12);
+      c.material.opacity = 0.95 * f;
+      c.material.rotation += Math.cos(s.t * 0.5 + j) * 0.18 * dt; // balança, sem virar: a luz continua em cima
     });
     if (s.t <= 0) {
       scene.remove(s.g);

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {makeArms, VIEW, ADD} from './fp.js?v=23';
+import {makeArms, VIEW, ADD} from './fp.js?v=24';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro
@@ -283,7 +283,7 @@ export function soldierKit(gltf, fp) {
     );
     sh.rotation.x = -Math.PI / 2;
     sh.position.y = 0.012;
-    sh.renderOrder = 2;
+    sh.renderOrder = -0.3;
     sh.scale.set(1.05 * k, 0.85 * k, 1);
     sh.visible = !ghost;
     g.add(sh);

@@ -14,7 +14,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
 | `medida.js` | Modo câmera: escala em metros, comparando o sensor de movimento com o rastreio |
 | `nuvem.js` | Modo câmera: memória dos pontos lidos. Esquece erro de leitura e gente que passou; acha o chão |
-| `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva |
+| `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva e o clarão do tiro nas paredes |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
 | `ferramentas/equilibrio/` | Mede a dificuldade: joga cada missão centenas de vezes com um jogador mediano simulado |
@@ -28,7 +28,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `olho/` | Um contra um: acha a pessoa e o celular na imagem (`olho.js`, modelos e motor) |
 | `testes/` | Testes automáticos: missões, câmera falsa, um contra um, reconhecimento, em grupo, progresso e telas |
 | `.claude/agents/` | Equipe: pesquisador, construtor e juiz |
-| `docs/` | Passos por fase e ideias guardadas |
+| `docs/` | Passos por fase, ideias guardadas e `tecnicas-visuais.md` (ler antes de mexer no visual) |
 
 `window.arena` expõe o jogo para teste. Use `arena.step(1/40)` em laço para simular sem depender da velocidade da máquina.
 
@@ -47,7 +47,7 @@ Regras:
 - Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
-- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 23`.
+- Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 24`.
 
 ## Regras
 

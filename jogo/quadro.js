@@ -1,28 +1,29 @@
 // O que acontece a cada quadro
-import {$, V, clamp, eye, chest} from './base.js?v=23';
-import {E, P, things, bots, xr, liga} from './estado.js?v=23';
-import {C, ARM, TIPO, mags, paiol, enche, refill} from './ajustes.js?v=23';
-import {R, scene, cam, proj} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {tone, toca} from './som.js?v=23';
-import {clear, inSmoke, push} from './colisao.js?v=23';
-import {say, last, put, paused} from './interface.js?v=23';
-import {gun, views, held} from './modelos.js?v=23';
-import {furos} from './lugares.js?v=23';
-import {net} from './rede.js?v=23';
-import {olho, glance, boxHit} from './reconhecimento.js?v=23';
-import {shoot, naFaixa} from './armas.js?v=23';
-import {olhaPessoas} from './pessoas.js?v=23';
-import {campo, luz, readEnv} from './ambiente.js?v=23';
-import {inf, preview, stepThings} from './granadas.js?v=23';
-import {guarda, mede} from './aquece.js?v=23';
-import {stepItens, hudItens, campoItens} from './itens.js?v=23';
-import {ponto, stepPonto} from './ponto.js?v=23';
-import {stepBots, lz} from './inimigos.js?v=23';
-import {lensFx, pose, ritmo} from './camera.js?v=23';
-import {netTick} from './duelo.js?v=23';
-import {home} from './fluxo.js?v=23';
-import {preparo, sozinho} from './calibracao.js?v=23';
+import {stepClarao} from '../cenario.js?v=24';
+import {$, V, clamp, eye, chest} from './base.js?v=24';
+import {E, P, things, bots, xr, liga} from './estado.js?v=24';
+import {C, ARM, TIPO, mags, paiol, enche, refill} from './ajustes.js?v=24';
+import {R, scene, cam, proj} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {tone, toca} from './som.js?v=24';
+import {clear, inSmoke, push} from './colisao.js?v=24';
+import {say, last, put, paused} from './interface.js?v=24';
+import {gun, views, held} from './modelos.js?v=24';
+import {furos} from './lugares.js?v=24';
+import {net} from './rede.js?v=24';
+import {olho, glance, boxHit} from './reconhecimento.js?v=24';
+import {shoot, naFaixa} from './armas.js?v=24';
+import {olhaPessoas} from './pessoas.js?v=24';
+import {campo, luz, readEnv} from './ambiente.js?v=24';
+import {inf, preview, stepThings} from './granadas.js?v=24';
+import {guarda, mede} from './aquece.js?v=24';
+import {stepItens, hudItens, campoItens} from './itens.js?v=24';
+import {ponto, stepPonto} from './ponto.js?v=24';
+import {stepBots, lz} from './inimigos.js?v=24';
+import {lensFx, pose, ritmo} from './camera.js?v=24';
+import {netTick} from './duelo.js?v=24';
+import {home} from './fluxo.js?v=24';
+import {preparo, sozinho} from './calibracao.js?v=24';
 
 export function step(dt) {
   E.time += dt;
@@ -229,6 +230,7 @@ export function hud(dt) {
   }
 }
 export function draw(dt) {
+  stepClarao(dt);
   if (E.mode === 'sala' && E.lugar && !E.duel) {
     E.lugar.step(dt, P.p);
     const c = E.lugar.light(P.p.x, P.p.z),

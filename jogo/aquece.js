@@ -1,19 +1,19 @@
 // Prepara tudo o que a placa de vídeo vai precisar antes da partida, e mede o desempenho
 import * as T from 'three';
-import {$, V} from './base.js?v=23';
-import {E, P, xr, bots, fx} from './estado.js?v=23';
-import {C, G} from './ajustes.js?v=23';
-import {R, scene, cam, sun, room} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {glowT, fireT, smokeT, puff, line, tracer, part, parts} from './efeitos.js?v=23';
-import {kit, ghostM} from './modelos.js?v=23';
-import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=23';
-import {cartoes} from './pessoas.js?v=23';
-import {furos, locais} from './lugares.js?v=23';
-import {nadeBody} from './granadas.js?v=23';
-import {ITEM, corpo} from './itens.js?v=23';
-import {antena} from './ponto.js?v=23';
-import {ritmo, NITIDEZ} from './camera.js?v=23';
+import {$, V} from './base.js?v=24';
+import {E, P, xr, bots, fx} from './estado.js?v=24';
+import {C, G} from './ajustes.js?v=24';
+import {R, scene, cam, sun, room} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {glowT, fireT, smokeT, nevoaT, puff, line, tracer, part, parts} from './efeitos.js?v=24';
+import {kit, ghostM} from './modelos.js?v=24';
+import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=24';
+import {cartoes} from './pessoas.js?v=24';
+import {furos, locais} from './lugares.js?v=24';
+import {nadeBody} from './granadas.js?v=24';
+import {ITEM, corpo} from './itens.js?v=24';
+import {antena} from './ponto.js?v=24';
+import {ritmo, NITIDEZ} from './camera.js?v=24';
 
 // O three.js apaga o programa gráfico quando o último material que o usava é destruído, e o próximo tiro compila tudo de novo.
 // No iPhone isso trava a imagem a cada rajada. Contar um uso a mais em cada programa impede que ele seja apagado
@@ -38,7 +38,7 @@ function amostras() {
   line(a, V(0, 1, -4), 0xffffff);
   tracer(a, V(0, 1, -6));
   part(a, V(), 0xffffff, 0.05, 1);
-  for (const map of [glowT, ...fireT, ...smokeT, puff]) {
+  for (const map of [glowT, ...fireT, ...smokeT, ...nevoaT, puff]) {
     part(a, V(), 0xffffff, 0.05, 1, {sprite: 1, map});
     part(a, V(), 0xffffff, 0.05, 1, {sprite: 1, map, add: 1});
   }

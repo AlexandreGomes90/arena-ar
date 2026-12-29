@@ -1,12 +1,12 @@
 // Arma na mão e miniaturas
 import * as T from 'three';
-import {soldierKit} from '../fp/soldado.js?v=23';
-import {$} from './base.js?v=23';
-import {ARM, armas} from './ajustes.js?v=23';
-import {R, scene, cam} from './cena.js?v=23';
-import {M, sold, fp} from './carga.js?v=23';
-import {wheel} from './interface.js?v=23';
-import {puff} from './efeitos.js?v=23';
+import {soldierKit} from '../fp/soldado.js?v=24';
+import {$} from './base.js?v=24';
+import {ARM, armas} from './ajustes.js?v=24';
+import {R, scene, cam} from './cena.js?v=24';
+import {M, sold, fp} from './carga.js?v=24';
+import {wheel} from './interface.js?v=24';
+import {puff} from './efeitos.js?v=24';
 
 export const gun = new T.Group();
 cam.add(gun);

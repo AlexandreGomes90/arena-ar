@@ -1,12 +1,13 @@
 // Faíscas, fogo, fumaça, rastro de tiro e tremor
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=23';
-import {V, clamp, rnd} from './base.js?v=23';
-import {P, fx, E} from './estado.js?v=23';
-import {ARM} from './ajustes.js?v=23';
-import {scene} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {tone, toca} from './som.js?v=23';
+import {ADD} from '../fp/fp.js?v=24';
+import {clarao} from '../cenario.js?v=24';
+import {V, clamp, rnd} from './base.js?v=24';
+import {P, fx, E} from './estado.js?v=24';
+import {ARM} from './ajustes.js?v=24';
+import {scene} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {tone, toca} from './som.js?v=24';
 
 export function line(a, b, c, life = 0.09, rad = 0.008) {
   const l = new T.Mesh(
@@ -88,7 +89,7 @@ const blob = (n, k, f) => {
       x = n / 2 + Math.cos(a) * d,
       y = n / 2 + Math.sin(a) * d,
       w = g.createRadialGradient(x, y, 0, x, y, R);
-    f(w, q);
+    f(w, q, y / n);
     g.fillStyle = w;
     g.fillRect(0, 0, n, n);
   }
@@ -103,6 +104,15 @@ export const glowT = blob(64, 1, w => {}),
       w.addColorStop(0, `hsla(${h},100%,${48 + q * 30}%,.5)`);
       w.addColorStop(0.5, `hsla(${h - 8},100%,${38 + q * 14}%,.22)`);
       w.addColorStop(1, 'hsla(10,100%,30%,0)');
+    }),
+  ),
+  // Névoa clara da granada de fumaça: volutas com luz em cima e sombra embaixo
+  nevoaT = [0, 1, 2].map(() =>
+    blob(192, 110, (w, q, y) => {
+      const l = 150 + (1 - y) * 95 + Math.random() * 34 - 22;
+      w.addColorStop(0, `rgba(${l | 0},${l | 0},${l | 0},.36)`);
+      w.addColorStop(0.55, `rgba(${l | 0},${l | 0},${l | 0},.17)`);
+      w.addColorStop(1, `rgba(${l | 0},${l | 0},${l | 0},0)`);
     }),
   ),
   smokeT = [0, 1].map(() =>
@@ -131,6 +141,7 @@ export function blast(p, R) {
   const near = clamp(1.6 - p.distanceTo(P.p) / 6, 0.15, 1);
   jolt(near);
   fp.flashLight(5 * near);
+  clarao(1, V(p.x, p.y + 0.4, p.z), 26, 0.16);
   part(p, V(), 0xffffff, R * 2.6, 0.1, {sprite: 1, add: 1, map: glowT, g: 0});
   part(p, V(), 0xffb070, R * 1.5, 0.22, {sprite: 1, add: 1, map: glowT, g: 0, grow: 0.5});
   for (let i = 0; i < 9; i++)
