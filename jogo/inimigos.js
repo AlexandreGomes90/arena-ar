@@ -1,22 +1,23 @@
 // Chegada, movimento e tiro dos inimigos
 import * as T from 'three';
-import {ADD} from '../fp/fp.js?v=23';
-import {PERTO} from '../campo.js?v=23';
-import {$, V, clamp, eye, rnd} from './base.js?v=23';
-import {E, P, things, bots, xr, liga} from './estado.js?v=23';
-import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=23';
-import {scene, cam, proj, B} from './cena.js?v=23';
-import {tone, panTo, toca} from './som.js?v=23';
-import {clear, sees, push} from './colisao.js?v=23';
-import {say} from './interface.js?v=23';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=23';
-import {kit} from './modelos.js?v=23';
-import {M} from './carga.js?v=23';
-import {stepFoe} from './reconhecimento.js?v=23';
-import {boom, nadeBody} from './granadas.js?v=23';
-import {hurtMe, hurtBot} from './dano.js?v=23';
-import {aviso, luz, campo, corB} from './ambiente.js?v=23';
-import {ponto, alvoPonto, ferePonto} from './ponto.js?v=23';
+import {clarao} from '../cenario.js?v=24';
+import {ADD} from '../fp/fp.js?v=24';
+import {PERTO} from '../campo.js?v=24';
+import {$, V, clamp, eye, rnd} from './base.js?v=24';
+import {E, P, things, bots, xr, liga} from './estado.js?v=24';
+import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=24';
+import {scene, cam, proj, B} from './cena.js?v=24';
+import {tone, panTo, toca} from './som.js?v=24';
+import {clear, sees, push} from './colisao.js?v=24';
+import {say} from './interface.js?v=24';
+import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=24';
+import {kit} from './modelos.js?v=24';
+import {M} from './carga.js?v=24';
+import {stepFoe} from './reconhecimento.js?v=24';
+import {boom, nadeBody} from './granadas.js?v=24';
+import {hurtMe, hurtBot} from './dano.js?v=24';
+import {aviso, luz, campo, corB} from './ambiente.js?v=24';
+import {ponto, alvoPonto, ferePonto} from './ponto.js?v=24';
 
 for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   const t = TIPO[tipo],
@@ -288,6 +289,7 @@ function enemyShot(b, t, D, sure, noPonto) {
     hit = Math.random() < p,
     e = (noPonto || P.p).clone();
   b.g.fire();
+  clarao(1, m, 5);
   if (!hit)
     e.add(
       V(

@@ -1,14 +1,14 @@
 // Itens de campo da carreira: kit de vida, colete e munição. Pega apontando a câmera por 1 segundo, sem andar
 import * as T from 'three';
-import {$, V, clamp} from './base.js?v=23';
-import {E, P, xr, liga} from './estado.js?v=23';
-import {G, ARM, mags, paiol, enche} from './ajustes.js?v=23';
-import {scene, B, L} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {tone, toca, panTo} from './som.js?v=23';
-import {clear} from './colisao.js?v=23';
-import {say} from './interface.js?v=23';
-import {campo} from './ambiente.js?v=23';
+import {$, V, clamp} from './base.js?v=24';
+import {E, P, xr, liga} from './estado.js?v=24';
+import {G, ARM, mags, paiol, enche} from './ajustes.js?v=24';
+import {scene, B, L} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {tone, toca, panTo} from './som.js?v=24';
+import {clear} from './colisao.js?v=24';
+import {say} from './interface.js?v=24';
+import {campo} from './ambiente.js?v=24';
 
 export const ITEM = {
   kit: {n: 'Kit de vida', cor: 0x4fd07a, d: '+40 de vida', i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},

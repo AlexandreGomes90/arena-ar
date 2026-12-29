@@ -1,25 +1,25 @@
 // Começar, trocar de modo e sair
 import * as T from 'three';
-import {createCareer} from '../carreira.js?v=23';
-import {$} from './base.js?v=23';
-import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=23';
-import {C, ARM, mags, paiol, refill} from './ajustes.js?v=23';
-import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=23';
-import {tone} from './som.js?v=23';
-import {say, stow, menus} from './interface.js?v=23';
-import {parts} from './efeitos.js?v=23';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=23';
-import {net} from './rede.js?v=23';
-import {pick} from './armas.js?v=23';
-import {aviso, campo, semMoveis} from './ambiente.js?v=23';
-import {limpaItens, campoItens, poe} from './itens.js?v=23';
-import {ponto, poePonto, tiraPonto} from './ponto.js?v=23';
-import {rest, call, sai, despe, ai} from './inimigos.js?v=23';
-import {size, stopXR} from './camera.js?v=23';
-import {limpaPessoas} from './pessoas.js?v=23';
-import {aquece, termina, pronto} from './aquece.js?v=23';
-import {save} from './painel.js?v=23';
-import {spawn} from './duelo.js?v=23';
+import {createCareer} from '../carreira.js?v=24';
+import {$} from './base.js?v=24';
+import {E, smokes, P, things, fx, xr, liga} from './estado.js?v=24';
+import {C, ARM, mags, paiol, refill} from './ajustes.js?v=24';
+import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js?v=24';
+import {tone} from './som.js?v=24';
+import {say, stow, menus} from './interface.js?v=24';
+import {parts} from './efeitos.js?v=24';
+import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=24';
+import {net} from './rede.js?v=24';
+import {pick} from './armas.js?v=24';
+import {aviso, campo, semMoveis} from './ambiente.js?v=24';
+import {limpaItens, campoItens, poe} from './itens.js?v=24';
+import {ponto, poePonto, tiraPonto} from './ponto.js?v=24';
+import {rest, call, sai, despe, ai} from './inimigos.js?v=24';
+import {size, stopXR} from './camera.js?v=24';
+import {limpaPessoas} from './pessoas.js?v=24';
+import {aquece, termina, pronto} from './aquece.js?v=24';
+import {save} from './painel.js?v=24';
+import {spawn} from './duelo.js?v=24';
 
 export const home = () => {
   if (E.duel && E.mode === 'sala') {

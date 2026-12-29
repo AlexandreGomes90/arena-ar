@@ -1,14 +1,14 @@
 // O ponto que o jogador protege: fica no chão, perto dele, e os inimigos tentam destruir. Ninguém precisa andar até ele
 import * as T from 'three';
-import {V, clamp} from './base.js?v=23';
-import {E, P, xr, liga} from './estado.js?v=23';
-import {scene, B, L} from './cena.js?v=23';
-import {tone, toca, panTo} from './som.js?v=23';
-import {clear} from './colisao.js?v=23';
-import {say} from './interface.js?v=23';
-import {spark, smokeT, part} from './efeitos.js?v=23';
-import {campo} from './ambiente.js?v=23';
-import './itens.js?v=23'; // antes: os dois acompanham a mudança de escala
+import {V, clamp} from './base.js?v=24';
+import {E, P, xr, liga} from './estado.js?v=24';
+import {scene, B, L} from './cena.js?v=24';
+import {tone, toca, panTo} from './som.js?v=24';
+import {clear} from './colisao.js?v=24';
+import {say} from './interface.js?v=24';
+import {spark, smokeT, part} from './efeitos.js?v=24';
+import {campo} from './ambiente.js?v=24';
+import './itens.js?v=24'; // antes: os dois acompanham a mudança de escala
 
 const ALTO = 0.62, // onde os inimigos miram
   VERDE = new T.Color(0x57e0c8),

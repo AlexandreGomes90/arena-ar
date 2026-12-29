@@ -30,7 +30,24 @@ const maps = `
   vec4 lmT = texture2D( lightMap, vLightMapUv ); vec3 lmD = texture2D( tDir, vLightMapUv ).xyz * 2.0 - 1.0; vec3 lmV = normalize( ( viewMatrix * vec4( lmD, 0.0 ) ).xyz );
   float lmF = clamp( ( dot( normal, lmV ) + .3 ) / ( max( dot( nonPerturbedNormal, lmV ), 0.0 ) + .3 ), .25, 1.9 );
   irradiance += lmT.rgb * lightMapIntensity * lmF; float lmL = dot( lmT.rgb, vec3( .3, .59, .11 ) ) * lightMapIntensity / PI;
-  radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * clamp( lmL * uEsp, 0.0, 1.0 );`;
+  radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * clamp( lmL * uEsp, 0.0, 1.0 );
+  for ( int i = 0; i < 2; i ++ ) { vec3 cd = ( viewMatrix * vec4( uCla[ i ].xyz, 1.0 ) ).xyz + vViewPosition; float cq = dot( cd, cd );
+    irradiance += vec3( 1.0, .62, .3 ) * uCla[ i ].w * ( max( dot( normal, cd ) * inversesqrt( cq ), 0.0 ) + .12 ) / ( cq + .5 ); }`;
+// Clarão de tiro e de explosão nas paredes: duas luzes de mentira no próprio desenho da parede, sem luz nova na cena.
+// Lugar 0: arma do jogador. Lugar 1: inimigos e explosões. Quem pede menos movimento no aparelho não recebe o piscar
+const uCla = {value: [new T.Vector4(0, 0, 0, 0), new T.Vector4(0, 0, 0, 0)]},
+  apaga = [0, 0],
+  calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export function clarao(i, p, forca, dura = 0.05) {
+  const c = uCla.value[i];
+  if (calmo || forca < c.w) return;
+  c.set(p.x, p.y, p.z, forca);
+  apaga[i] = 1 / dura;
+}
+export const forcaClarao = i => uCla.value[i].w;
+export function stepClarao(dt) {
+  uCla.value.forEach((c, i) => (c.w = c.w < 0.05 ? 0 : c.w * Math.exp(-dt * apaga[i])));
+}
 export function createPlaces(R, quality) {
   const L = new T.TextureLoader(),
     cache = {},
@@ -46,13 +63,13 @@ export function createPlaces(R, quality) {
     }));
   async function load(nome) {
     const [buf, luz, dir, sinais] = await Promise.all([
-      fetch(url(nome + '.bin?v=23')).then(r => {
+      fetch(url(nome + '.bin?v=24')).then(r => {
         if (!r.ok) throw Error('local ' + nome);
         return r.arrayBuffer();
       }),
-      L.loadAsync(url(nome + '-luz.jpg?v=23')),
-      L.loadAsync(url(nome + '-dir.jpg?v=23')),
-      tex('sinais.png?v=23', true, false),
+      L.loadAsync(url(nome + '-luz.jpg?v=24')),
+      L.loadAsync(url(nome + '-dir.jpg?v=24')),
+      tex('sinais.png?v=24', true, false),
     ]);
     const n = new Uint32Array(buf, 0, 1)[0],
       h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))),
@@ -81,7 +98,7 @@ export function createPlaces(R, quality) {
       if (q.m === 'luz') m = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.5, 1.5, 1.5)});
       else if (q.m === 'neon')
         m = new T.MeshBasicMaterial({
-          map: await tex('neon.jpg?v=23', true, false),
+          map: await tex('neon.jpg?v=24', true, false),
           blending: T.AdditiveBlending,
           transparent: true,
           depthWrite: false,
@@ -121,6 +138,7 @@ export function createPlaces(R, quality) {
         m.onBeforeCompile = sh => {
           sh.uniforms.tDir = {value: dir};
           sh.uniforms.uEsp = uEsp;
+          sh.uniforms.uCla = uCla;
           let f = sh.fragmentShader
             .replace('#include <lights_fragment_begin>', noLights)
             .replace(
@@ -130,15 +148,16 @@ export function createPlaces(R, quality) {
                 '\n#endif',
             );
           if (!nm) f = f.replace(maps, maps.replace('dot( nonPerturbedNormal, lmV )', 'dot( normal, lmV )'));
-          sh.fragmentShader = 'uniform sampler2D tDir; uniform float uEsp;\n' + f;
+          sh.fragmentShader = 'uniform sampler2D tDir; uniform float uEsp; uniform vec4 uCla[ 2 ];\n' + f;
         };
         m.customProgramCacheKey = () => 'local' + (nm ? 1 : 0) + q.m.startsWith('fach');
       }
       const o = new T.Mesh(geo, m);
       o.matrixAutoUpdate = false;
       o.grupo = q.m;
-      if (q.m === 'sinais') o.renderOrder = 1;
-      if (q.m === 'neon') o.renderOrder = 4;
+      // Pintura do chão, marca de tiro e sombra vêm antes de tudo o que é solto no ar: com número maior, apareciam por cima da fumaça
+      if (q.m === 'sinais') o.renderOrder = -0.5;
+      if (q.m === 'neon') o.renderOrder = -0.2;
       gls.add(o);
     }
     // Reflexo do próprio lugar nas superfícies
@@ -172,7 +191,7 @@ export function createPlaces(R, quality) {
         if (['asfalto', 'pedra', 'pisog'].includes(o.grupo)) {
           const m = o.material;
           m.transparent = true;
-          o.renderOrder = 0;
+          o.renderOrder = -0.6;
           const k = h.espelho,
             oc = m.onBeforeCompile;
           m.onBeforeCompile = sh => {

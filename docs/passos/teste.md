@@ -1,6 +1,6 @@
 # Próximo teste no celular
 
-Versões em avaliação: 14 a 23. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
+Versões em avaliação: 14 a 24. No ar: 21, desde 24/12/2026. Se reprovar, voltar para a 20 (`8850760`).
 
 ## Versão 14: chegada conforme o ambiente
 - [ ] Área aberta: aparecem inimigos perto e também longe.
@@ -102,3 +102,11 @@ Teste de 24/12 na 20, um contra um à noite, com mais duas crianças ao lado do 
 - [ ] Proteja o ponto, com a câmera: a antena fica no chão de verdade, perto de você, e dá para notar quem atira nela.
 - [ ] Dupla de elite: dá para entender quem ataca e quem se protege. Em lugar pequeno, eles se revezam.
 - [ ] Quanto tempo durou cada missão? A meta é de 2 a 4 minutos.
+
+## Versão 24: fumaça, clarão e lascas
+- [ ] Granada de fumaça na Rua de néon e na Garagem: ela tem volume, a cor do lugar e não brilha no escuro.
+- [ ] Nada aparece através da fumaça: nem inimigo, nem faixa do chão, nem letreiro.
+- [ ] Com câmera, de dia e à noite: a claridade da fumaça combina com o cômodo.
+- [ ] Atirar perto de uma parede no escuro: ela acende e apaga junto com o tiro. Diga se incomoda na rajada de SMG.
+- [ ] Tiro na parede solta lascas. Rajada de escopeta não trava.
+- [ ] Print do medidor (`#medir`) com fumaça na tela.

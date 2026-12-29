@@ -1,14 +1,14 @@
 // Modo câmera: lê a luz e o espaço em volta
 import * as T from 'three';
-import {createField, BAIXO} from '../campo.js?v=23';
-import {limpa, esquece, chaoLido, chaoFundo, cerca, mesaPerto} from '../nuvem.js?v=23';
-import {createFita} from '../medida.js?v=23';
-import {$, V, clamp} from './base.js?v=23';
-import {E, P, xr, bots, things, liga} from './estado.js?v=23';
-import {C} from './ajustes.js?v=23';
-import {scene, cam, L, B, lineM} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {say} from './interface.js?v=23';
+import {createField, BAIXO} from '../campo.js?v=24';
+import {limpa, esquece, chaoLido, chaoFundo, cerca, mesaPerto} from '../nuvem.js?v=24';
+import {createFita} from '../medida.js?v=24';
+import {$, V, clamp} from './base.js?v=24';
+import {E, P, xr, bots, things, liga} from './estado.js?v=24';
+import {C} from './ajustes.js?v=24';
+import {scene, cam, L, B, lineM} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {say} from './interface.js?v=24';
 
 export const aviso = () => {
   if (E.time - (aviso.t ?? -9) < 6) return;
@@ -93,6 +93,7 @@ export const luz = {
     return clamp(0.16 + Math.pow(l, 1.1) * 2.6, 0.3, 1.6);
   },
 };
+liga.luzCamera = () => luz;
 export const campo = Object.assign(createField(), {base: [0, 0]}), // base: onde a pessoa estava ao começar
   corB = new T.Color();
 // Leitura automática: os pontos que o rastreio enxerga viram uma grade de obstáculos

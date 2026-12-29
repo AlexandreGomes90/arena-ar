@@ -262,7 +262,7 @@ test('Capítulo 2: ponto, dupla e caixa não preparam nada novo no meio da parti
   await p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma));
   for (const sel of [3, 4, 5]) {
     const r = await p.evaluate(async sel => {
-      const A = arena, c = A.car, {R} = await import('/jogo/cena.js?v=23'), P = A.P; c.sel = sel; c.S.nivel = 0; await A.vai(c.local()); A.setMode('sala'); // já começa a missão e prepara a placa de vídeo
+      const A = arena, c = A.car, {R} = await import('/jogo/cena.js?v=24'), P = A.P; c.sel = sel; c.S.nivel = 0; await A.vai(c.local()); A.setMode('sala'); // já começa a missão e prepara a placa de vídeo
       const t0 = Date.now(); while (A.falta() && Date.now() - t0 < 120000) { A.draw(.025); await new Promise(r => setTimeout(r, 10)); }
       const antes = R.info.programs.length; let nomes = new Set(R.info.programs.map(q => q.cacheKey)), novos = 0;
       for (let i = 0; i < 40 * 45 && !c.fim; i++) { P.hp = 100; P.deaths = 0; A.step(1 / 40); if (i % 200 === 199) { const b = A.ai.find(b => !b.off && !b.dead); if (b) A.hurtBot(b, b.max * .6, 'tiro'); } if (i % 6 === 0) { const b = A.ai.find(b => !b.off); if (b) { P.yaw = Math.atan2(P.p.x - b.p.x, P.p.z - b.p.z); } A.draw(.15); } }

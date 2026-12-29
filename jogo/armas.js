@@ -1,19 +1,20 @@
 // Trocar, recarregar e atirar
 import * as T from 'three';
-import {$, V} from './base.js?v=23';
-import {E, P, things, bots, xr, liga} from './estado.js?v=23';
-import {ARM, PARTE, mags, paiol, enche} from './ajustes.js?v=23';
-import {scene, cam, mat} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {tone, toca} from './som.js?v=23';
-import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=23';
-import {say, stow} from './interface.js?v=23';
-import {line, bang, spark, jolt} from './efeitos.js?v=23';
-import {gun, views, muzzle, thumbs} from './modelos.js?v=23';
-import {casca, furo} from './lugares.js?v=23';
-import {send, tell} from './rede.js?v=23';
-import {boxHit} from './reconhecimento.js?v=23';
-import {hurtBot} from './dano.js?v=23';
+import {clarao} from '../cenario.js?v=24';
+import {$, V} from './base.js?v=24';
+import {E, P, things, bots, xr, liga} from './estado.js?v=24';
+import {ARM, PARTE, mags, paiol, enche} from './ajustes.js?v=24';
+import {scene, cam, mat} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {tone, toca} from './som.js?v=24';
+import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=24';
+import {say, stow} from './interface.js?v=24';
+import {line, bang, spark, jolt} from './efeitos.js?v=24';
+import {gun, views, muzzle, thumbs} from './modelos.js?v=24';
+import {casca, furo} from './lugares.js?v=24';
+import {send, tell} from './rede.js?v=24';
+import {boxHit} from './reconhecimento.js?v=24';
+import {hurtBot} from './dano.js?v=24';
 
 export function pick(i) {
   if (E.duel && ARM[i].gl) i = 2;
@@ -109,6 +110,7 @@ export function shoot() {
     o = P.p.clone(),
     from = muzzleAt();
   fp.fire();
+  clarao(0, from, w.d > 50 || w.p > 1 || w.gl ? 9 : 5);
   jolt(w.d > 50 || w.p > 1 || w.gl ? 0.3 : 0.09);
   bang(E.cur, 1, 0);
   if (E.cur === 3) toca('bomba', {vol: 0.4, atraso: 0.26});
@@ -223,7 +225,7 @@ export function shoot() {
     if (!who) {
       if (far < ALC) {
         spark(end, 4, 0xffd9a0);
-        if (E.lugar && E.mode === 'sala') furo(end, q);
+        if (E.lugar && E.mode === 'sala') furo(end, q, null, bateu ? 1 : 4);
         if (!bateu) toca('parede', {vol: 0.4, pan: 0, dist: far, atraso: 0.03});
         bateu = true;
       } else if (xr.on) {
@@ -231,7 +233,7 @@ export function shoot() {
         const s = liga.superficie(o, q);
         if (s) {
           spark(s.p, 4, 0xffd9a0);
-          furo(s.p, q, s);
+          furo(s.p, q, s, bateu ? 1 : 4);
           if (!bateu) toca('parede', {vol: 0.4, dist: s.p.distanceTo(o), atraso: 0.03});
           bateu = true;
         }

@@ -1,13 +1,13 @@
 // Lente, pose, tamanho da tela e rastreio de posição
-import {$, V, clamp} from './base.js?v=23';
-import {E, P, xr, liga} from './estado.js?v=23';
-import {C} from './ajustes.js?v=23';
-import {R, cam} from './cena.js?v=23';
-import {fp} from './carga.js?v=23';
-import {locais} from './lugares.js?v=23';
-import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=23';
-import {ve} from '../nuvem.js?v=23';
-import {luz, regua, fita} from './ambiente.js?v=23';
+import {$, V, clamp} from './base.js?v=24';
+import {E, P, xr, liga} from './estado.js?v=24';
+import {C} from './ajustes.js?v=24';
+import {R, cam} from './cena.js?v=24';
+import {fp} from './carga.js?v=24';
+import {locais} from './lugares.js?v=24';
+import {ori, Q1, QE, QS, QT, ZZ, YY, raw} from './reconhecimento.js?v=24';
+import {ve} from '../nuvem.js?v=24';
+import {luz, regua, fita} from './ambiente.js?v=24';
 
 const step0 = {g: 9.8, e: 0};
 // Passos: energia do balanço do aparelho, para a arma acompanhar quem anda
