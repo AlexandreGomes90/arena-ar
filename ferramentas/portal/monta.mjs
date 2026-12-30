@@ -64,7 +64,8 @@ const index = le('index.html'),
   partida = corta('<div id="view">', '<style>\n#start')
     .split('\n')
     .filter(l => !/id="(cal|tplaca)"/.test(l))
-    .join('\n'),
+    .join('\n')
+    .replace('<div id="stick">', '<div id="teclas" hidden></div>\n  <div id="stick">'),
   virar = corta('<div id="turn"', '<section id="panel"');
 // Código novo, endereço novo: ninguém fica com o arquivo antigo guardado
 const codigo = createHash('sha256').update(readFileSync(path.join(sai, 'jogo.js'))).digest('hex').slice(0, 8);

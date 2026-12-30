@@ -34,7 +34,8 @@ const turn = (dx, dy, e) => {
 function drag(el, on, move, off) {
   const ids = {};
   el.addEventListener('pointerdown', e => {
-    if (!E.run) return;
+    if (!E.run || (E.semCamera && e.button > 0)) return;
+    if (E.mouse && e.pointerType === 'mouse' && el === $('view')) return; // no portal, quem cuida do mouse é portal/mouse.js
     e.preventDefault();
     ids[e.pointerId] = [e.clientX, e.clientY];
     try {
@@ -259,6 +260,7 @@ function cancelAim() {
 const keys = {};
 const kb = () => (E.mv = {x: (keys.d ? 1 : 0) - (keys.a ? 1 : 0), y: (keys.s ? 1 : 0) - (keys.w ? 1 : 0)});
 addEventListener('keydown', e => {
+  if (E.semCamera) return; // no portal, o teclado está em portal/mouse.js
   if (!E.run || paused() || e.repeat) return;
   const k = e.key.toLowerCase();
   if ('wasd'.includes(k)) {
@@ -275,6 +277,7 @@ addEventListener('keydown', e => {
   else if (k === 'q') pick(E.prev2);
 });
 addEventListener('keyup', e => {
+  if (E.semCamera) return;
   const k = e.key.toLowerCase();
   if (keys[k]) {
     keys[k] = 0;

@@ -15,6 +15,7 @@ import {size, ritmo} from '../jogo/tela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
 import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
+import {mouse, prende, preso, pausa, ensina, gira} from './mouse.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
 import {poe, campoItens} from '../jogo/itens.js?v=24';
 import {ponto} from '../jogo/ponto.js?v=24';
@@ -42,11 +43,14 @@ menuLoc();
 modo(true);
 
 let abrindo = false; // dois toques seguidos não podem começar a partida duas vezes
+$('open').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+$('open').setAttribute('aria-label', 'Pausar');
 $('go').onclick = async () => {
   if (abrindo) return;
   abrindo = true;
   try {
     sound(); // direto no toque: o iPhone só libera o som assim
+    const travou = prende(); // o navegador só prende o mouse se o pedido sair do clique
     manterAcesa();
     await vai(alvoLocal());
     setMode('sala');
@@ -56,7 +60,11 @@ $('go').onclick = async () => {
     $('hud').hidden = false;
     E.run = true;
     place();
-    if (!E.car.on) say('Toque na tela para atirar', 2.4);
+    if (E.entrada === 'mouse') {
+      ensina();
+      // Esc durante o carregamento: começa pausado, com o mouse livre
+      if ((await travou) && !preso()) pausa();
+    } else if (!E.car.on) say('Toque na tela para atirar', 2.4);
   } finally {
     abrindo = false;
   }
@@ -79,7 +87,7 @@ window.arena = {
   get cur() {
     return E.cur;
   },
-  vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
 $('ar').hidden = true;

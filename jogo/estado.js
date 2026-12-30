@@ -41,6 +41,8 @@ export const E = {
   foe: null,
   car: null,
   turma: null,
+  entrada: 'toque', // portal: 'mouse' ou 'toque', o último que mexeu
+  mouse: false, // portal: o mouse já ficou preso na tela uma vez
   semCamera: false, // versão do portal: só os locais prontos
 };
 // Ligações: funções de arquivos carregados depois, que os de antes também chamam. Evitam importação em círculo

@@ -8,10 +8,12 @@ import {chromium} from '@playwright/test';
 import {prepara, abre, LIBERADO} from '../../testes/apoio.js';
 
 const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
-  ERRO = +(process.env.ERRO || 0.63), ABAS = +(process.env.ABAS || 2), INICIO = +(process.env.INICIO || 0); // INICIO: outra faixa de sorteios, para conferir com partidas novas
+  MOUSE = !!process.env.MOUSE, GIRO = MOUSE ? 9 : 3.5, REAGE = MOUSE ? 0.3 : 0.45,
+  ERRO = +(process.env.ERRO || (MOUSE ? 0.42 : 0.63)), ABAS = +(process.env.ABAS || 2), INICIO = +(process.env.INICIO || 0); // INICIO: outra faixa de sorteios, para conferir com partidas novas
 // Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada.
 // Tenta a recarga ativa em 60% das recargas, com erro de tempo; reage a 70% das granadas; busca 60% dos itens, quando dá
-function lote({missao, nivel, de, ate, erro}) {
+// MOUSE=1: quem joga no computador vira mais rápido, reage antes e erra menos. É suposição, não medida de gente
+function lote({missao, nivel, de, ate, erro, giro, reage}) {
   const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
   const dentro = (o, d, b) => { let a = 0, z = 1; const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z]; for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < b[i] || O[i] > b[i + 3]) return false; continue; } let p = (b[i] - O[i]) / D[i], q = (b[i + 3] - O[i]) / D[i]; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); } return a < z; };
   return (async () => {
@@ -34,9 +36,9 @@ function lote({missao, nivel, de, ate, erro}) {
             if ((et -= dt) <= 0) { et = .22; e = [G() * erro, G() * erro]; if (m.item) e = [e[0] * .2, e[1] * .2]; }
             const h = Math.hypot(m.v.x, m.v.z), qy = Math.atan2(-m.v.x, -m.v.z) + Math.atan2(e[0], h), qp = Math.atan2(m.v.y + e[1], h);
             let d = (qy - P.yaw) % 6.28319; if (d > Math.PI) d -= 6.28319; if (d < -Math.PI) d += 6.28319;
-            P.yaw += Math.max(-3.5 * dt, Math.min(3.5 * dt, d)); P.pitch += Math.max(-2 * dt, Math.min(2 * dt, qp - P.pitch));
+            P.yaw += Math.max(-giro * dt, Math.min(giro * dt, d)); P.pitch += Math.max(-giro * 0.57 * dt, Math.min(giro * 0.57 * dt, qp - P.pitch));
             A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld();
-            if (!m.item && visto > .45 && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
+            if (!m.item && visto > reage && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
           } else alvo = null;
         }
         A.cam.parent.updateMatrixWorld(true); A.step(dt);
@@ -54,7 +56,7 @@ for (let i = 0; i < ABAS; i++) {
   const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p, process.env.PAGINA || '/'); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
-const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO}); }
+const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE}); }
 await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
 const med = (l, k) => (l.length ? l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1] : '-');
 console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');

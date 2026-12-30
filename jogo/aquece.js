@@ -84,6 +84,15 @@ function desenha({k, o, camera, arma}) {
         q.visible = false;
       }
     }
+    // No portal, o resto da cena sai do caminho: desenhar o local inteiro a cada peça era quase todo o tempo de abertura
+    if (E.semCamera && !arma)
+      for (const c of scene.children)
+        if (c !== o && c !== o.parent)
+          c.traverse(q => {
+            if (!q.isMesh && !q.isSprite && !q.isLine && !q.isPoints) return;
+            guardaEstado(q);
+            q.visible = false;
+          });
     semLuz(o, q => {
       guardaEstado(q);
       q.visible = true;
@@ -139,7 +148,11 @@ export function aquece() {
 aquece.total = 0;
 export const falta = () => fila.length;
 function passo() {
-  if (fila.length && !document.hidden) desenha(fila.shift());
+  if (fila.length && !document.hidden) {
+    const t = performance.now();
+    do desenha(fila.shift());
+    while (E.semCamera && espera.length && fila.length && performance.now() - t < 24);
+  }
   if (fila.length) return setTimeout(() => requestAnimationFrame(passo), espera.length ? 0 : 40); // no menu, deixa a tela e a rede respirarem
   rodando = false;
   espera.splice(0).forEach(f => f());
@@ -148,6 +161,7 @@ function passo() {
 export function termina() {
   while (fila.length) desenha(fila.shift());
 }
+export const esperando = () => espera.length > 0;
 export async function pronto() {
   aquece();
   if (!fila.length) return;

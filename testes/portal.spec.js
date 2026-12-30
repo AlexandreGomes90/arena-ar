@@ -1,34 +1,8 @@
 // Versão do portal: montada em dist/portal, sem câmera, sem rede e sem nada de fora da pasta
-import {test as base, expect} from '@playwright/test';
-import {execFileSync} from 'node:child_process';
-import {readFileSync, readdirSync, statSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
-import {vigia, prepara, abre, LIBERADO} from './apoio.js';
-const raiz = fileURLToPath(new URL('..', import.meta.url)), pasta = raiz + 'dist/portal/', URL_PORTAL = 'http://127.0.0.1:8765/dist/portal/index.html';
-
-const test = base.extend({
-  portal: async ({playwright}, use) => {
-    // Um navegador por teste: sem placa de vídeo, o desenho que sobra de um teste pesado atrasava a abertura do seguinte em mais de um minuto
-    const browser = await playwright.chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
-    const erros = [], fora = [], pedidos = new Map(), abertos = [];
-    await use({fora, pedidos, abre: async (op = {}) => {
-      const c = await browser.newContext({permissions: [], ...op.tela}); abertos.push(c);
-      // Aqui nada é servido de mentira: pedido para outro endereço é falha
-      await c.route(u => u.hostname !== '127.0.0.1', r => { fora.push(r.request().url()); return r.abort(); });
-      await c.addInitScript(([g, q]) => { if (q) window.arenaStop = 1; let a = 1; window.semear = n => { a = n; }; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-        window.pediuCamera = 0; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => { window.pediuCamera++; return Promise.reject(Error('câmera')); };
-        for (const k in g) localStorage.setItem(k, g[k]); }, [op.guardado || {}, !!op.parado]);
-      const p = await c.newPage(); vigia(p, erros); p.on('response', async r => { try { pedidos.set(r.url(), (await r.body()).length); } catch (e) {} });
-      await p.goto(URL_PORTAL); await p.waitForFunction(() => window.arenaOk, null, {timeout: 120000}); return p;
-    }});
-    for (const c of abertos) await c.close(); await browser.close();
-    expect(erros, 'erros no console').toEqual([]); expect(fora, 'pedidos para fora da pasta').toEqual([]);
-  },
-});
-test.beforeAll(() => { execFileSync('node', ['ferramentas/portal/monta.mjs'], {cwd: raiz, stdio: 'inherit'}); });
-const TUDO = JSON.stringify({xp: 9000, est: {c1m1: [3, 3, 3], c1m2: [3, 3, 3], c1m3: [3, 3, 3], c2m1: [3, 3, 3], c2m2: [3, 3, 3], c2m3: [3, 3, 3]}, nivel: 0, dias: [], partidas: []}); // as seis missões abertas
-const joga = async p => { await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible({timeout: 90000}); },
-  lista = d => readdirSync(d).flatMap(f => statSync(d + f).isDirectory() ? lista(d + f + '/') : [d + f]);
+import {readFileSync, statSync} from 'node:fs';
+import {test, expect, montado, joga, lista, pasta, TUDO} from './portal-apoio.js';
+import {prepara, abre, LIBERADO} from './apoio.js';
+montado();
 
 test('Portal: o pacote só tem o que o modo sem câmera usa e cabe nos limites', () => {
   const arq = lista(pasta), nomes = arq.map(f => f.slice(pasta.length)), bytes = arq.reduce((s, f) => s + statSync(f).size, 0);
@@ -127,5 +101,5 @@ test('Portal: quanto baixa e quanto demora da abertura ao jogo', async ({portal}
   await p.waitForFunction(() => arena.som.gravados.estado === 'pronto', null, {timeout: 60000});
   const mb = [...portal.pedidos.values()].reduce((a, b) => a + b, 0) / 1048576;
   console.log(`PORTAL menu em ${(abriu / 1000).toFixed(1)} s, jogando em ${(jogando / 1000).toFixed(1)} s, ${mb.toFixed(1)} MB em ${portal.pedidos.size} pedidos`);
-  expect(mb).toBeLessThan(20); expect(abriu).toBeLessThan(20000);
+  expect(mb).toBeLessThan(20); expect(jogando, 'da abertura ao jogo, com um clique').toBeLessThan(20000);
 });

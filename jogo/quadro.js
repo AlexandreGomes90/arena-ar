@@ -17,7 +17,7 @@ import {shoot, naFaixa} from './armas.js?v=24';
 import {olhaPessoas} from './pessoas.js?v=24';
 import {campo, luz, readEnv} from './ambiente.js?v=24';
 import {inf, preview, stepThings} from './granadas.js?v=24';
-import {guarda, mede} from './aquece.js?v=24';
+import {guarda, mede, esperando} from './aquece.js?v=24';
 import {stepItens, hudItens, campoItens} from './itens.js?v=24';
 import {ponto, stepPonto} from './ponto.js?v=24';
 import {stepBots, lz} from './inimigos.js?v=24';
@@ -307,7 +307,7 @@ function tick(t) {
   const real = (t - prev) / 1000 || 0,
     dt = Math.min(0.05, real);
   prev = t;
-  if (window.arenaStop) return;
+  if (window.arenaStop || (E.semCamera && esperando())) return; // no portal, a tela de espera cobre tudo: não desenha por baixo
   if (E.run && E.cal !== 0 && !paused()) ritmo.step(real);
   mede(real);
   netTick(t);

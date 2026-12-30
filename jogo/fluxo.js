@@ -93,6 +93,8 @@ E.car.want = true;
 // A tela não apaga no meio do jogo
 let acesa = null;
 export const manterAcesa = () => {
+  const pol = E.semCamera && document.featurePolicy;
+  if (pol && !pol.allowsFeature('screen-wake-lock')) return; // o quadro do portal pode proibir, e cada pedido vira erro no console
   if (navigator.wakeLock && !document.hidden && (!acesa || acesa.released))
     navigator.wakeLock
       .request('screen')

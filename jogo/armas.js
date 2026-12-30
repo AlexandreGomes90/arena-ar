@@ -4,6 +4,7 @@ import {clarao} from '../cenario.js?v=24';
 import {$, V} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {ARM, PARTE, mags, paiol, enche} from './ajustes.js?v=24';
+import {TX} from './textos.js?v=24';
 import {REACAO} from './aparencia.js?v=24';
 import {scene, cam, mat} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
@@ -83,7 +84,7 @@ export function reload() {
       m = w.r * (0.45 + Math.random() * 0.12);
     P.relZ = [m - l / 2, m + l / 2];
     fp.reload(w.r);
-    if (dica-- > 0) say('Toque na arma quando a marca entrar na faixa', 2);
+    if (dica-- > 0) say(TX.recarga(), 2);
     const i = E.cur;
     setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), w.r * 280);
     setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), w.r * 690);
@@ -101,7 +102,8 @@ export function shoot() {
   if (P.dead || P.rel || P.cool > 0 || E.aim || (!w.a && !P.trig)) return;
   P.trig = false;
   if (!mags[E.cur]) return reload();
-  P.cool = w.c;
+  // No portal, o resto do quadro conta para o próximo tiro: sem isso, monitor de 144 Hz atirava mais que um de 60
+  P.cool = w.c + (E.semCamera && P.cool > -0.05 ? P.cool : 0);
   P.safe = 0;
   mags[E.cur]--;
   gun.kick = 1;
