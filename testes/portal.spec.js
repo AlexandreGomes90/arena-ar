@@ -82,7 +82,7 @@ test('Portal: acerto sem vermelho, queda que some em at√© 2 segundos e corpo ca√
       for (const b of A.ai) Object.assign(b, {off: true, dead: 1, wait: 1e9}); A.car.stop(); A.car.on = false;
       const b = A.call(t), q = o[t] = {cores: [], sons: []}; b.born = 0; b.p.set(6.6, 0, -3.65); b.g.position.copy(b.p); for (let i = 0; i < 30; i++) b.g.step(1 / 30, 0, {}); b.g.updateMatrixWorld(true); P.p.set(7.5, 1.3, -1.8); P.hp = 100; b.hp = 1e4; b.g.lit = -1;
       const olha = y => { const d = [b.p.x - P.p.x, y - P.p.y, b.p.z - P.p.z]; P.yaw = Math.atan2(-d[0], -d[2]); P.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld(); }, corpo = b.g.corpo(), meio = z => { const c = corpo.find(k => k[0] === z); return z === 'cabeca' ? Math.max(c[1].y, c[2].y) + .05 : (c[1].y + c[2].y) / 2; };
-      for (const z of ['tronco', 'cabeca']) { A.som.gravados.vozes = 0; const antes = {...A.som.gravados.tocados}, vida = b.hp, m = A.scene.children.length; A.pick(4); P.cool = P.rel = 0; A.mags[4] = 5; P.trig = true; olha(meio(z)); A.shoot(); q[z] = Math.round((vida - b.hp) * 100) / 100;
+      for (const z of ['tronco', 'cabeca']) { A.som.gravados.vozes = 0; const antes = {...A.som.gravados.tocados}, vida = b.hp, m = A.scene.children.length; A.pick(4); P.cool = P.rel = 0; A.mags[4] = 5; P.trig = true; olha(meio(z)); A.shoot(); q.mira = [getComputedStyle(document.getElementById('cross')).borderTopColor, getComputedStyle(b.el.querySelector('b')).backgroundColor]; q[z] = Math.round((vida - b.hp) * 100) / 100;
         for (const n in A.som.gravados.tocados) if (A.som.gravados.tocados[n] !== antes[n] && !/precisao|capsula/.test(n)) q.sons.push(n);
         for (const s of A.scene.children.slice(m)) if (s.isSprite) q.cores.push(s.material.color.getHex()); }
       A.hurtBot(b, 1e5, 'tiro', 0, true, 'cabeca'); q.texto = msg.textContent; let s = 0; q.visto = 0; const kills = P.kills;
@@ -90,7 +90,8 @@ test('Portal: acerto sem vermelho, queda que some em at√© 2 segundos e corpo ca√
     return o; });
   console.log('acertos', JSON.stringify(r));
   const dano = {}; for (const [t, q] of Object.entries(r)) { expect(q.sons, t).toEqual(['placa', 'capacete']); expect(q.tronco, t).toBeGreaterThan(0); expect(q.cabeca, t).toBeGreaterThan(q.tronco * 2); dano[t] = [q.tronco, q.cabeca];
-    expect(q.visto, t).toBeGreaterThan(.8); expect(q.visto, t).toBeLessThanOrEqual(2); expect(q.reage, t).toBe(false); expect(q.contou, t).toBe(0); expect(q.livre, t).toBe(true); expect(q.texto, t).toContain('fora de combate'); expect(q.cores.length, t).toBeGreaterThan(8);
+    expect(q.visto, t).toBeGreaterThan(.8); expect(q.visto, t).toBeLessThanOrEqual(1.52); expect(q.reage, t).toBe(false); expect(q.contou, t).toBe(0); expect(q.livre, t).toBe(true); expect(q.texto, t).toContain('fora de combate'); expect(q.cores.length, t).toBeGreaterThan(8);
+    expect(q.mira, t).toEqual(['rgb(255, 194, 61)', 'rgb(255, 194, 61)']);
     // Nada avermelhado: o vermelho nunca passa muito do verde
     for (const c of q.cores) expect((c >> 16) - ((c >> 8) & 255), t + ' ' + c.toString(16)).toBeLessThan(40); }
 });

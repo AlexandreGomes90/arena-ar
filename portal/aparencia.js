@@ -9,5 +9,5 @@ export const REACAO = {
   branca: true, // nada de laranja ou vermelho no acerto
   poeira: 0xb9ad99,
   som: {corpo: 'placa', cabeca: 'capacete'},
-  some: [1.2, 1.8], // some em menos de 2 segundos
+  some: [1, 1.5], // some em até 2 segundos de relógio, mesmo em aparelho a 15 quadros por segundo
 };

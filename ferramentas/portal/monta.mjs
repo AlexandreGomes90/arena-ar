@@ -78,7 +78,8 @@ const copia = (pasta, f) => {
   mkdirSync(path.join(sai, pasta), {recursive: true});
   for (const n of readdirSync(path.join(raiz, pasta))) if (f.test(n)) cpSync(path.join(raiz, pasta, n), path.join(sai, pasta, n));
 };
-copia('m2', /\.glb$/);
+const {CORPO} = await import('../../portal/aparencia.js'); // só o corpo em uso vai no pacote
+copia('m2', CORPO === 'soldado' ? /\.glb$/ : /^(?!soldado\.glb).*\.glb$/);
 copia('fp', /^(?!rpg|rifle_ak).*\.glb$/);
 cpSync(path.join(raiz, 'fp/rifle_ak.glb'), path.join(sai, 'fp/rifle.glb'));
 copia('sons', /\.wav$/);
