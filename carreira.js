@@ -1,4 +1,6 @@
 // Modo carreira: missões, níveis de combate, experiência e liberação de armas. Tudo guardado só neste aparelho.
+import {TX} from './jogo/textos.js?v=24';
+
 export const NIVEIS = [
   {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.9, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
   {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
@@ -11,7 +13,7 @@ export const MISSOES = [
     id: 'c1m1',
     local: 'galpao',
     n: 'Primeiro contato',
-    d: 'Elimine 8 inimigos',
+    d: TX.missoes.c1m1,
     tipo: 'abates',
     meta: 8,
     max: 2,
@@ -33,7 +35,7 @@ export const MISSOES = [
     id: 'c1m3',
     local: 'garagem',
     n: 'Titã',
-    d: 'Derrube o comandante',
+    d: TX.missoes.c1m3,
     tipo: 'chefe',
     meta: 1,
     max: 2,
@@ -80,7 +82,7 @@ export const MISSOES = [
     cap: 2,
     local: 'galpao',
     n: 'Dupla de elite',
-    d: 'Derrube Martelo e Raio',
+    d: TX.missoes.c2m3,
     h: ['Martelo ataca, Raio se protege. Depois, eles trocam.', 'A dupla caiu. O caminho até o comando está aberto.'],
     tipo: 'dupla',
     meta: 2,
@@ -283,7 +285,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     const x = Math.round((PTS[b.tipo] + (cab ? 10 : 0)) * c.nivel.xp);
     J.xp += x;
     if (cab) J.cab++;
-    say((cab ? 'Tiro na cabeça' : b.n + ' eliminado') + '  +' + x + ' XP', 1.3);
+    say((cab ? TX.critico : TX.fora(b.n)) + '  +' + x + ' XP', 1.3);
     if (b.tipo === 'chefe') return fim(true);
     if ((c.m.tipo === 'abates' || c.m.tipo === 'municao') && J.k >= c.m.meta) fim(true);
     const e = J.par && J.par.find(q => q.b === b);
@@ -530,7 +532,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     queda: () => [P.deaths === 0, 'Não cair nenhuma vez'],
     balas: () => [municao.resta() >= SOBRA, `Terminar com ${SOBRA} balas ou mais: sobraram ${municao.resta()}`],
     ponto: () => [ponto.hp >= ponto.max / 2, `Manter metade da vida do ponto: ficou com ${Math.round((ponto.hp / ponto.max) * 100)}%`],
-    juntos: () => [J.entre < JUNTOS, `Derrubar os dois com menos de ${JUNTOS} segundos entre eles` + (J.entre === undefined ? '' : `: você levou ${Math.round(J.entre)}`)],
+    juntos: () => [J.entre < JUNTOS, `${TX.juntos} com menos de ${JUNTOS} segundos entre eles` + (J.entre === undefined ? '' : `: você levou ${Math.round(J.entre)}`)],
   };
   function fim(ok) {
     c.fim = true;

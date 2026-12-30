@@ -1,0 +1,11 @@
+# Créditos e licenças
+
+Obrigado a quem fez e liberou o que este jogo usa. A lista completa, arquivo por arquivo, fica no repositório do jogo, em fp/CREDITOS.md.
+
+- Personagens e braços: Microsoft Rocketbox, licença MIT, adaptados.
+- Modelos das armas: Mateusz Sadek (Poly Haven), LonesomeDucky, Rajil Jose Macatangay e Quaternius, CC0 1.0.
+- Texturas dos locais: ambientCG, CC0 1.0.
+- Sons: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, zer0_sol, SpringySpringo, rubberduck, Fantozzi, HaelDB e Kenney, CC0 1.0.
+- Armaduras, lança-granadas, locais, luz e efeitos: feitos para este jogo.
+- Motor 3D: three.js, licença MIT.
+- Letras: Barlow, SIL Open Font License 1.1.

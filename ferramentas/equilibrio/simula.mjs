@@ -1,5 +1,6 @@
 // Mede a dificuldade: joga cada missão muitas vezes com um jogador mediano (acerta perto de 35% dos tiros)
 // Uso: node ferramentas/equilibrio/simula.mjs [partidas=200] [missões=0,1,2,3,4,5] [níveis=0,1,2] [ajuste.js]
+// Versão do portal: npm run portal, e depois PAGINA=/dist/portal/index.html na frente do comando
 // ajuste.js é opcional: código que roda na página antes das partidas, para testar números sem mexer no jogo
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -50,7 +51,7 @@ const nav = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftsh
 const abas = [];
 for (let i = 0; i < ABAS; i++) {
   const x = await nav.newContext({baseURL: 'http://127.0.0.1:8765', viewport: {width: 320, height: 160}}); await prepara(x, erros, {guardado: {'arena-carreira': LIBERADO}, parado: true});
-  const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
+  const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p, process.env.PAGINA || '/'); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
 const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO}); }

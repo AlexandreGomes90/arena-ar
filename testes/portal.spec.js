@@ -3,7 +3,7 @@ import {test as base, expect} from '@playwright/test';
 import {execFileSync} from 'node:child_process';
 import {readFileSync, readdirSync, statSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {vigia, LIBERADO} from './apoio.js';
+import {vigia, prepara, abre, LIBERADO} from './apoio.js';
 const raiz = fileURLToPath(new URL('..', import.meta.url)), pasta = raiz + 'dist/portal/', URL_PORTAL = 'http://127.0.0.1:8765/dist/portal/index.html';
 
 const test = base.extend({
@@ -73,6 +73,39 @@ test('Portal: treino livre nos três locais, com as seis armas e as cinco granad
     expect(r.armas).toEqual([1, 1, 1, 1, 1, 1]); expect(r.abates).toBeGreaterThan(0); expect(r.vivo).toBe(true); expect(r.quedas).toBeGreaterThan(0); expect(r.lancador).toBe('lancador');
     await p.locator('#open').click(); await expect(p.locator('#form input')).toHaveCount(3); await p.locator('#exit').click();
   }
+});
+test('Portal: acerto sem vermelho, queda que some em até 2 segundos e corpo caído que não reage', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': TUDO}, parado: true}); await p.waitForFunction(() => arena.ARM.every(a => arena.fp.W[a.id]?.ok) && arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma), null, {timeout: 60000});
+  await p.locator('.mi').first().click(); await joga(p); await p.waitForFunction(() => arena.som.gravados.estado === 'pronto');
+  const r = await p.evaluate(() => { const A = arena, P = A.P, o = {}, msg = document.getElementById('msg');
+    for (const t of ['assalto', 'invasor', 'atirador', 'granadeiro', 'chefe', 'martelo', 'raio']) {
+      for (const b of A.ai) Object.assign(b, {off: true, dead: 1, wait: 1e9}); A.car.stop(); A.car.on = false;
+      const b = A.call(t), q = o[t] = {cores: [], sons: []}; b.born = 0; b.p.set(6.6, 0, -3.65); b.g.position.copy(b.p); for (let i = 0; i < 30; i++) b.g.step(1 / 30, 0, {}); b.g.updateMatrixWorld(true); P.p.set(7.5, 1.3, -1.8); P.hp = 100; b.hp = 1e4; b.g.lit = -1;
+      const olha = y => { const d = [b.p.x - P.p.x, y - P.p.y, b.p.z - P.p.z]; P.yaw = Math.atan2(-d[0], -d[2]); P.pitch = Math.atan2(d[1], Math.hypot(d[0], d[2])); A.cam.position.copy(P.p); A.cam.rotation.set(P.pitch, P.yaw, 0); A.cam.updateMatrixWorld(); }, corpo = b.g.corpo(), meio = z => { const c = corpo.find(k => k[0] === z); return z === 'cabeca' ? Math.max(c[1].y, c[2].y) + .05 : (c[1].y + c[2].y) / 2; };
+      for (const z of ['tronco', 'cabeca']) { A.som.gravados.vozes = 0; const antes = {...A.som.gravados.tocados}, vida = b.hp, m = A.scene.children.length; A.pick(4); P.cool = P.rel = 0; A.mags[4] = 5; P.trig = true; olha(meio(z)); A.shoot(); q[z] = Math.round((vida - b.hp) * 100) / 100;
+        for (const n in A.som.gravados.tocados) if (A.som.gravados.tocados[n] !== antes[n] && !/precisao|capsula/.test(n)) q.sons.push(n);
+        for (const s of A.scene.children.slice(m)) if (s.isSprite) q.cores.push(s.material.color.getHex()); }
+      A.hurtBot(b, 1e5, 'tiro', 0, true, 'cabeca'); q.texto = msg.textContent; let s = 0; q.visto = 0; const kills = P.kills;
+      while (s < 2.6) { A.stepBots(1 / 60); s += 1 / 60; if (b.g.visible) q.visto = s; if (s > .5 && s < .52) { A.hurtBot(b, 50, 'tiro'); olha(.2); P.cool = 0; P.trig = true; const v = b.hp; A.shoot(); q.reage = b.hp !== v; } } q.livre = b.off; q.contou = P.kills - kills; }
+    return o; });
+  console.log('acertos', JSON.stringify(r));
+  const dano = {}; for (const [t, q] of Object.entries(r)) { expect(q.sons, t).toEqual(['placa', 'capacete']); expect(q.tronco, t).toBeGreaterThan(0); expect(q.cabeca, t).toBeGreaterThan(q.tronco * 2); dano[t] = [q.tronco, q.cabeca];
+    expect(q.visto, t).toBeGreaterThan(.8); expect(q.visto, t).toBeLessThanOrEqual(2); expect(q.reage, t).toBe(false); expect(q.contou, t).toBe(0); expect(q.livre, t).toBe(true); expect(q.texto, t).toContain('fora de combate'); expect(q.cores.length, t).toBeGreaterThan(8);
+    // Nada avermelhado: o vermelho nunca passa muito do verde
+    for (const c of q.cores) expect((c >> 16) - ((c >> 8) & 255), t + ' ' + c.toString(16)).toBeLessThan(40); }
+});
+test('Portal: a área de acerto de cada inimigo é a mesma do jogo com câmera', async ({portal, browser}) => {
+  const mede = () => { const o = {}; for (const b of arena.ai) { b.g.position.set(0, 0, 0); b.g.rotation.set(0, 0, 0); o[b.tipo] = [b.g.corpo().map(c => [c[0], ...c.slice(1, 3).flatMap(v => [v.x, v.y, v.z].map(n => +n.toFixed(4))), +c[3].toFixed(4)]), arena.TIPO[b.tipo].hp, arena.TIPO[b.tipo].v, b.hk]; } return o; };
+  const pronto = p => p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma), null, {timeout: 60000});
+  const a = await portal.abre({parado: true}); await pronto(a); const portalMede = await a.evaluate(mede);
+  const c = await browser.newContext(); await prepara(c, [], {parado: true}); const b = await c.newPage(); await abre(b); await pronto(b); const cameraMede = await b.evaluate(mede); await c.close();
+  expect(portalMede).toEqual(cameraMede);
+});
+test('Portal: textos neutros, sem nome de arma real', async () => {
+  const js = readFileSync(pasta + 'jogo.js', 'utf8') + readFileSync(pasta + 'index.html', 'utf8') + readFileSync(pasta + 'licencas.txt', 'utf8');
+  for (const s of ['Tiro na cabeça', 'eliminado', 'Elimine', 'abate`', 'Derrub', 'sangue', 'terrorista']) expect(js.includes(s), s).toBe(false);
+  expect(js.match(/\b(AK-?47|AKM|RPG|M4A1|Glock|Mossberg|Kriss|Benelli|Walther|Tikka|Carl Gustav|Colt)\b/g)).toBeNull();
+  expect(lista(pasta).filter(f => /_ak|rpg|akm/i.test(f))).toEqual([]);
 });
 test('Portal: desligar os tiros no treino livre não desarma a carreira', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true}), roda = () => p.evaluate(() => { let menor = 100; for (let i = 0; i < 40 * 60; i++) { arena.step(1 / 40); menor = Math.min(menor, arena.P.hp); } return {menor, quedas: arena.P.deaths}; }), sai = async () => { await p.locator('#exit').click(); await expect(p.locator('#start')).toBeVisible(); };

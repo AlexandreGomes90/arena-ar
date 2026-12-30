@@ -3,6 +3,7 @@ import {stepClarao} from '../cenario.js?v=24';
 import {$, V, clamp, eye, chest} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {C, ARM, TIPO, mags, paiol, enche, refill} from './ajustes.js?v=24';
+import {TX} from './textos.js?v=24';
 import {R, scene, cam, proj} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
 import {tone, toca} from './som.js?v=24';
@@ -138,7 +139,7 @@ export function hud(dt) {
         ? E.car.hud()
         : E.turma
           ? E.turma.hud()
-          : P.kills + (P.kills === 1 ? ' abate' : ' abates'),
+          : TX.contagem(P.kills),
   );
   {
     const t = P.rel ? '...' : String(mags[E.cur]),

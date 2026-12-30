@@ -4,12 +4,13 @@ import {clarao} from '../cenario.js?v=24';
 import {$, V} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {ARM, PARTE, mags, paiol, enche} from './ajustes.js?v=24';
+import {REACAO} from './aparencia.js?v=24';
 import {scene, cam, mat} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
 import {tone, toca} from './som.js?v=24';
 import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=24';
 import {say, stow} from './interface.js?v=24';
-import {line, bang, spark, jolt} from './efeitos.js?v=24';
+import {line, bang, spark, jolt, acerto} from './efeitos.js?v=24';
 import {gun, views, muzzle, thumbs} from './modelos.js?v=24';
 import {casca, furo} from './lugares.js?v=24';
 import {send, tell} from './rede.js?v=24';
@@ -249,7 +250,7 @@ export function shoot() {
       if (who.k === 'gb') noAr = true;
       continue;
     }
-    spark(end, 5, 0xff7a4a);
+    acerto(end, q);
     {
       const q = got.get(who) || [0, 0, ''];
       got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona]), q[1] || head, head ? 'cabeca' : zona]);
@@ -265,7 +266,7 @@ export function shoot() {
     for (const [b, [, h]] of got) {
       const q = b.net ? b.c : b.p;
       cabeca = cabeca || h;
-      toca(h ? 'cabeca' : 'corpo', {vol: h ? 0.7 : 0.6, dist: Math.hypot(q.x - P.p.x, q.z - P.p.z)});
+      toca(h ? REACAO.som.cabeca : REACAO.som.corpo, {vol: h ? 0.7 : 0.6, dist: Math.hypot(q.x - P.p.x, q.z - P.p.z)});
     }
     // Aviso de acerto: dois toques agudos quando é na cabeça
     if (cabeca) {

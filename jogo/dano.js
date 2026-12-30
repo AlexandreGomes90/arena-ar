@@ -2,6 +2,8 @@
 import {$} from './base.js?v=24';
 import {P, E, liga} from './estado.js?v=24';
 import {S, TIPO} from './ajustes.js?v=24';
+import {REACAO} from './aparencia.js?v=24';
+import {TX} from './textos.js?v=24';
 import {tone, toca} from './som.js?v=24';
 import {say, stow, menus} from './interface.js?v=24';
 import {jolt} from './efeitos.js?v=24';
@@ -34,7 +36,7 @@ export function hurtBot(b, d, src, quiet, cab, parte) {
     P.kills++;
     if (src !== 'tiro') S[src].abate++;
     if (E.car.on) E.car.kill(b, cab);
-    else if (!liga.abate(b, cab)) say(b.n + ' eliminado');
+    else if (!liga.abate(b, cab)) say(TX.fora(b.n));
     tone(300, 900, 0.2, 'triangle', 0.15);
   }
   // Dois tiros, uma explosão ou a queda dele interrompem o arremesso
@@ -53,7 +55,7 @@ export function hurtMe(d, de) {
   P.hp -= d - c;
   P.last = E.time;
   jolt(0.35 + d / 160);
-  toca('corpo', {vol: 0.75, tom: 0.8});
+  toca(REACAO.som.corpo, {vol: 0.75, tom: 0.8});
   $('hurt').style.opacity = 0.75;
   if (P.hp <= 0) {
     P.hp = 0;

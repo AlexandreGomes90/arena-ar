@@ -6,6 +6,7 @@ import {PERTO} from '../campo.js?v=24';
 import {$, V, clamp, eye, rnd} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=24';
+import {REACAO} from './aparencia.js?v=24';
 import {scene, cam, proj, B} from './cena.js?v=24';
 import {tone, panTo, toca} from './som.js?v=24';
 import {clear, sees, push} from './colisao.js?v=24';
@@ -27,7 +28,7 @@ for (const tipo of ['assalto', 'invasor', 'atirador', 'chefe', 'granadeiro']) {
   $('tags').append(el);
   // Assalto e invasor também fazem a dupla de elite: a armadura dela fica guardada no corpo deles
   const elite = Object.values(TIPO).some(q => q.base === tipo),
-    g = kit({cor: t.cor, luz: t.luz, k: t.k || 1, pecas: M[t.pecas || (elite && 'elite')] || null, guardada: elite});
+    g = kit({cor: t.cor, luz: t.luz, k: t.k || 1, pecas: M[t.pecas || (elite && 'elite')] || null, guardada: elite, mascara: REACAO.mascara});
   scene.add(g);
   g.arm('AR_3');
   g.visible = false;
@@ -439,7 +440,11 @@ export function stepBots(dt) {
       // Quem tem mochila cai por cima dela: sem isso ela entra no chão, e com a câmera dá para ver
       b.g.rotation.x = f * f * (TIPO[b.tipo]?.pecas ? 1.2 : 1.42);
       b.g.position.y = 0.1 * f;
-      b.g.fade(clamp(b.dead / 0.7 - 1, 0, 1));
+      {
+        const [a, z] = REACAO.some; // o corpo só volta a servir quando dead chega a 0,7: sumir antes não apressa o próximo inimigo
+        b.g.fade(clamp((z - 3 + b.dead) / (z - a), 0, 1));
+        if (3 - b.dead >= z) b.g.visible = false;
+      }
       if (b.dead <= 0.7) {
         rest(b);
         if (!E.car.on) b.wait = 1.2;

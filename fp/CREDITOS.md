@@ -58,7 +58,7 @@ Gravações com licença CC0 1.0, cortadas, encorpadas para alto-falante de celu
 | Explosão | cannon_02, bang_03, bang_09, fw_06 | [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) |
 | Lança-granadas | shot_01 do mesmo pacote, com ronco sintético | idem |
 | Passos | Stone | [Fantozzi's Footsteps](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone), Fantozzi, enviado por qubodup, com tilintar de [Footsteps (Leather, Cloth, Armor)](https://opengameart.org/content/footsteps-leather-cloth-armor), na opção CC0 |
-| Cápsula, parede, corpo e cabeça | impactMetal_light, impactMining, impactPunch_medium, impactPlate_light | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney |
+| Cápsula, parede, corpo, cabeça, placa e capacete | impactMetal_light, impactMining, impactPunch_medium, impactPlate_light, impactPlate_medium, impactMetal_medium | [Impact Sounds](https://kenney.nl/assets/impact-sounds), Kenney |
 
 De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não abriam no ambiente de trabalho:
 
@@ -71,6 +71,6 @@ De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não
 Todos os itens permitem uso comercial. Como cada um foi conferido:
 
 - **Página de origem aberta, com a licença à vista:** The Free Firearm Sound Library, Fantozzi's Footsteps, Shotgun Reload Sound Effects (zer0_sol), Gun reload sounds (SpringySpringo), 25 CC0 bang (rubberduck), Footsteps (Leather, Cloth, Armor) (HaelDB: OGA-BY 3.0 ou CC0, usamos CC0), Impact Sounds (Kenney), AKM (LonesomeDucky), Service Pistol e Bolt Action Rifle (Poly Haven), pacote de armas de Rajil Jose Macatangay (archive.org), ambientCG e a licença do Microsoft Rocketbox.
-- **Som comparado com a gravação original:** recarga, bomba e cartucho da escopeta, explosões, lançador e passos batem com os pacotes originais. Os 11 arquivos da Kenney são idênticos aos do pacote.
+- **Som comparado com a gravação original:** recarga, bomba e cartucho da escopeta, explosões, lançador e passos batem com os pacotes originais. Os 16 arquivos da Kenney são idênticos aos do pacote.
 - **Modelo comparado com o original:** as sete peças da Quaternius têm as mesmas medidas ou a mesma contagem de triângulos do pacote, que traz o texto da CC0.
 - **Só pela declaração de quem converteu ou cortou:** os tiros (pistola, SMG, rifle, escopeta e precisão), porque a biblioteca original não abriu no ambiente de trabalho; e as armas e os braços em primeira pessoa, convertidos pelo mini-cry. A licença da fonte está confirmada; a comparação arquivo por arquivo, não.

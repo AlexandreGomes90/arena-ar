@@ -28,10 +28,13 @@ M = {
   'parede': [(K + f'impactMining_00{i}.ogg', 0, .22, 1.5, .8) for i in (0, 1, 2)],
   'corpo': [(K + f'impactPunch_medium_00{i}.ogg', 0, .22, 1.35, .85) for i in (0, 1, 2)],
   'cabeca': [(K + f'impactPlate_light_00{i}.ogg', 0, .25, 1.3, .85) for i in (0, 1)],
+  # Versão do portal: impacto em placa de colete e em capacete, no lugar de corpo e cabeca
+  'placa': [(K + f'impactPlate_medium_00{i}.ogg', 0, .24, 1.1, .8) for i in (0, 1, 2)],
+  'capacete': [(K + f'impactMetal_medium_00{i}.ogg', 0, .25, 1.2, .8) for i in (0, 3)],
 }
 # Alto-falante de celular não toca grave e engole estalo curto. força: quanto o corpo do som sobe perto do ataque; ganho: saturação, que devolve o grave como médio
-CORPO = {'pistola': (.5, 1.6), 'smg': (.5, 1.6), 'rifle': (.52, 2), 'escopeta': (.5, 2.4), 'precisao': (.42, 2.6), 'lanca': (.1, 1.2), 'explosao': (.2, 2.6), 'parede': (.3, 2), 'corpo': (.2, 2.4), 'cabeca': (.45, 1.2), 'capsula': (.4, 1), 'tirar': (.35, 1), 'por': (.3, 1), 'tirarp': (.35, 1), 'porp': (.2, 1), 'cartucho': (.3, 1), 'passo': (.25, 1.6)}
-CORTE = {'escopeta': 160, 'explosao': 120, 'precisao': 120, 'parede': 180, 'corpo': 110, 'capsula': 900, 'tirar': 250, 'por': 250, 'tirarp': 250, 'porp': 250, 'cabeca': 300}
+CORPO = {'pistola': (.5, 1.6), 'smg': (.5, 1.6), 'rifle': (.52, 2), 'escopeta': (.5, 2.4), 'precisao': (.42, 2.6), 'lanca': (.1, 1.2), 'explosao': (.2, 2.6), 'parede': (.3, 2), 'corpo': (.2, 2.4), 'cabeca': (.45, 1.2), 'placa': (.3, 1.3), 'capacete': (.4, 1.2), 'capsula': (.4, 1), 'tirar': (.35, 1), 'por': (.3, 1), 'tirarp': (.35, 1), 'porp': (.2, 1), 'cartucho': (.3, 1), 'passo': (.25, 1.6)}
+CORTE = {'escopeta': 160, 'explosao': 120, 'precisao': 120, 'parede': 180, 'corpo': 110, 'capsula': 900, 'tirar': 250, 'por': 250, 'tirarp': 250, 'porp': 250, 'cabeca': 300, 'placa': 260, 'capacete': 420}
 def encorpa(x, nome):
     corte = CORTE.get(nome, 70); F = np.fft.rfft(x, len(x) * 2); f = np.fft.rfftfreq(len(x) * 2, 1 / R); x = np.fft.irfft(F * (f / corte) ** 4 / (1 + (f / corte) ** 4))[:len(x)]
     c, g = CORPO.get(nome, (0, 1)); e = np.empty(len(x)); v = 0; k = np.exp(-1 / (.09 * R))

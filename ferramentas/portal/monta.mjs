@@ -19,7 +19,8 @@ const troca = {
       const f = path.resolve(a.resolveDir, a.path.replace(/\?v=\d+$/, '')),
         nome = path.basename(f);
       if (path.dirname(f) !== path.join(raiz, 'jogo')) return {path: f};
-      if (nome === 'painel.js') return {path: path.join(raiz, 'portal/painel.js')};
+      // A troca pode partir do original: quem está em portal/ e pede o arquivo de mesmo nome recebe o do jogo
+      if (['painel.js', 'aparencia.js', 'textos.js'].includes(nome) && a.importer !== path.join(raiz, 'portal', nome)) return {path: path.join(raiz, 'portal', nome)};
       const vazio = path.join(raiz, 'portal/vazios', nome);
       return {path: existsSync(vazio) ? vazio : f};
     });
@@ -78,7 +79,8 @@ const copia = (pasta, f) => {
   for (const n of readdirSync(path.join(raiz, pasta))) if (f.test(n)) cpSync(path.join(raiz, pasta, n), path.join(sai, pasta, n));
 };
 copia('m2', /\.glb$/);
-copia('fp', /^(?!rpg).*\.glb$/);
+copia('fp', /^(?!rpg|rifle_ak).*\.glb$/);
+cpSync(path.join(raiz, 'fp/rifle_ak.glb'), path.join(sai, 'fp/rifle.glb'));
 copia('sons', /\.wav$/);
 copia('locais', /\.(bin|jpg|png)$/);
 copia('locais/t', /\.jpg$/);
@@ -87,10 +89,18 @@ for (const [p, n, q] of [['barlow', 'barlow', [400, 600]], ['barlow-semi-condens
   for (const k of q) cpSync(path.join(raiz, `node_modules/@fontsource/${p}/files/${p}-latin-${k}-normal.woff2`), path.join(sai, `fontes/${n}-${k}.woff2`));
 
 // 4. Licenças que exigem aviso junto do jogo
-const cred = le('fp/CREDITOS.md').split('\n').filter(l => !/^- rpg\.glb/.test(l)).join('\n').replaceAll('do Arena AR', 'deste jogo');
+const rocketbox = le('fp/CREDITOS.md').match(/Copyright \(c\) 2020 Microsoft[\s\S]*?SOFTWARE\.\n/)[0];
 writeFileSync(
   path.join(sai, 'licencas.txt'),
-  [cred, '\n## three.js: MIT License\n', le('node_modules/three/LICENSE'), '\n## Barlow e Barlow Semi Condensed\n', le('node_modules/@fontsource/barlow/LICENSE')].join('\n'),
+  [
+    le('portal/licencas.txt'),
+    '\n## Microsoft Rocketbox: MIT License\n',
+    rocketbox,
+    '\n## three.js: MIT License\n',
+    le('node_modules/three/LICENSE'),
+    '\n## Barlow e Barlow Semi Condensed\n',
+    le('node_modules/@fontsource/barlow/LICENSE'),
+  ].join('\n'),
 );
 
 // 5. Conferência dos limites

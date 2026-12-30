@@ -103,6 +103,7 @@ export function soldierKit(gltf, fp) {
     ghost = null,
     luz = 0xff7a3c,
     pecas = null, // armadura rígida, feita em ferramentas/pecas/pecas.py: uma malha por osso
+    mascara = null, // cor da máscara que cobre nariz e boca
     guardada = false, // a armadura vem escondida: g.veste(true) troca o corpo comum por ela
   } = {}) {
     const g = new T.Group();
@@ -210,6 +211,16 @@ export function soldierKit(gltf, fp) {
           new T.MeshStandardMaterial({color: 0x17191a, roughness: 0.8}),
         );
       G.add(rim, lens);
+      if (mascara !== null) {
+        const pano = new T.MeshStandardMaterial({color: mascara, roughness: 0.85}),
+          concha = new T.Mesh(new T.CylinderGeometry(0.089, 0.071, 0.098, 22, 1, false, Math.PI - 1.35, 2.7), pano),
+          filtro = new T.Mesh(new T.CylinderGeometry(0.021, 0.024, 0.018, 14), pano);
+        concha.position.set(0, -0.078, 0.002);
+        filtro.position.set(0, -0.086, -0.083);
+        filtro.rotation.x = Math.PI / 2 - 0.16;
+        G.add(concha, filtro);
+        mats.push([pano, pano.color.clone(), 1]);
+      }
       G.position.copy(eye).add(V(0, 0.002, 0.036));
       body.add(G);
       G.updateMatrixWorld(true);

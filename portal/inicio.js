@@ -9,14 +9,15 @@ import {say} from '../jogo/interface.js?v=24';
 import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
 import {pick, shoot, reload} from '../jogo/armas.js?v=24';
-import {use} from '../jogo/granadas.js?v=24';
-import {ai} from '../jogo/inimigos.js?v=24';
+import {use, stepThings} from '../jogo/granadas.js?v=24';
+import {ai, call, stepBots} from '../jogo/inimigos.js?v=24';
 import {size, ritmo} from '../jogo/tela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
 import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
-import {poe} from '../jogo/itens.js?v=24';
+import {poe, campoItens} from '../jogo/itens.js?v=24';
+import {ponto} from '../jogo/ponto.js?v=24';
 import '../jogo/turma.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
@@ -67,13 +68,18 @@ window.arena = {
   E, R, cam, scene, L, B, P, C, G, S, ARM, TIPO, mags, paiol, bots, ai, things, smokes, fp, locais, ritmo,
   som: {gravados, toca},
   car: E.car,
+  itens: campoItens,
+  ponto,
+  mover(x, y) {
+    E.mv = {x, y};
+  },
   get lugar() {
     return E.lugar;
   },
   get cur() {
     return E.cur;
   },
-  vai, setMode, falta, aquece, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
 $('ar').hidden = true;

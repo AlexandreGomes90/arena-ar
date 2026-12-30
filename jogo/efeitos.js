@@ -5,6 +5,7 @@ import {clarao} from '../cenario.js?v=24';
 import {V, clamp, rnd} from './base.js?v=24';
 import {P, fx, E} from './estado.js?v=24';
 import {ARM} from './ajustes.js?v=24';
+import {REACAO} from './aparencia.js?v=24';
 import {scene} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
 import {tone, toca} from './som.js?v=24';
@@ -68,14 +69,22 @@ export function part(p, v, c, size, life, o = {}) {
   scene.add(m);
   parts.push({m, v, t: life, max: life, size, g: o.g ?? 9.8, grow: o.grow || 0, op: o.op ?? 1, s: o.sprite});
 }
-export const spark = (p, n, c) => {
+export const spark = (p, n, c, map = glowT) => {
   for (let i = 0; i < n; i++)
     part(p, rnd(3).add(V(0, 0.8, 0)), c, 0.03 + Math.random() * 0.03, 0.12 + Math.random() * 0.16, {
       sprite: 1,
       add: 1,
-      map: glowT,
+      map,
     });
 };
+// Onde o tiro pega no inimigo: faísca do equipamento e, se a aparência pedir, poeira
+export function acerto(fim, dir) {
+  const p = fim.clone().addScaledVector(dir, -REACAO.frente);
+  spark(p, ...REACAO.faisca, REACAO.branca ? puff : glowT); // o brilho comum tem borda laranja
+  if (REACAO.poeira !== null)
+    for (let i = 0; i < 4; i++)
+      part(p.clone().add(rnd(0.06)), rnd(0.9).add(V(0, 0.25, 0)), REACAO.poeira, 0.13 + Math.random() * 0.09, 0.3 + Math.random() * 0.2, {sprite: 1, g: 0.5, grow: 1.7, op: 0.5});
+}
 // Texturas de fogo e fumaça com turbulência, geradas uma vez
 const blob = (n, k, f) => {
   const c = document.createElement('canvas');

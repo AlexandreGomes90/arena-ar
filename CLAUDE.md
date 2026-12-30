@@ -37,7 +37,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 
 Em `jogo/`, da base para o topo. Cada arquivo só importa os que vêm antes.
 
-- Base: `base`, `estado`, `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
+- Base: `base`, `estado`, `aparencia` (modelo, cores, armadura e reação dos inimigos ao tiro), `textos` (os que mudam no portal), `ajustes`, `cena`, `carga` (modelos), `sons`, `som`, `colisao`, `interface`, `efeitos`, `rede`.
 - Combate e lugar: `dano`, `modelos` (arma na mão), `lugares` (sem câmera), `reconhecimento` (rival na imagem), `armas`, `granadas`, `ambiente` (espaço e luz), `itens` (kit, colete, munição), `ponto` (antena a proteger, no capítulo 2), `inimigos`, `tela` (tamanho, lente e corte de qualidade), `camera` (rastreio), `pessoas` (gente de verdade cobre o inimigo).
 - Telas e laço: `controles`, `painel`, `duelo`, `aquece` (prepara a placa de vídeo e mede), `arsenal` (armas que faltam e miniaturas), `fluxo`, `canal` (mensagens do grupo), `turma` (em grupo), `calibracao`, `quadro`, `inicio`, `entrada`.
 
@@ -48,6 +48,7 @@ Regras:
 - Efeito ou objeto novo que nasce no meio da partida entra em `amostras()`, no `aquece.js`. Sem isso, o iPhone trava na primeira vez que ele aparece.
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
+- Aparência de inimigo só muda em `aparencia.js`; regra (vida, dano, tamanho), só em `TIPO`. O portal troca `aparencia.js` e `textos.js` por `portal/aparencia.js` e `portal/textos.js`: rosto coberto, nada vermelho no acerto, corpo some em até 2 s (`testes/portal.spec.js`).
 - Arquivo de câmera ou rede tem um vazio em `portal/vazios/`. Função nova usada por outro arquivo entra lá também.
 - Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 24`.
 

@@ -3,6 +3,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {createFP} from '../fp/fp.js?v=24';
 import {$} from './base.js?v=24';
 import {ARM} from './ajustes.js?v=24';
+import {CORPO, VISUAL} from './aparencia.js?v=24';
 import {scene} from './cena.js?v=24';
 
 export const M = {};
@@ -10,17 +11,17 @@ export let sold = null,
   fp = null;
 export async function carregar() {
   $('ar').textContent = 'Carregando os modelos';
-  const corpos = ['soldado', 'tita', 'granadeiro', 'elite'], // o corpo e as armaduras
+  const corpos = [...new Set([CORPO, ...Object.values(VISUAL).map(v => v.pecas).filter(Boolean)])], // o corpo e as armaduras
     N = [...corpos, ...ARM.map(a => a.id), 'Grenade'];
   let k = 0;
   await Promise.all(
     N.map(async n => {
       const f = await new GLTFLoader().loadAsync('m2/' + n + '.glb').catch(e => {
         // Sem a armadura, o inimigo vem com o corpo comum. Sem o resto não há jogo
-        if (n === 'soldado' || !corpos.includes(n)) throw e;
+        if (n === CORPO || !corpos.includes(n)) throw e;
         console.warn(e);
       });
-      if (n === 'soldado') sold = f;
+      if (n === CORPO) sold = f;
       M[n] = f ? f.scene : null;
       $('ar').textContent = `Carregando os modelos, ${++k} de ${N.length}`;
     }),

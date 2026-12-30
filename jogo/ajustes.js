@@ -1,5 +1,6 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
 import {P, E} from './estado.js?v=24';
+import {VISUAL} from './aparencia.js?v=24';
 
 export const DEF = {
   exDano: 60,
@@ -117,9 +118,6 @@ refill();
 export const TIPO = {
   assalto: {
     n: 'Lince',
-    arma: 'AR_3',
-    cor: [0x8a9070, 0x5c6150, 0x5c6150, 0x8a8f7a],
-    luz: 0xff6a30,
     hp: 75,
     v: 1.15,
     zona: [0.2, 0.8],
@@ -130,9 +128,6 @@ export const TIPO = {
   },
   invasor: {
     n: 'Areia',
-    arma: 'SMG_2',
-    cor: [0xc4a878, 0x7d6a4a, 0x8a7550, 0xb09a74],
-    luz: 0x2fd0d8,
     hp: 55,
     v: 2,
     zona: [0, 0.45],
@@ -143,9 +138,6 @@ export const TIPO = {
   },
   atirador: {
     n: 'Corvo',
-    arma: 'Sniper_1',
-    cor: [0x6d7885, 0x3a4048, 0x3a4048, 0x6d7885],
-    luz: 0xffc02e,
     hp: 60,
     v: 0.9,
     zona: [0.55, 1],
@@ -157,10 +149,6 @@ export const TIPO = {
   // Não atira com arma: avisa, arremessa e dá tempo de responder
   granadeiro: {
     n: 'Brasa',
-    pecas: 'granadeiro',
-    arma: 'SMG_2',
-    cor: [0x6b5a44, 0xa8481c, 0x3b342c, 0x54483a],
-    luz: 0xff5a10,
     hp: 65,
     v: 1,
     zona: [0.6, 1],
@@ -171,10 +159,6 @@ export const TIPO = {
   },
   chefe: {
     n: 'Titã',
-    pecas: 'tita',
-    arma: 'AR_3',
-    cor: [0x8d8478, 0x5a4a44, 0x7a2f28, 0x6a625c],
-    luz: 0xff2a2a,
     hp: 480,
     v: 0.95,
     zona: [0.15, 0.6],
@@ -189,10 +173,6 @@ export const TIPO = {
   martelo: {
     n: 'Martelo',
     base: 'assalto',
-    pecas: 'elite',
-    tinta: 0x3f7fd0,
-    arma: 'AR_3',
-    luz: 0x4aa8ff,
     hp: 600,
     v: 1.05,
     zona: [0.3, 0.8],
@@ -205,10 +185,6 @@ export const TIPO = {
   raio: {
     n: 'Raio',
     base: 'invasor',
-    pecas: 'elite',
-    tinta: 0xe0a21c,
-    arma: 'SMG_2',
-    luz: 0xffc21c,
     hp: 520,
     v: 1.7,
     zona: [0.1, 0.5],
@@ -219,6 +195,8 @@ export const TIPO = {
     forte: 1,
   },
 };
+// Corpo, cores, armadura e arma na mão de cada tipo ficam em aparencia.js. Aqui, só as regras
+for (const k in VISUAL) Object.assign(TIPO[k], VISUAL[k]);
 export const RAIO = {ex: 'exRaio', fu: 'fuRaio', fl: 'flRaio', mi: 'miRaio', de: 'deRaio'};
 // Um contra um: um toque lança. Com o rival reconhecido, a granada vai nele; senão, vai para onde a mira aponta
 export const GWAIT = {ex: 5, fl: 6, fu: 12, de: 8};
