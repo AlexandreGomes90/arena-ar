@@ -54,6 +54,7 @@ addEventListener(
 // ---- Prender e soltar o mouse
 let pedindo = null,
   falhas = 0, // página que não deixa prender o mouse: depois de três tentativas, mira arrastando
+  desistiu = false, // saiu para o menu com o pedido ainda no ar
   querendo = false; // soltura pedida pelo jogo: não abre a pausa
 const pede = () =>
   new Promise(ok => {
@@ -77,16 +78,18 @@ const pede = () =>
   });
 // Logo depois do Esc, o navegador recusa prender de novo por cerca de 1 segundo: por isso insiste
 export function prende() {
+  desistiu = false;
   if (E.entrada !== 'mouse' || preso()) return Promise.resolve(true);
   if (!view.requestPointerLock) return Promise.resolve((E.mouse = false));
   return (pedindo ??= (async () => {
     let foi = false;
-    for (let i = 0; i < 6 && !foi && E.entrada === 'mouse'; i++) {
+    for (let i = 0; i < 6 && !foi && !desistiu && E.entrada === 'mouse'; i++) {
       if (i) await new Promise(q => setTimeout(q, 300));
       foi = await pede();
     }
     pedindo = null;
-    if (!foi) falhas++;
+    if (foi && desistiu) return solta(), false;
+    if (!foi && !desistiu) falhas++;
     if (foi) E.mouse = true; // já prendeu uma vez: aqui o mouse funciona preso
     return foi;
   })());
@@ -106,11 +109,16 @@ document.addEventListener('pointerlockchange', () => {
   if (!querendo) pausa(); // Esc, troca de janela ou aviso do sistema
   querendo = false;
 });
+$('exit').addEventListener('click', () => {
+  desistiu = true;
+  solta();
+});
 // Fim da missão: o mouse volta para escolher o que fazer, e prende de novo no clique que começa outra
 new MutationObserver(() => $('fim').hidden || solta()).observe($('fim'), {attributes: true, attributeFilter: ['hidden']});
 $('fim').addEventListener('click', e => {
   const f = e.target.dataset && e.target.dataset.f;
   if (f && f !== 'i') prende();
+  if (f === 'i') desistiu = true;
 });
 document.addEventListener('visibilitychange', () => document.hidden && pausa());
 

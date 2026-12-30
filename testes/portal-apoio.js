@@ -16,9 +16,11 @@ export const test = base.extend({
       const c = await browser.newContext({permissions: [], ...op.tela}); abertos.push(c);
       // Aqui nada é servido de mentira: pedido para outro endereço é falha
       await c.route(u => u.hostname !== '127.0.0.1', r => { fora.push(r.request().url()); return r.abort(); });
-      await c.addInitScript(([g, q]) => { if (q) window.arenaStop = 1; let a = 1; window.semear = n => { a = n; }; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      // Sem tela, este navegador manda avisos de mouse sem parar enquanto ele está preso, e a memória estoura em teste longo.
+      // Com tela isso não acontece (medido em 30/12/2026). Só portal-mouse.spec.js prende de verdade
+      await c.addInitScript(([g, q, m]) => { if (!m) Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('teste', 'NotAllowedError')); if (q) window.arenaStop = 1; let a = 1; window.semear = n => { a = n; }; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
         window.pediuCamera = 0; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => { window.pediuCamera++; return Promise.reject(Error('câmera')); };
-        for (const k in g) localStorage.setItem(k, g[k]); }, [op.guardado || {}, !!op.parado]);
+        for (const k in g) localStorage.setItem(k, g[k]); }, [op.guardado || {}, !!op.parado, !!op.mouse]);
       const p = await c.newPage(); vigia(p, erros); p.on('response', async r => { try { pedidos.set(r.url(), (await r.body()).length); } catch (e) {} });
       await p.goto(URL_PORTAL); await p.waitForFunction(() => window.arenaOk, null, {timeout: 120000}); return p;
     }});
@@ -28,5 +30,7 @@ export const test = base.extend({
 });
 export const montado = () => test.beforeAll(() => { execFileSync('node', ['ferramentas/portal/monta.mjs'], {cwd: raiz, stdio: 'inherit'}); });
 export const TUDO = JSON.stringify({xp: 9000, est: {c1m1: [3, 3, 3], c1m2: [3, 3, 3], c1m3: [3, 3, 3], c2m1: [3, 3, 3], c2m2: [3, 3, 3], c2m3: [3, 3, 3]}, nivel: 0, dias: [], partidas: []}); // as seis missões abertas
+// Com o mouse preso, nenhum botão da tela recebe clique: a pausa é pelo teclado
+export const pausa = async p => { await p.keyboard.press('KeyP'); await expect(p.locator('#panel')).toBeVisible(); };
 export const joga = async p => { await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible({timeout: 90000}); },
   lista = d => readdirSync(d).flatMap(f => statSync(d + f).isDirectory() ? lista(d + f + '/') : [d + f]);

@@ -1,7 +1,7 @@
 // Portal no computador: mouse preso, teclado, pausa, notebook com tela de toque e a mesma velocidade em qualquer monitor
 import {test, expect, montado, joga, TUDO} from './portal-apoio.js';
 montado();
-const abreMouse = (portal, op = {}) => portal.abre({guardado: {'arena-carreira': TUDO, ...op.guardado}, tela: {viewport: {width: 1216, height: 684}, ...op.tela}, parado: op.parado}),
+const abreMouse = (portal, op = {}) => portal.abre({guardado: {'arena-carreira': TUDO, ...op.guardado}, tela: {viewport: {width: 1216, height: 684}, ...op.tela}, parado: op.parado, mouse: true}),
   preso = (p, v = true) => p.waitForFunction(v => (document.pointerLockElement === document.getElementById('view')) === v, v, {timeout: 5000}),
   estado = p => p.evaluate(() => ({yaw: arena.P.yaw, pitch: arena.P.pitch, x: arena.P.p.x, z: arena.P.p.z, pente: arena.mags[arena.cur], cur: arena.cur, mira: arena.E.aimOn, rel: arena.P.rel, mv: arena.E.mv, fogo: arena.E.firing, pausa: !document.getElementById('panel').hidden}));
 
@@ -25,7 +25,7 @@ test('Um clique em Jogar prende o mouse; ele gira, atira, mira, e o teclado anda
   await expect(p.locator('#teclas')).toBeHidden(); expect(await p.evaluate(() => localStorage.getItem('visor-teclas'))).toBe('1');
 });
 test('A roda só passa por arma liberada', async ({portal}) => {
-  const p = await portal.abre({tela: {viewport: {width: 1216, height: 684}}, parado: true}); await joga(p); await preso(p);
+  const p = await portal.abre({tela: {viewport: {width: 1216, height: 684}}, parado: true, mouse: true}); await joga(p); await preso(p);
   const v = await p.evaluate(() => { const o = []; for (let i = 0; i < 4; i++) { arena.gira(1); o.push(arena.cur); } return o; }); expect(v).toEqual([0, 2, 0, 2]);
 });
 test('Teclado francês: vale o lugar da tecla, não a letra', async ({portal}) => {
@@ -48,6 +48,10 @@ test('Fim da missão solta o mouse sem abrir a pausa, e a próxima missão prend
   const p = await abreMouse(portal); await p.locator('.mi').first().click(); await joga(p); await preso(p);
   await p.evaluate(() => { for (let i = 0; i < 8; i++) arena.car.kill({tipo: 'assalto', n: 'Lince'}, true); }); await expect(p.locator('#fim')).toBeVisible(); await preso(p, false); await expect(p.locator('#panel')).toBeHidden();
   await p.locator('#fim [data-f=p]').click(); await expect(p.locator('#fim')).toBeHidden({timeout: 60000}); await preso(p); await expect(p.locator('#panel')).toBeHidden(); expect(await p.evaluate(() => arena.car.m.id)).toBe('c1m2');
+});
+test('Sair e clicar em Jogar logo em seguida: a segunda partida começa, e o menu nunca fica com o mouse preso', async ({portal}) => {
+  const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}}); await joga(p); await preso(p);
+  for (let i = 0; i < 2; i++) { await p.keyboard.press('KeyP'); await expect(p.locator('#panel')).toBeVisible(); if (i) await p.evaluate(() => { document.getElementById('close').click(); document.getElementById('exit').click(); }); else await p.locator('#exit').click(); await expect(p.locator('#start')).toBeVisible(); await p.waitForTimeout(i ? 2500 : 0); await preso(p, false); await joga(p); await preso(p); await expect(p.locator('#panel')).toBeHidden(); }
 });
 test('Página que não deixa prender o mouse: dá para mirar arrastando e atirar com um clique', async ({portal}) => {
   const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}}); await p.evaluate(() => { document.getElementById('view').requestPointerLock = () => Promise.reject(new DOMException('não', 'NotAllowedError')); });

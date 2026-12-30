@@ -136,6 +136,8 @@ export function aquece() {
     modos = E.mode === 'ar' ? ['cam'] : E.semCamera ? [local] : ['cam', local],
     l = [];
   for (const m of modos) for (const [k, o] of pe) l.push({k: m + k, o, camera: m === 'cam'});
+  // Cada peça é desenhada sem o resto da cena: o local precisa da vez dele
+  if (E.semCamera && E.lugar) l.push({k: local + 'lugar', o: E.lugar.g});
   l.push({k: 'arma', o: fp.scene, arma: 1});
   for (const id in fp.W) if (fp.W[id].ok) l.push({k: 'arma' + id, o: fp.W[id].g, arma: 1});
   fila = l.filter(q => !feitas.has(q.k));

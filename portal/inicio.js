@@ -62,8 +62,8 @@ $('go').onclick = async () => {
     place();
     if (E.entrada === 'mouse') {
       ensina();
-      // Esc durante o carregamento: começa pausado, com o mouse livre
-      if ((await travou) && !preso()) pausa();
+      // Esc durante o carregamento: começa pausado, com o mouse livre. Sem esperar aqui, para não travar o próximo clique em Jogar
+      travou.then(v => v && E.run && !preso() && pausa());
     } else if (!E.car.on) say('Toque na tela para atirar', 2.4);
   } finally {
     abrindo = false;

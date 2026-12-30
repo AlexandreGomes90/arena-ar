@@ -1,6 +1,6 @@
 // Versão do portal: montada em dist/portal, sem câmera, sem rede e sem nada de fora da pasta
 import {readFileSync, statSync} from 'node:fs';
-import {test, expect, montado, joga, lista, pasta, TUDO} from './portal-apoio.js';
+import {test, expect, montado, joga, pausa, lista, pasta, TUDO} from './portal-apoio.js';
 import {prepara, abre, LIBERADO} from './apoio.js';
 montado();
 
@@ -29,7 +29,7 @@ test('Portal: as seis missões da carreira começam e a primeira termina', async
     const r = await p.evaluate(() => { for (let k = 0; k < 40 * 12; k++) { arena.P.hp = 100; arena.step(1 / 40); if (k % 40 === 0) { arena.draw(1 / 40); arena.hud(1 / 40); } } return {on: arena.car.on, m: arena.car.m.id, local: arena.lugar.nome, em: arena.car.m.local, vivos: arena.bots.filter(b => !b.dead && !b.fora && !b.off).length}; });
     expect(r.on).toBe(true); expect(r.local).toBe(r.em); expect(r.vivos, r.m).toBeGreaterThan(0);
     if (!i) { await p.evaluate(() => { for (let k = 0; k < 8; k++) arena.car.kill({tipo: 'assalto', n: 'Lince'}, true); }); await expect(p.locator('#fim')).toContainText('Missão cumprida'); await p.locator('#fim [data-f=i]').click(); }
-    else { await p.locator('#open').click(); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#exit').click(); }
+    else { await pausa(p); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#exit').click(); }
     await expect(p.locator('#start')).toBeVisible();
   }
 });
@@ -45,7 +45,7 @@ test('Portal: treino livre nos três locais, com as seis armas e as cinco granad
       A.P.hp = 1; A.P.safe = 0; A.hurtMe(50); for (let k = 0; k < 40 * 4; k++) A.step(1 / 40); A.hud(1 / 40);
       return {...o, abates: P.kills, vivo: !P.dead, quedas: P.deaths, lancador: A.fp.W.Grenade_1.v.f}; });
     expect(r.armas).toEqual([1, 1, 1, 1, 1, 1]); expect(r.abates).toBeGreaterThan(0); expect(r.vivo).toBe(true); expect(r.quedas).toBeGreaterThan(0); expect(r.lancador).toBe('lancador');
-    await p.locator('#open').click(); await expect(p.locator('#form input')).toHaveCount(3); await p.locator('#exit').click();
+    await pausa(p); await expect(p.locator('#form input[type=checkbox]')).toHaveCount(3); await p.locator('#exit').click();
   }
 });
 test('Portal: acerto sem vermelho, queda que some em até 2 segundos e corpo caído que não reage', async ({portal}) => {
@@ -84,7 +84,7 @@ test('Portal: textos neutros, sem nome de arma real', async () => {
 });
 test('Portal: desligar os tiros no treino livre não desarma a carreira', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true}), roda = () => p.evaluate(() => { let menor = 100; for (let i = 0; i < 40 * 60; i++) { arena.step(1 / 40); menor = Math.min(menor, arena.P.hp); } return {menor, quedas: arena.P.deaths}; }), sai = async () => { await p.locator('#exit').click(); await expect(p.locator('#start')).toBeVisible(); };
-  await p.locator('#vb').click(); await joga(p); await p.locator('#open').click(); await p.locator('#c-revidam').uncheck(); await p.locator('#close').click(); expect((await roda()).menor).toBe(100); await p.locator('#open').click(); await sai();
+  await p.locator('#vb').click(); await joga(p); await pausa(p); await p.locator('#c-revidam').uncheck(); await p.locator('#close').click(); await expect(p.locator('#panel')).toBeHidden(); expect((await roda()).menor).toBe(100); await pausa(p); await sai();
   await p.locator('#vc').click(); await p.locator('.mi').first().click(); await joga(p); expect((await roda()).menor).toBeLessThan(100);
 });
 test('Portal: depois de começar, nenhum programa gráfico novo', async ({portal}) => {
