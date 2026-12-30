@@ -1,0 +1,81 @@
+// Liga os botões da versão do portal e inicia o jogo: carreira e treino livre, sem câmera
+import {$} from '../jogo/base.js?v=24';
+import {E, P, things, bots, smokes} from '../jogo/estado.js?v=24';
+import {C, G, ARM, S, mags, paiol, TIPO} from '../jogo/ajustes.js?v=24';
+import {R, cam, scene, L, B} from '../jogo/cena.js?v=24';
+import {fp} from '../jogo/carga.js?v=24';
+import {ac, sound, gravados, toca} from '../jogo/som.js?v=24';
+import {say} from '../jogo/interface.js?v=24';
+import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
+import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
+import {pick, shoot, reload} from '../jogo/armas.js?v=24';
+import {use} from '../jogo/granadas.js?v=24';
+import {ai} from '../jogo/inimigos.js?v=24';
+import {size, ritmo} from '../jogo/tela.js?v=24';
+import {gshow, drop} from '../jogo/controles.js?v=24';
+import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
+import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
+import {arsenal} from '../jogo/arsenal.js?v=24';
+import {poe} from '../jogo/itens.js?v=24';
+import '../jogo/turma.js?v=24';
+import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
+
+arsenal().catch(e => console.warn(e));
+size();
+gshow();
+pick(E.cur);
+
+function modo(carreira) {
+  E.car.want = carreira;
+  $('vc').setAttribute('aria-pressed', carreira);
+  $('vb').setAttribute('aria-pressed', !carreira);
+  $('car').hidden = !carreira;
+  $('loc').hidden = carreira;
+  if (carreira) E.car.menu();
+  previa();
+}
+$('vc').onclick = () => modo(true);
+$('vb').onclick = () => modo(false);
+E.car.muda = previa;
+menuLoc();
+modo(true);
+
+let abrindo = false; // dois toques seguidos não podem começar a partida duas vezes
+$('go').onclick = async () => {
+  if (abrindo) return;
+  abrindo = true;
+  try {
+    sound(); // direto no toque: o iPhone só libera o som assim
+    manterAcesa();
+    await vai(alvoLocal());
+    setMode('sala');
+    await pronto();
+    ambiente(true);
+    $('start').hidden = true;
+    $('hud').hidden = false;
+    E.run = true;
+    place();
+    if (!E.car.on) say('Toque na tela para atirar', 2.4);
+  } finally {
+    abrindo = false;
+  }
+};
+document.addEventListener('visibilitychange', () => (document.hidden ? drop() : ac && ac.resume()));
+
+// Para os testes
+window.arena = {
+  E, R, cam, scene, L, B, P, C, G, S, ARM, TIPO, mags, paiol, bots, ai, things, smokes, fp, locais, ritmo,
+  som: {gravados, toca},
+  car: E.car,
+  get lugar() {
+    return E.lugar;
+  },
+  get cur() {
+    return E.cur;
+  },
+  vai, setMode, falta, aquece, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+};
+window.arenaOk = 1;
+$('ar').hidden = true;
+$('go').disabled = false;
+requestAnimationFrame(frame);

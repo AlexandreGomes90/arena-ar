@@ -48,7 +48,7 @@ function amostras() {
     ...Object.keys(ITEM).map(corpo),
     antena(), // ponto a proteger
     kit({ghost: ghostM}), // boneco do decoy
-    ...[moveis[0], cartoes[0].m].map(o => new T.Mesh(o.geometry, o.material)), // o que cobre o inimigo na câmera
+    ...[moveis[0], cartoes[0]?.m].filter(Boolean).map(o => new T.Mesh(o.geometry, o.material)), // o que cobre o inimigo na câmera
   );
   // Saem das listas da partida: aqui são só amostras
   fx.splice(n).forEach(q => g.add(q.o));
@@ -123,7 +123,8 @@ export function aquece() {
       ...am.children.map(o => [o.uuid, o]),
       ...furos.slice(0, 1).map(o => [o.uuid, o]),
     ],
-    modos = E.mode === 'ar' ? ['cam'] : ['cam', E.lugar && !E.duel ? E.lugar.nome : 'sala'],
+    local = E.lugar && !E.duel ? E.lugar.nome : 'sala',
+    modos = E.mode === 'ar' ? ['cam'] : E.semCamera ? [local] : ['cam', local],
     l = [];
   for (const m of modos) for (const [k, o] of pe) l.push({k: m + k, o, camera: m === 'cam'});
   l.push({k: 'arma', o: fp.scene, arma: 1});

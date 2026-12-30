@@ -92,7 +92,7 @@ E.car.want = true;
 // Tela cheia: o Android permite pelo toque; no iPhone, só abrindo pelo ícone na Tela de Início
 // A tela não apaga no meio do jogo
 let acesa = null;
-const manterAcesa = () => {
+export const manterAcesa = () => {
   if (navigator.wakeLock && !document.hidden && (!acesa || acesa.released))
     navigator.wakeLock
       .request('screen')
@@ -117,6 +117,7 @@ export function stopCam() {
   stopXR();
   semMoveis();
   limpaPessoas();
+  if (E.semCamera) return;
   if (E.stream) E.stream.getTracks().forEach(t => t.stop());
   E.stream = null;
   $('video').srcObject = null;

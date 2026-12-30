@@ -8,6 +8,8 @@ Os arquivos GLB vieram do projeto [mini-cry](https://github.com/vvanghelue/mini-
 - rifle_ak.glb: AKM, LonesomeDucky, CC0. https://opengameart.org/content/akm
 - smg.glb e shotgun.glb: 3D Model Haven gun pack, Rajil Jose Macatangay, CC0. https://archive.org/details/gun_models.7z
 - rpg.glb: "RPG-7", Tactical_Gamer, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptado: escala, rotação e texturas. https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd
+- lancador.glb: lança-granadas próprio, modelado por código em ferramentas/pecas/lancador.py. Substitui o rpg.glb na versão do portal, que não leva nome de arma real.
+- m2/AR_1.glb, m2/AR_3.glb, m2/Pistol_2.glb, m2/SMG_2.glb, m2/Sniper_1.glb, m2/Grenade_1.glb e m2/Grenade.glb: pacote Modular Sci Fi Guns (nov. 2021), Quaternius, CC0 1.0. https://quaternius.com
 - m2/tita.glb, m2/granadeiro.glb e m2/elite.glb: armaduras próprias do Arena AR, modeladas por código em ferramentas/pecas/pecas.py.
 
 ## Microsoft Rocketbox: MIT License
@@ -64,4 +66,11 @@ De onde os arquivos foram baixados em 22/12/2026, porque os sites de origem não
 - github.com/ABCDsolutions/OPERATION-BLACK-HORIZON, `d1fbd7b`, `shot_dmr.wav`. Origem e CC0 em `docs/ASSET_LICENSES.md`.
 - github.com/kapishdima/soundcn, `7cbfbb3`, só a pasta `assets/kenney_impact-sounds`.
 
-Conferido na página de origem: The Free Firearm Sound Library e Fantozzi's Footsteps. Falta abrir as páginas de Shotgun Reload, Gun reload sounds, 25 CC0 bang, Footsteps (Leather, Cloth, Armor) e Kenney. Antes de vender o jogo, refaça os cortes a partir dos pacotes originais.
+## Conferência de 30/12/2026
+
+Todos os itens permitem uso comercial. Como cada um foi conferido:
+
+- **Página de origem aberta, com a licença à vista:** The Free Firearm Sound Library, Fantozzi's Footsteps, Shotgun Reload Sound Effects (zer0_sol), Gun reload sounds (SpringySpringo), 25 CC0 bang (rubberduck), Footsteps (Leather, Cloth, Armor) (HaelDB: OGA-BY 3.0 ou CC0, usamos CC0), Impact Sounds (Kenney), AKM (LonesomeDucky), Service Pistol e Bolt Action Rifle (Poly Haven), pacote de armas de Rajil Jose Macatangay (archive.org), ambientCG e a licença do Microsoft Rocketbox.
+- **Som comparado com a gravação original:** recarga, bomba e cartucho da escopeta, explosões, lançador e passos batem com os pacotes originais. Os 11 arquivos da Kenney são idênticos aos do pacote.
+- **Modelo comparado com o original:** as sete peças da Quaternius têm as mesmas medidas ou a mesma contagem de triângulos do pacote, que traz o texto da CC0.
+- **Só pela declaração de quem converteu ou cortou:** os tiros (pistola, SMG, rifle, escopeta e precisão), porque a biblioteca original não abriu no ambiente de trabalho; e as armas e os braços em primeira pessoa, convertidos pelo mini-cry. A licença da fonte está confirmada; a comparação arquivo por arquivo, não.

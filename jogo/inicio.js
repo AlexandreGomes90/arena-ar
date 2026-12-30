@@ -1,6 +1,4 @@
 // Liga os botões do começo e inicia o jogo
-import * as T from 'three';
-import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {$, LINK} from './base.js?v=24';
 import {E, smokes, P, things, bots, xr, liga} from './estado.js?v=24';
 import {C, G, ARM, S, mags, paiol, TIPO} from './ajustes.js?v=24';
@@ -10,7 +8,6 @@ import {ac, sound, gravados, toca} from './som.js?v=24';
 import {fly} from './colisao.js?v=24';
 import {say} from './interface.js?v=24';
 import {parts, jolt, blast, bang} from './efeitos.js?v=24';
-import {thumbs, wheelArms} from './modelos.js?v=24';
 import {locais, vai, ambiente, furos} from './lugares.js?v=24';
 import {net} from './rede.js?v=24';
 import {ori, inHand, olho, openEye, found, boxHit} from './reconhecimento.js?v=24';
@@ -26,28 +23,14 @@ import './painel.js?v=24';
 import {setDuel, sala, enter} from './duelo.js?v=24';
 import {full, stopCam, place, alvoLocal, menuLoc, previa, setMode} from './fluxo.js?v=24';
 import {scan, begin, startXRgame, measure, calUI, sozinho} from './calibracao.js?v=24';
-import {med, aquece, pronto, falta} from './aquece.js?v=24';
+import {med, pronto, falta} from './aquece.js?v=24';
+import {arsenal} from './arsenal.js?v=24';
 import {poe, campoItens} from './itens.js?v=24';
 import {ponto, poePonto, ferePonto} from './ponto.js?v=24';
 import {turma, setTurma, entra} from './turma.js?v=24';
 import {step, hud, draw, frame} from './quadro.js?v=24';
 
-// As outras armas chegam em segundo plano; depois, as miniaturas passam a ser delas
-(async () => {
-  for (const a of ARM) await fp.load(a.id);
-  while (!window.arenaOk) await new Promise(q => setTimeout(q, 60));
-  for (const b of ai) if (TIPO[b.tipo].arma !== b.g.weapon) b.g.arm(TIPO[b.tipo].arma);
-  aquece();
-  const Q = new T.WebGLRenderer({antialias: true, alpha: true});
-  Q.setSize(208, 80);
-  Q.toneMapping = T.ACESFilmicToneMapping;
-  const e = new T.PMREMGenerator(Q).fromScene(new RoomEnvironment(), 0.04).texture;
-  ARM.forEach((a, i) => (thumbs[i] = fp.thumb(Q, a.id, e)));
-  Q.dispose();
-  Q.forceContextLoss();
-  wheelArms();
-  $('wep').querySelector('img').src = thumbs[E.cur];
-})().catch(e => console.warn(e));
+arsenal().catch(e => console.warn(e));
 size();
 gshow();
 pick(E.cur);

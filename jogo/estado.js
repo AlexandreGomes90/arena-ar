@@ -41,6 +41,7 @@ export const E = {
   foe: null,
   car: null,
   turma: null,
+  semCamera: false, // versão do portal: só os locais prontos
 };
 // Ligações: funções de arquivos carregados depois, que os de antes também chamam. Evitam importação em círculo
 export const liga = {};

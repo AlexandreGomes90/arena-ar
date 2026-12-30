@@ -1,0 +1,2 @@
+export const preparo = () => {},
+  sozinho = () => {};

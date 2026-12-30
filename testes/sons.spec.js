@@ -2,7 +2,7 @@
 import {test, expect, LIBERADO} from './apoio.js';
 import {statSync} from 'node:fs';
 
-const comeca = async p => { await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible(); };
+const comeca = async p => { await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible({timeout: 60000}); }; // sem placa de vídeo, abrir leva mais de 20 s; quem mede a abertura é o portal.spec.js
 const pronto = p => p.waitForFunction(() => window.arena.som.gravados.estado === 'pronto');
 
 test('O arquivo de sons cabe em 1,5 MB e só baixa depois do primeiro toque', async ({jogo}) => {

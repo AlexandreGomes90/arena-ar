@@ -1,0 +1,92 @@
+// Versão do portal: montada em dist/portal, sem câmera, sem rede e sem nada de fora da pasta
+import {test as base, expect} from '@playwright/test';
+import {execFileSync} from 'node:child_process';
+import {readFileSync, readdirSync, statSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {vigia, LIBERADO} from './apoio.js';
+const raiz = fileURLToPath(new URL('..', import.meta.url)), pasta = raiz + 'dist/portal/', URL_PORTAL = 'http://127.0.0.1:8765/dist/portal/index.html';
+
+const test = base.extend({
+  portal: async ({playwright}, use) => {
+    // Um navegador por teste: sem placa de vídeo, o desenho que sobra de um teste pesado atrasava a abertura do seguinte em mais de um minuto
+    const browser = await playwright.chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+    const erros = [], fora = [], pedidos = new Map(), abertos = [];
+    await use({fora, pedidos, abre: async (op = {}) => {
+      const c = await browser.newContext({permissions: [], ...op.tela}); abertos.push(c);
+      // Aqui nada é servido de mentira: pedido para outro endereço é falha
+      await c.route(u => u.hostname !== '127.0.0.1', r => { fora.push(r.request().url()); return r.abort(); });
+      await c.addInitScript(([g, q]) => { if (q) window.arenaStop = 1; let a = 1; window.semear = n => { a = n; }; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        window.pediuCamera = 0; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => { window.pediuCamera++; return Promise.reject(Error('câmera')); };
+        for (const k in g) localStorage.setItem(k, g[k]); }, [op.guardado || {}, !!op.parado]);
+      const p = await c.newPage(); vigia(p, erros); p.on('response', async r => { try { pedidos.set(r.url(), (await r.body()).length); } catch (e) {} });
+      await p.goto(URL_PORTAL); await p.waitForFunction(() => window.arenaOk, null, {timeout: 120000}); return p;
+    }});
+    for (const c of abertos) await c.close(); await browser.close();
+    expect(erros, 'erros no console').toEqual([]); expect(fora, 'pedidos para fora da pasta').toEqual([]);
+  },
+});
+test.beforeAll(() => { execFileSync('node', ['ferramentas/portal/monta.mjs'], {cwd: raiz, stdio: 'inherit'}); });
+const TUDO = JSON.stringify({xp: 9000, est: {c1m1: [3, 3, 3], c1m2: [3, 3, 3], c1m3: [3, 3, 3], c2m1: [3, 3, 3], c2m2: [3, 3, 3], c2m3: [3, 3, 3]}, nivel: 0, dias: [], partidas: []}); // as seis missões abertas
+const joga = async p => { await p.locator('#go').click(); await expect(p.locator('#hud')).toBeVisible({timeout: 90000}); },
+  lista = d => readdirSync(d).flatMap(f => statSync(d + f).isDirectory() ? lista(d + f + '/') : [d + f]);
+
+test('Portal: o pacote só tem o que o modo sem câmera usa e cabe nos limites', () => {
+  const arq = lista(pasta), nomes = arq.map(f => f.slice(pasta.length)), bytes = arq.reduce((s, f) => s + statSync(f).size, 0);
+  expect(bytes).toBeLessThan(20 * 1048576); expect(arq.length).toBeLessThan(1500);
+  expect(nomes.filter(f => /olho|onnx|tflite|wasm|rpg|sala\.js|conexao/i.test(f))).toEqual([]);
+  const texto = readFileSync(pasta + 'jogo.js', 'utf8') + readFileSync(pasta + 'index.html', 'utf8');
+  for (const s of ['8thwall', 'XR8', 'getUserMedia', 'mqtt', 'wss://', 'RTCPeer', 'jsdelivr', 'googleapis', 'DeviceMotion', 'devicemotion', 'deviceorientation', 'Worker(']) expect(texto.includes(s), s).toBe(false);
+  // Caminho começando com barra quebraria dentro do endereço do portal
+  expect([...texto.matchAll(/(?:src|href)=["']\/|url\(["']?\/|["'`]\/(?:m2|fp|sons|locais|fontes)\//g)].map(m => m[0])).toEqual([]);
+  const l = readFileSync(pasta + 'licencas.txt', 'utf8'); for (const s of ['Copyright (c) 2020 Microsoft', 'three.js authors', 'SIL Open Font License']) expect(l).toContain(s);
+});
+test('Portal: a tela inicial só oferece carreira e treino livre, e nada fala de câmera ou rival', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, tela: {viewport: {width: 800, height: 450}}});
+  await expect(p.locator('#seg button')).toHaveText(['Carreira', 'Treino livre']);
+  await expect(p.locator('body')).not.toContainText(/câmera|rival|em grupo|um contra um/i);
+  await p.locator('#vb').click(); await expect(p.locator('#loc button')).toHaveCount(3); await expect(p.locator('#car')).toBeHidden();
+  expect(await p.evaluate(() => document.fonts.ready.then(() => [document.fonts.check('600 16px Barlow'), document.fonts.check('700 20px "Barlow Semi Condensed"')]))).toEqual([true, true]);
+  expect(await p.evaluate(() => window.pediuCamera)).toBe(0);
+});
+test('Portal: as seis missões da carreira começam e a primeira termina', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': TUDO}, parado: true});
+  for (let i = 0; i < 6; i++) {
+    await p.locator(`[data-c="${i < 3 ? 1 : 2}"]`).click(); await p.locator(`.mi[data-m="${i}"]`).click(); await joga(p);
+    const r = await p.evaluate(() => { for (let k = 0; k < 40 * 12; k++) { arena.P.hp = 100; arena.step(1 / 40); if (k % 40 === 0) { arena.draw(1 / 40); arena.hud(1 / 40); } } return {on: arena.car.on, m: arena.car.m.id, local: arena.lugar.nome, em: arena.car.m.local, vivos: arena.bots.filter(b => !b.dead && !b.fora && !b.off).length}; });
+    expect(r.on).toBe(true); expect(r.local).toBe(r.em); expect(r.vivos, r.m).toBeGreaterThan(0);
+    if (!i) { await p.evaluate(() => { for (let k = 0; k < 8; k++) arena.car.kill({tipo: 'assalto', n: 'Lince'}, true); }); await expect(p.locator('#fim')).toContainText('Missão cumprida'); await p.locator('#fim [data-f=i]').click(); }
+    else { await p.locator('#open').click(); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#exit').click(); }
+    await expect(p.locator('#start')).toBeVisible();
+  }
+});
+test('Portal: treino livre nos três locais, com as seis armas e as cinco granadas', async ({portal}) => {
+  const p = await portal.abre({parado: true}); await p.waitForFunction(() => arena.ARM.every(a => arena.fp.W[a.id]?.ok), null, {timeout: 60000});
+  await p.locator('#vb').click();
+  for (let i = 0; i < 3; i++) {
+    await p.locator('#loc button').nth(i).click(); await joga(p);
+    const r = await p.evaluate(async () => { const A = arena, P = A.P, o = {abates: 0, armas: []};
+      for (let w = 0; w < 6; w++) { A.pick(w); await A.fp.show(A.ARM[w].id); for (let k = 0; k < 40; k++) A.step(1 / 40); const antes = A.mags[w]; P.trig = true; A.shoot(); o.armas.push(antes - A.mags[w]); A.draw(1 / 40); }
+      for (const k of ['ex', 'fu', 'fl', 'mi', 'de']) { P.gcool = 0; A.use(k); for (let i = 0; i < 60; i++) A.step(1 / 40); A.draw(1 / 40); }
+      for (let k = 0; k < 40 * 20 && !P.kills; k++) { P.hp = 100; A.step(1 / 40); const b = A.bots.find(b => !b.dead && !b.fora && !b.off); if (b && k % 20 === 0) A.hurtBot(b, 40, 'tiro', 0, false, 'tronco'); }
+      A.P.hp = 1; A.P.safe = 0; A.hurtMe(50); for (let k = 0; k < 40 * 4; k++) A.step(1 / 40); A.hud(1 / 40);
+      return {...o, abates: P.kills, vivo: !P.dead, quedas: P.deaths, lancador: A.fp.W.Grenade_1.v.f}; });
+    expect(r.armas).toEqual([1, 1, 1, 1, 1, 1]); expect(r.abates).toBeGreaterThan(0); expect(r.vivo).toBe(true); expect(r.quedas).toBeGreaterThan(0); expect(r.lancador).toBe('lancador');
+    await p.locator('#open').click(); await expect(p.locator('#form input')).toHaveCount(3); await p.locator('#exit').click();
+  }
+});
+test('Portal: depois de começar, nenhum programa gráfico novo', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true});
+  await p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma) && !arena.falta(), null, {timeout: 60000});
+  await p.locator('.mi').nth(1).click(); await joga(p);
+  const r = await p.evaluate(() => { const A = arena, P = A.P, n = A.R.info.programs.length; let k = 0;
+    for (let i = 0; i < 40 * 45; i++) { P.hp = 100; if (i % 160 === 150) A.pick([0, 1, 3, 4, 5, 2][i / 160 | 0] ?? 2); if (i % 120 === 60) { const g = ['ex', 'fu', 'fl', 'mi', 'de'][k++ % 5]; P.stock[g] = 2; P.gcool = 0; A.use(g); } if (i === 700) A.poe('kit'); const b = A.bots.find(b => !b.off && !b.dead && !b.fora); if (b) { P.yaw = Math.atan2(P.p.x - b.p.x, P.p.z - b.p.z); P.pitch = 0; A.cam.position.copy(P.p); A.cam.rotation.set(0, P.yaw, 0); A.cam.updateMatrixWorld(); if (i % 60 < 14) { P.trig = true; A.shoot(); } } A.step(1 / 40); if (i % 3 === 0) A.draw(.075); if (A.car.fim) break; }
+    return A.R.info.programs.length - n; });
+  expect(r).toBe(0);
+});
+test('Portal: quanto baixa e quanto demora da abertura ao jogo', async ({portal}) => {
+  const t0 = Date.now(), p = await portal.abre(), abriu = Date.now() - t0; await joga(p); const jogando = Date.now() - t0;
+  await p.waitForFunction(() => arena.som.gravados.estado === 'pronto', null, {timeout: 60000});
+  const mb = [...portal.pedidos.values()].reduce((a, b) => a + b, 0) / 1048576;
+  console.log(`PORTAL menu em ${(abriu / 1000).toFixed(1)} s, jogando em ${(jogando / 1000).toFixed(1)} s, ${mb.toFixed(1)} MB em ${portal.pedidos.size} pedidos`);
+  expect(mb).toBeLessThan(20); expect(abriu).toBeLessThan(20000);
+});

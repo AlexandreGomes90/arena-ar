@@ -5,7 +5,7 @@ const raiz = new URL('..', import.meta.url), le = f => readFileSync(new URL(f, r
 
 test('Todos os arquivos usam o mesmo número de versão', () => {
   const v = new Set();
-  for (const pasta of ['', 'jogo/', 'fp/'])
+  for (const pasta of ['', 'jogo/', 'fp/', 'portal/', 'portal/vazios/'])
     for (const f of readdirSync(new URL(pasta || '.', raiz)).filter(f => /\.(js|html)$/.test(f))) {
       const t = le(pasta + f);
       for (const m of t.matchAll(/\?v=(\d+)/g)) v.add(m[1]);
