@@ -1,6 +1,7 @@
 // Monta a versão do portal em dist/portal, a partir do mesmo código do jogo: npm run portal
 import {build} from 'esbuild';
 import {cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -64,9 +65,11 @@ const index = le('index.html'),
     .filter(l => !/id="(cal|tplaca)"/.test(l))
     .join('\n'),
   virar = corta('<div id="turn"', '<section id="panel"');
+// Código novo, endereço novo: ninguém fica com o arquivo antigo guardado
+const codigo = createHash('sha256').update(readFileSync(path.join(sai, 'jogo.js'))).digest('hex').slice(0, 8);
 writeFileSync(
   path.join(sai, 'index.html'),
-  le('portal/pagina.html').replace('{{estilos}}', () => estilos).replace('{{partida}}', () => partida).replace('{{virar}}', () => virar),
+  le('portal/pagina.html').replace('{{estilos}}', () => estilos).replace('{{partida}}', () => partida).replace('{{virar}}', () => virar).replace('{{codigo}}', codigo),
 );
 
 // 3. Arquivos que o jogo baixa

@@ -74,6 +74,11 @@ test('Portal: treino livre nos três locais, com as seis armas e as cinco granad
     await p.locator('#open').click(); await expect(p.locator('#form input')).toHaveCount(3); await p.locator('#exit').click();
   }
 });
+test('Portal: desligar os tiros no treino livre não desarma a carreira', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true}), roda = () => p.evaluate(() => { let menor = 100; for (let i = 0; i < 40 * 60; i++) { arena.step(1 / 40); menor = Math.min(menor, arena.P.hp); } return {menor, quedas: arena.P.deaths}; }), sai = async () => { await p.locator('#exit').click(); await expect(p.locator('#start')).toBeVisible(); };
+  await p.locator('#vb').click(); await joga(p); await p.locator('#open').click(); await p.locator('#c-revidam').uncheck(); await p.locator('#close').click(); expect((await roda()).menor).toBe(100); await p.locator('#open').click(); await sai();
+  await p.locator('#vc').click(); await p.locator('.mi').first().click(); await joga(p); expect((await roda()).menor).toBeLessThan(100);
+});
 test('Portal: depois de começar, nenhum programa gráfico novo', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true});
   await p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma) && !arena.falta(), null, {timeout: 60000});

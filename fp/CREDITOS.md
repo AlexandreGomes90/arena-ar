@@ -40,7 +40,7 @@ SOFTWARE.
 
 Texturas de ambientCG (https://ambientcg.com), CC0 1.0: Asphalt031, Bricks085, Bricks097, Concrete034, Concrete036, CorrugatedSteel005, CorrugatedSteel009, Facade018A, MetalPlates004, MetalPlates008, PaintedPlaster006, PaintedPlaster017, PavingStones150, Planks039, Plaster007. Baixadas de https://github.com/null3d-engine/sample-assets, reduzidas e com a sombra de contato somada à cor.
 
-Peças, sinalização, placas de néon e luz pré-calculada: feitas para este jogo. Os nomes nas placas são inventados.
+Peças, sinalização, placas de néon, janelas acesas (t/janelas.jpg) e luz pré-calculada: feitas para este jogo. Os nomes nas placas são inventados.
 
 ## Sons (sons/sons.wav)
 

@@ -20,6 +20,11 @@
   <div><h1>Visor Down</h1>
   <p id="intro">Missões contra um esquadrão inimigo. Ganhe experiência e libere armas.</p>
   <div id="seg"><button id="vc" aria-pressed="true">Carreira</button><button id="vb" aria-pressed="false">Treino livre</button></div>
+  <ul id="dicas">
+    <li>Toque na tela para atirar. Segure para rajada.</li>
+    <li>Granada e arma: um toque usa, segurar troca.</li>
+    <li>Contém clarões.</li>
+  </ul>
   <p id="ar" role="status">Carregando</p></div>
   <div><div id="car"></div><div id="loc" hidden></div>
   <div class="gos"><button class="go" id="go" disabled>Jogar</button></div></div>
@@ -32,6 +37,6 @@
   <p id="cred"><a href="licencas.txt" target="_blank" rel="noopener">Créditos e licenças</a></p>
 </div></section>
 <script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Algo não carregou. Recarregue a página'},true)</script>
-<script type="module" src="jogo.js"></script>
+<script type="module" src="jogo.js?v={{codigo}}"></script>
 </body>
 </html>

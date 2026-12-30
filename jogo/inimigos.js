@@ -764,7 +764,7 @@ export function stepBots(dt) {
       }
 }
 const rndR = ([a, b]) => a + Math.random() * (b - a),
-  inf_fire = () => C.revidam;
+  inf_fire = () => C.revidam || (E.semCamera && E.car.on); // no portal, a opção só aparece no treino livre: não pode desarmar a carreira
 export const lzM = new T.MeshBasicMaterial({
     color: 0xff2a1a,
     transparent: true,
