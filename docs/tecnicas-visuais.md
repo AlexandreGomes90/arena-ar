@@ -15,10 +15,18 @@ Lista de 12 técnicas de um vídeo (28/12/2026), conferidas no código do Arena 
 | Muzzle flash | Tiro que acende a parede | Versão 24 | `clarao()`, em `cenario.js`: conta no desenho da parede, sem luz nova na cena |
 | Particle system | Poeira e lasca | Versão 24 | `furo()`; até 220 peças no total (`part`, em `jogo/efeitos.js`) |
 | Volumetric smoke | Fumaça com corpo | Versão 24, imitação | Folhas com luz em cima e sombra embaixo, na cor do lugar. Volume de verdade custa caro no celular |
-| Color grading | Clima da imagem | Depois | Já há tom e névoa por local. Filtro na tela inteira custa um desenho a mais e, com câmera, separa o inimigo do lugar real |
+| Color grading | Clima da imagem | Só no portal | `CORES`, em `portal/imagem.js`: a cor sai pronta do desenho de cada peça, sem passo na tela inteira. Sombra e luz puxam para tons diferentes, e o preto continua preto |
+| Bloom | Neon e clarão que brilham | Só no portal | `brilho`, em `portal/imagem.js`: desenha pequeno só o que emite luz (camada `BRILHA`), com paredes e corpos em preto na frente, borra e soma. Na garagem e no galpão, só roda no instante do tiro |
+| Antisserrilhado | Borda lisa | Só no portal | Além do que já vinha ligado, em tela comum de computador desenha 1,4 vez maior. Sai sozinho abaixo de 51 quadros por segundo |
+| Hand IK | Dedos fechados na arma | Já tem | `VIEW.*.L`, em `fp/fp.js`: pega medida por contato, arma por arma |
+| Inertialization | Um gesto derrete no outro | Já tem | `derrete()`, em `fp/fp.js`: guarda a diferença no corte e a apaga em menos de meio segundo |
+| Foot locking | Pé que não patina | Já tem | `prende()` e `perna()`, em `fp/soldado.js`; só a menos de 14 m |
+| Reação ao tiro | Corpo que sente o lugar atingido | Já tem | Molas em `g.flinch()` e `g.cai()`, em `fp/soldado.js` |
 
 ## Regras
 - Nome de técnica no pedido não basta: diga onde, quanto pode custar e como conferir.
 - Meça antes e depois. A fumaça só vale se ninguém enxergar através dela: `testes/efeitos.spec.js` confere.
 - Nada pisca forte na tela inteira. Quem pede menos movimento no aparelho não recebe o clarão.
 - Ordem de desenho: pintura, marca e sombra com número negativo; efeito solto no ar com zero.
+- Material trocado para a cena toda (`overrideMaterial`): um para paredes e outro para corpos. Com um só, a biblioteca compilava um programa novo no meio da partida.
+- Mexeu na cor: confira se o inimigo não ficou mais parecido com o fundo. `ferramentas/medida/fotos.mjs` tira a foto com e sem ele.
