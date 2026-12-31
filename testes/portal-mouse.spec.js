@@ -62,11 +62,11 @@ test('Página que não deixa prender o mouse: dá para mirar arrastando e atirar
 test('Celular e notebook com tela de toque: o toque funciona, e cada um assume quando é usado', async ({portal}) => {
   const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}, tela: {hasTouch: true, viewport: {width: 1216, height: 684}}}); await joga(p); await preso(p);
   const a = await estado(p); await p.touchscreen.tap(600, 300); await expect(p.locator('body')).not.toHaveClass(/mouse/); await preso(p, false); await expect(p.locator('#panel')).toBeHidden(); await expect(p.locator('#stick')).toBeVisible(); await expect(p.locator('#aim')).toBeVisible();
-  await p.waitForTimeout(300); expect((await estado(p)).pente).toBeLessThan(a.pente);
+  await expect.poll(async () => (await estado(p)).pente, {timeout: 6000}).toBeLessThan(a.pente);
   await p.mouse.move(610, 310); await p.mouse.down(); await p.mouse.up(); await expect(p.locator('body')).toHaveClass(/mouse/); await preso(p); await expect(p.locator('#stick')).toBeHidden();
   const c = await portal.abre({tela: {hasTouch: true, isMobile: true, viewport: {width: 844, height: 390}}}); await expect(c.locator('body')).not.toHaveClass(/mouse/); await expect(c.locator('#dicas .t').first()).toBeVisible();
   await c.locator('#go').tap(); await expect(c.locator('#hud')).toBeVisible({timeout: 90000}); await expect(c.locator('#teclas')).toBeHidden(); await expect(c.locator('#stick')).toBeVisible(); expect(await c.evaluate(() => !!document.pointerLockElement)).toBe(false);
-  const m = await estado(c); await c.touchscreen.tap(420, 200); await c.waitForTimeout(400); expect((await estado(c)).pente).toBeLessThan(m.pente);
+  await c.waitForFunction(() => arena.P.cool <= 0 && !arena.P.dead); const m = await estado(c); await c.touchscreen.tap(420, 200); await expect.poll(async () => (await estado(c)).pente, {timeout: 6000}).toBeLessThan(m.pente); // com duas partidas abertas, a máquina de teste leva mais de 1 s por quadro
 });
 test('A mesma velocidade em 30, 60, 144 e 165 quadros por segundo', async ({portal}) => {
   const p = await abreMouse(portal, {parado: true, guardado: {'visor-teclas': '1'}}); await p.locator('#vb').click(); await joga(p);
