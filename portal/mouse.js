@@ -40,6 +40,8 @@ addEventListener(
   e => {
     if (e.pointerType !== 'mouse') toqueEm = performance.now();
     troca(e.pointerType === 'mouse' ? 'mouse' : 'toque');
+    // Ainda não prendeu nenhuma vez: tenta no clique, sem tirar a mira por arrasto, que é a reserva
+    if (e.pointerType === 'mouse' && !e.button && E.run && !paused() && !E.mouse && falhas < 3 && view.contains(e.target)) prende();
   },
   true,
 );
@@ -54,7 +56,7 @@ addEventListener(
 // ---- Prender e soltar o mouse
 let pedindo = null,
   falhas = 0, // página que não deixa prender o mouse: depois de três tentativas, mira arrastando
-  desistiu = false, // saiu para o menu com o pedido ainda no ar
+  desistiu = false, // saiu para o menu ou pausou com o pedido ainda no ar
   querendo = false; // soltura pedida pelo jogo: não abre a pausa
 const pede = () =>
   new Promise(ok => {
@@ -101,7 +103,9 @@ export function solta() {
 }
 export const pausa = () => {
   limpa();
-  if (E.run && $('fim').hidden && $('panel').hidden) $('open').onclick();
+  if (!E.run || !$('fim').hidden || !$('panel').hidden) return;
+  desistiu = true;
+  $('open').onclick();
 };
 document.addEventListener('pointerlockchange', () => {
   if (preso()) return;
@@ -109,18 +113,30 @@ document.addEventListener('pointerlockchange', () => {
   if (!querendo) pausa(); // Esc, troca de janela ou aviso do sistema
   querendo = false;
 });
+$('open').addEventListener('click', () => (desistiu = true));
 $('exit').addEventListener('click', () => {
   desistiu = true;
   solta();
 });
 // Fim da missão: o mouse volta para escolher o que fazer, e prende de novo no clique que começa outra
-new MutationObserver(() => $('fim').hidden || solta()).observe($('fim'), {attributes: true, attributeFilter: ['hidden']});
-$('fim').addEventListener('click', e => {
-  const f = e.target.dataset && e.target.dataset.f;
-  if (f && f !== 'i') prende();
-  if (f === 'i') desistiu = true;
-});
-document.addEventListener('visibilitychange', () => document.hidden && pausa());
+let escolheu = false; // uma escolha por tela de fim: Enter ou toque duplo pulava uma missão
+new MutationObserver(() => {
+  escolheu = false;
+  if (!$('fim').hidden) solta();
+}).observe($('fim'), {attributes: true, attributeFilter: ['hidden']});
+$('fim').addEventListener(
+  'click',
+  e => {
+    const f = e.target.dataset && e.target.dataset.f;
+    if (!f) return;
+    if (f === 'i') return void (desistiu = true);
+    if (escolheu) return e.stopImmediatePropagation();
+    escolheu = true;
+    prende();
+  },
+  true,
+);
+document.addEventListener('visibilitychange', () => document.hidden && E.entrada === 'mouse' && pausa());
 
 // ---- Mouse
 const mira = v => {
@@ -145,7 +161,7 @@ addEventListener('mousedown', e => {
   }
   if (e.button) return;
   if (!preso()) {
-    if (view.contains(e.target) && (E.mouse || falhas < 3)) prende();
+    if (view.contains(e.target) && E.mouse) prende();
     return;
   }
   if (P.dead) return;
@@ -159,6 +175,21 @@ addEventListener('mouseup', e => {
   if (e.button === 2) mira(false);
   if (e.button === 0) E.firing = false;
 });
+// Fora da partida, a roda e as setas rolam só a caixa aberta. No fim dela, a página do portal em volta não pode andar
+const cabe = (e, d) => {
+  for (; e && e !== document.body && e !== document; e = e.parentNode)
+    if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY) && (d < 0 ? e.scrollTop > 0 : e.scrollTop + e.clientHeight < e.scrollHeight - 1)) return true;
+  return false;
+};
+const ROLA = {ArrowDown: 40, ArrowUp: -40, PageDown: 300, PageUp: -300, Space: 300, Home: -1e5, End: 1e5};
+function rolaCaixa(e) {
+  const d = ROLA[e.code],
+    a = e.target;
+  if (!d || a.type === 'range' || (e.code === 'Space' && /^(BUTTON|INPUT)$/.test(a.tagName))) return; // a tecla é do botão ou da barra
+  e.preventDefault();
+  const c = ['fim', 'panel', 'start'].map($).find(q => !q.hidden);
+  if (c) c.scrollBy(0, d);
+}
 // Roda: próxima arma liberada. Junta os passinhos do touchpad e espera um pouco entre uma troca e outra
 let roda = 0,
   girouEm = 0,
@@ -175,7 +206,10 @@ export function gira(d) {
 addEventListener(
   'wheel',
   e => {
-    if (!E.run || paused()) return;
+    if (!E.run || paused()) {
+      if (!e.ctrlKey && !cabe(e.target, e.deltaY)) e.preventDefault();
+      return;
+    }
     e.preventDefault();
     const t = performance.now();
     if (t - rodouEm > 250) roda = 0;
@@ -208,15 +242,16 @@ function limpa() {
   E.aim = null;
   if (E.aimOn) mira(false);
 }
-addEventListener('blur', limpa);
+addEventListener('blur', () => E.entrada === 'mouse' && limpa());
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; // atalhos do navegador
   if (!$('fim').hidden && E.run && (e.code === 'Enter' || e.code === 'NumpadEnter')) {
+    if (e.repeat) return e.preventDefault(); // Enter que já vinha apertado não escolhe
     const b = $('fim').querySelector('.main');
     if (b && document.activeElement !== b) b.click();
     return;
   }
-  if (!E.run || paused()) return;
+  if (!E.run || paused()) return rolaCaixa(e);
   const c = e.code;
   if (ANDA[c] || c === 'Space') e.preventDefault(); // a página do portal não pode rolar
   if (e.repeat) return;
@@ -224,6 +259,8 @@ addEventListener('keydown', e => {
     em[c] = 1;
     anda();
     usou('andar');
+  } else if (c === 'Escape') {
+    if (!preso()) pausa(); // preso, quem solta é o navegador, e a pausa vem daí
   } else if (c === 'KeyP') preso() ? document.exitPointerLock() : pausa();
   else if (P.dead) return;
   else if (c === 'KeyR') {
@@ -242,6 +279,7 @@ addEventListener('keydown', e => {
     const l = kinds();
     E.gk = l[(l.indexOf(E.gk) + 1) % l.length];
     $('gren').innerHTML = icon(E.gk) + '<span></span>';
+    usou('tipo');
   }
 });
 addEventListener('keyup', e => {
@@ -268,6 +306,7 @@ export const TECLAS = [
   ['recarregar', T('R'), 'Recarregar'],
   ['arma', bicho(`<rect x="10" y="5" width="4" height="8" rx="2" ${cheio}/>`), 'Trocar de arma'],
   ['granada', T('G'), 'Granada: segure e solte'],
+  ['tipo', T('T'), 'Trocar de granada'],
   ['pausa', T('Esc'), 'Pausar'],
 ];
 export const listaTeclas = () => TECLAS.map(([k, d, t]) => `<div data-t="${k}"><i>${d}</i>${t}</div>`).join('');

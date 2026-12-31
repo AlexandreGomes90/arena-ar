@@ -10,7 +10,7 @@ import {kit, ghostM} from './modelos.js?v=24';
 import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=24';
 import {cartoes} from './pessoas.js?v=24';
 import {furos, locais} from './lugares.js?v=24';
-import {nadeBody} from './granadas.js?v=24';
+import {nadeBody, mira} from './granadas.js?v=24';
 import {ITEM, corpo} from './itens.js?v=24';
 import {antena} from './ponto.js?v=24';
 import {ritmo, NITIDEZ} from './camera.js?v=24';
@@ -131,6 +131,7 @@ export function aquece() {
       ...bots.filter(b => b.g).map(b => [b.g.uuid + (b.g.weapon || ''), b.g]),
       ...am.children.map(o => [o.uuid, o]),
       ...furos.slice(0, 1).map(o => [o.uuid, o]),
+      ...(E.semCamera ? mira.map(o => [o.uuid, o]) : []), // o primeiro G não pode compilar nada
     ],
     local = E.lugar && !E.duel ? E.lugar.nome : 'sala',
     modos = E.mode === 'ar' ? ['cam'] : E.semCamera ? [local] : ['cam', local],

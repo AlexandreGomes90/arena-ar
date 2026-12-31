@@ -57,6 +57,8 @@ function drag(el, on, move, off) {
     });
 }
 // Toque na tela: atira; com granada na mão, segurar mira e soltar lança
+// No portal, vale a hora do toque, não a hora em que o jogo o recebeu: num aparelho lento, o toque rápido virava longo e o tiro sumia
+const hora = e => (E.semCamera ? e.timeStamp : performance.now());
 const tch = {},
   stretch = dy => {
     if (E.mode === 'ar') E.extra = clamp(E.extra - dy * 0.03, -C.alcance, C.alcance);
@@ -76,7 +78,7 @@ export function hold(k) {
 drag(
   $('view'),
   e => {
-    const t = (tch[e.pointerId] = {m: 0, at: performance.now()});
+    const t = (tch[e.pointerId] = {m: 0, at: hora(e)});
     if (menus() || P.dead) {
       t.skip = 1;
       return;
@@ -126,7 +128,7 @@ drag(
       E.firing = false;
       return;
     }
-    if (!lost && t.m < 9 && performance.now() - t.at < 260) {
+    if (!lost && t.m < 9 && hora(e) - t.at < 260) {
       P.trig = true;
       shoot();
     }

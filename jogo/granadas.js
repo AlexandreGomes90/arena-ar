@@ -139,6 +139,7 @@ const pin = new T.Mesh(
 pin.rotation.x = -Math.PI / 2;
 pin.visible = false;
 scene.add(pin);
+export const mira = [dots, spot, pin]; // onde a granada vai cair
 export function target() {
   const d = cam.getWorldDirection(V()),
     o = P.p,

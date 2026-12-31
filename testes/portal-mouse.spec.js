@@ -38,7 +38,7 @@ test('Perder o mouse pausa tudo; voltar prende de novo; a sensibilidade muda o g
   const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}}); await joga(p); await preso(p); await expect(p.locator('#teclas')).toBeHidden();
   await p.keyboard.down('KeyW'); await p.evaluate(() => document.exitPointerLock()); await expect(p.locator('#panel')).toBeVisible(); // é o que o navegador faz no Esc
   const a = await p.evaluate(() => arena.E.time); await p.waitForTimeout(700); expect(await p.evaluate(() => arena.E.time)).toBe(a); expect((await estado(p)).mv).toEqual({x: 0, y: 0}); await p.keyboard.up('KeyW');
-  await expect(p.locator('#form .lista > div')).toHaveCount(8); const y0 = (await estado(p)).yaw; await move(p, 200); expect((await estado(p)).yaw).toBe(y0);
+  await expect(p.locator('#form .lista > div')).toHaveCount(9); const y0 = (await estado(p)).yaw; await move(p, 200); expect((await estado(p)).yaw).toBe(y0);
   await p.locator('#close').click(); await preso(p); await expect(p.locator('#panel')).toBeHidden();
   const gira = async () => { const b = (await estado(p)).yaw; await move(p, 100); return Math.abs((await estado(p)).yaw - b); };
   const g1 = await gira(); await p.keyboard.press('KeyP'); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#c-sens').fill('2'); await expect(p.locator('#o-sens')).toHaveText('2,0'); await p.locator('#close').click(); await preso(p); const g2 = await gira(); expect(g2 / g1).toBeCloseTo(2, 1);
@@ -77,4 +77,40 @@ test('A mesma velocidade em 30, 60, 144 e 165 quadros por segundo', async ({port
     return o; });
   console.log('quadros', JSON.stringify(r));
   for (const hz of [30, 144, 165]) { expect(r[hz].anda / r[60].anda, hz + ' andar').toBeCloseTo(1, 1); expect(Math.abs(r[hz].recarga - r[60].recarga), hz + ' recarga').toBeLessThan(.05); if (hz > 60) r[hz].tiros.forEach((n, w) => expect(n / r[60].tiros[w], `${hz} tiros da arma ${w}`).toBeCloseTo(1, 1)); }
+});
+test('Fora da partida, a roda e as setas não rolam a página do portal, só a caixa aberta', async ({portal}) => {
+  const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}, tela: {viewport: {width: 821, height: 462}}});
+  // O navegador só deixa a página de fora rolar se o jogo não segurar o aviso
+  const segura = () => p.evaluate(() => { const alvo = ['fim', 'panel', 'start'].map(i => document.getElementById(i)).find(q => !q.hidden), o = {}, manda = e => (alvo.dispatchEvent(e), e.defaultPrevented);
+    const roda = d => manda(new WheelEvent('wheel', {deltaY: d, bubbles: true, cancelable: true})), tecla = c => manda(new KeyboardEvent('keydown', {code: c, bubbles: true, cancelable: true}));
+    alvo.scrollTop = 0; o.topo = roda(-120); alvo.scrollTop = 1e5; o.fundo = roda(120); alvo.scrollTop = 0; const sobra = alvo.scrollHeight - alvo.clientHeight; o.meio = sobra > 1 ? !roda(120) : true;
+    o.teclas = ['ArrowDown', 'ArrowUp', 'Space', 'PageDown', 'End'].every(tecla); alvo.scrollTop = 0; tecla('ArrowDown'); o.rolou = sobra > 1 ? alvo.scrollTop > 0 : true; return o; });
+  const certo = {topo: true, fundo: true, meio: true, teclas: true, rolou: true};
+  expect(await segura(), 'menu').toEqual(certo); await joga(p); await preso(p); await p.keyboard.press('KeyP'); await expect(p.locator('#panel')).toBeVisible(); expect(await segura(), 'pausa').toEqual(certo);
+  // Na barra de sensibilidade as setas continuam mudando o valor
+  const s = await p.locator('#c-sens').inputValue(); await p.locator('#c-sens').focus(); await p.keyboard.press('ArrowRight'); expect(await p.locator('#c-sens').inputValue()).not.toBe(s);
+  await p.locator('#close').click(); await preso(p); await p.evaluate(() => { for (let i = 0; i < 8; i++) arena.car.kill({tipo: 'assalto', n: 'Lince'}, true); }); await expect(p.locator('#fim')).toBeVisible(); expect(await segura(), 'fim').toEqual(certo);
+});
+test('Enter duas vezes, segurado, ou clique duplo no fim da missão: só avança uma', async ({portal}) => {
+  const p = await portal.abre({mouse: true, tela: {viewport: {width: 1216, height: 684}}, guardado: {'visor-teclas': '1'}});
+  const ganha = async () => { await p.evaluate(() => { for (let i = 0; i < 12; i++) arena.car.kill({tipo: 'assalto', n: 'Lince'}, true); }); await expect(p.locator('#fim')).toBeVisible(); };
+  await joga(p); await preso(p); await ganha(); await p.keyboard.press('Enter'); await p.waitForTimeout(120); await p.keyboard.press('Enter'); await expect(p.locator('#fim')).toBeHidden({timeout: 60000}); await p.waitForTimeout(1500); expect(await p.evaluate(() => arena.car.m.id)).toBe('c1m2');
+  await p.reload(); await p.waitForFunction(() => window.arenaOk); await p.locator('.mi').first().click(); await joga(p); await preso(p); await ganha();
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) dispatchEvent(new KeyboardEvent('keydown', {code: 'Enter', repeat: true})); }); await expect(p.locator('#fim')).toBeVisible(); await p.evaluate(() => { const b = document.querySelector('#fim .main'); b.click(); b.click(); });
+  await expect(p.locator('#fim')).toBeHidden({timeout: 60000}); await p.waitForTimeout(1500); expect(await p.evaluate(() => arena.car.m.id)).toBe('c1m2');
+});
+test('Esc pausa também sem o mouse preso, e pausar logo ao começar não prende o mouse por baixo', async ({portal}) => {
+  const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}});
+  await p.evaluate(() => { const v = document.getElementById('view'), f = Element.prototype.requestPointerLock.bind(v); window.nega = 99; v.requestPointerLock = () => (window.nega-- > 0 ? Promise.reject(new DOMException('cedo', 'NotAllowedError')) : f()); });
+  await joga(p); await p.waitForTimeout(500); await preso(p, false); await p.keyboard.press('Escape'); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#close').click(); await expect(p.locator('#panel')).toBeHidden();
+  // O navegador demora a aceitar o pedido, e a pausa chega antes: o mouse não pode prender por baixo dela
+  await p.evaluate(() => { window.nega = 3; }); await p.mouse.click(600, 300); await p.keyboard.press('Escape'); await expect(p.locator('#panel')).toBeVisible();
+  await p.waitForTimeout(2500); await preso(p, false); await expect(p.locator('#panel')).toBeVisible(); expect(await p.evaluate(() => window.nega), 'o clique chegou a pedir o mouse').toBeLessThan(3); await p.evaluate(() => { window.nega = 0; });
+  await p.locator('#close').click(); await expect(p.locator('#panel')).toBeHidden(); await p.mouse.click(600, 300); await preso(p);
+});
+test('Celular: trocar de aba não abre a pausa, e as teclas saem quando o toque assume', async ({portal}) => {
+  const some = p => p.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => window.esc, configurable: true}); for (const v of [true, false]) { window.esc = v; document.dispatchEvent(new Event('visibilitychange')); } });
+  const c = await portal.abre({tela: {hasTouch: true, isMobile: true, viewport: {width: 844, height: 390}}}); await c.locator('#go').tap(); await expect(c.locator('#hud')).toBeVisible({timeout: 90000}); await some(c); await expect(c.locator('#panel')).toBeHidden();
+  const p = await abreMouse(portal, {tela: {hasTouch: true, viewport: {width: 1216, height: 684}}}); await joga(p); await expect(p.locator('#teclas')).toBeVisible(); await p.touchscreen.tap(600, 300); await expect(p.locator('#teclas')).toBeHidden(); await p.mouse.move(610, 310); await p.mouse.down(); await p.mouse.up(); await expect(p.locator('#teclas')).toBeVisible();
+  await preso(p); await some(p); await expect(p.locator('#panel')).toBeVisible();
 });

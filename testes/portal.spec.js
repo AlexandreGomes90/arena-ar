@@ -92,6 +92,7 @@ test('Portal: depois de começar, nenhum programa gráfico novo', async ({portal
   await p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma) && !arena.falta(), null, {timeout: 60000});
   await p.locator('.mi').nth(1).click(); await joga(p);
   const r = await p.evaluate(() => { const A = arena, P = A.P, n = A.R.info.programs.length; let k = 0;
+    dispatchEvent(new KeyboardEvent('keydown', {code: 'KeyG'})); if (!A.E.aim) return 'G não mirou'; A.step(1 / 40); A.draw(.03); dispatchEvent(new KeyboardEvent('keyup', {code: 'KeyG'}));
     for (let i = 0; i < 40 * 45; i++) { P.hp = 100; if (i % 160 === 150) A.pick([0, 1, 3, 4, 5, 2][i / 160 | 0] ?? 2); if (i % 120 === 60) { const g = ['ex', 'fu', 'fl', 'mi', 'de'][k++ % 5]; P.stock[g] = 2; P.gcool = 0; A.use(g); } if (i === 700) A.poe('kit'); const b = A.bots.find(b => !b.off && !b.dead && !b.fora); if (b) { P.yaw = Math.atan2(P.p.x - b.p.x, P.p.z - b.p.z); P.pitch = 0; A.cam.position.copy(P.p); A.cam.rotation.set(0, P.yaw, 0); A.cam.updateMatrixWorld(); if (i % 60 < 14) { P.trig = true; A.shoot(); } } A.step(1 / 40); if (i % 3 === 0) A.draw(.075); if (A.car.fim) break; }
     return A.R.info.programs.length - n; });
   expect(r).toBe(0);
