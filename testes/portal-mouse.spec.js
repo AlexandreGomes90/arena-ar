@@ -110,7 +110,7 @@ test('Esc pausa também sem o mouse preso, e pausar logo ao começar não prende
 });
 test('Celular: trocar de aba não abre a pausa, e as teclas saem quando o toque assume', async ({portal}) => {
   const some = p => p.evaluate(() => { Object.defineProperty(document, 'hidden', {get: () => window.esc, configurable: true}); for (const v of [true, false]) { window.esc = v; document.dispatchEvent(new Event('visibilitychange')); } });
-  const c = await portal.abre({tela: {hasTouch: true, isMobile: true, viewport: {width: 844, height: 390}}}); await c.locator('#go').tap(); await expect(c.locator('#hud')).toBeVisible({timeout: 90000}); await some(c); await expect(c.locator('#panel')).toBeHidden();
+  const c = await portal.abre({tela: {hasTouch: true, isMobile: true, viewport: {width: 844, height: 390}}}); await c.locator('#go').tap(); await expect(c.locator('#hud')).toBeVisible({timeout: 90000}); await some(c); await expect(c.locator('#panel')).toBeHidden(); await c.context().close(); // duas partidas abertas ao mesmo tempo deixam a máquina de teste lenta demais para prender o mouse em 5 s
   const p = await abreMouse(portal, {tela: {hasTouch: true, viewport: {width: 1216, height: 684}}}); await joga(p); await expect(p.locator('#teclas')).toBeVisible(); await p.touchscreen.tap(600, 300); await expect(p.locator('#teclas')).toBeHidden(); await p.mouse.move(610, 310); await p.mouse.down(); await p.mouse.up(); await expect(p.locator('#teclas')).toBeVisible();
   await preso(p); await some(p); await expect(p.locator('#panel')).toBeVisible();
 });
