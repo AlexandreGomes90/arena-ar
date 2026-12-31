@@ -5,7 +5,7 @@ import {C, G, ARM, S, mags, paiol, TIPO} from '../jogo/ajustes.js?v=24';
 import {R, cam, scene, L, B} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
 import {ac, sound, gravados, toca, silencia} from '../jogo/som.js?v=24';
-import {say} from '../jogo/interface.js?v=24';
+import {say, paused} from '../jogo/interface.js?v=24';
 import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
 import {pick, shoot, reload} from '../jogo/armas.js?v=24';
@@ -77,9 +77,10 @@ $('go').onclick = async () => {
 document.addEventListener('visibilitychange', () => (document.hidden ? drop() : ac && ac.resume()));
 
 // O portal quer saber quando há jogo de verdade: menu, pausa, carregamento e fim de missão não contam
-const conta = () => partida(E.run && !document.hidden && ['start', 'panel', 'fim', 'espera'].every(i => $(i).hidden));
+const conta = () => partida(E.run && !paused() && $('start').hidden && $('espera').hidden);
 for (const i of ['start', 'panel', 'fim', 'espera']) new MutationObserver(conta).observe($(i), {attributes: true, attributeFilter: ['hidden']});
 document.addEventListener('visibilitychange', conta);
+matchMedia('(orientation:portrait) and (pointer:coarse)').addEventListener('change', conta); // celular em pé: o jogo para
 aoMudarSom(silencia);
 
 // Para os testes

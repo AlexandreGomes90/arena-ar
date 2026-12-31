@@ -20,10 +20,10 @@ const EN = {
     c1m3: ['Titan', 'Beat the commander'],
     c2m1: ['Every bullet counts', '10 enemies, 60 bullets', 'They took the depot. All you have is what you carry.', 'The depot is ours. Now they are the ones out of ammo.'],
     c2m2: ['Defend the point', 'Protect the antenna for 2 minutes', 'The antenna calls for backup. If it falls, no one comes.', 'Backup heard the call. They know you are not alone.'],
-    c2m3: ['Elite duo', 'Beat Hammer and Bolt', 'Hammer attacks while Bolt takes cover. Then they switch.', 'The duo is beaten. The way to command is open.'],
+    c2m3: ['Elite duo', 'Beat Hammer and Bolt', 'Hammer attacks while Bolt takes cover. Then they switch.', 'The duo is beaten. The road to their headquarters is open.'],
   },
   capitulo: n => 'Chapter ' + n,
-  fechado: (cap, antes) => cap + ': finish ' + antes,
+  fechado: (cap, antes) => cap + ': finish chapter ' + antes,
   anterior: 'Finish the previous one',
   estrelas: n => n + ' of 3 stars',
   crit: {
@@ -55,12 +55,12 @@ const EN = {
   pontoCaiu: 'The point was destroyed',
   pontoQuase: 'The point is almost destroyed',
   pontoMetade: 'The point is at half health',
-  reforcos: 'Backup incoming',
+  reforcos: 'Enemy reinforcements',
   pausaCaixa: 'Break. Get the ammo box',
   ultimaCaixa: 'Out of ammo. Last box: aim at it to pick it up',
   semMunicao: 'Out of ammo',
   duplaVoltou: 'The duo is back',
-  recuaram: 'They pulled back. Hold off the backup',
+  recuaram: 'They pulled back. Hold off their reinforcements',
   ficouSo: nome => nome + ' is alone and will not stop attacking',
   ataca: nome => nome + ' attacks',
   trancada: (arma, patente) => arma + ': unlocks at rank ' + patente,
@@ -76,7 +76,7 @@ const EN = {
   explode: 'explodes',
   dano: n => n + ' damage',
   fechar: 'Close',
-  acabou: 'None left in this life',
+  acabou: 'None left until you are back in',
   segureMina: 'Hold the screen to place it, then let go',
   segureGranada: 'Hold the screen to aim, then let go',
   pertoDemais: 'Too close to an enemy',
@@ -121,6 +121,7 @@ const EN = {
     mouse2: 'Esc pauses and frees the mouse.',
     clarao: 'Contains flashing lights.',
     carregando: 'Loading',
+    erro: 'Something did not load. Please reload the page',
     jogar: 'Play',
     pausa: 'Paused',
     voltar: 'Back to the game',
@@ -254,6 +255,7 @@ const PT = {
     mouse2: 'Esc pausa e solta o mouse.',
     clarao: 'Contém clarões.',
     carregando: 'Carregando',
+    erro: 'Algo não carregou. Recarregue a página',
     jogar: 'Jogar',
     pausa: 'Pausa',
     voltar: 'Voltar ao jogo',
@@ -270,5 +272,5 @@ const PT = {
 };
 export const TEXTOS = {en: EN, pt: PT};
 // IDIOMA vem de entrada.js. Português só para quem usa o portal em português; todo o resto, inglês
-export const idioma = /^pt\b/i.test(globalThis.IDIOMA || '') ? 'pt' : 'en';
+export const idioma = /^\s*pt(?![a-z])/i.test(globalThis.IDIOMA || '') ? 'pt' : 'en';
 export const TX = TEXTOS[idioma];

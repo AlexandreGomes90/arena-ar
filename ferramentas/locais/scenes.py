@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 A='/home/claude/ext/tex/o/sources/materials/ambientcg/'; OUT='/home/claude/web/locais/'; os.makedirs(OUT,exist_ok=True)
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 # Placas em inglês, para a versão do portal: python3 scenes.py placas-en grava sinais-en.png e neon-en.jpg, com as peças nos mesmos lugares
-EN={'SETOR 04':'SECTOR 04','SAÍDA':'EXIT','CARGA PESADA':'HEAVY LOAD','PARE':'STOP','KARAOKÊ':'KARAOKE','LÁMEN 24H':'RAMEN 24H','CLUBE 9':'CLUB 9','FARMÁCIA':'PHARMACY','JOGOS':'GAMES','ABERTO':'OPEN','NOVA LUZ':'NEW ERA'}
+EN={'SETOR 04':'SECTOR 04','SAÍDA':'EXIT','CARGA PESADA':'HEAVY LOAD','PARE':'STOP','KARAOKÊ':'KARAOKE','LÁMEN 24H':'RAMEN 24H','CLUBE 9':'CLUB 9','FARMÁCIA':'PHARMACY','JOGOS':'GAMES','ABERTO':'OPEN','NOVA LUZ':'NEW DAY'}
 LING=''
 def tt(t): return EN.get(t,t) if LING else t
 def font(n,cond=False):

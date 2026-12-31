@@ -48,7 +48,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
   <div class="two"><button id="exit" data-t="sair"></button></div>
   <p id="cred">Onça Rajada Games. <a href="licenses.txt" target="_blank" rel="noopener" data-t="creditos"></a></p>
 </div></section>
-<script>addEventListener('error',e=>{if(!window.arenaOk)document.getElementById('ar').textContent='Something did not load. Please reload the page'},true)</script>
+<script>addEventListener('error',e=>{if(!window.arenaOk&&!/crazygames/.test(e.target.src||''))document.getElementById('ar').textContent={{erro}}[/^pt/i.test(window.IDIOMA||'')?'pt':'en']},true)</script>
 <script type="module" src="jogo.js?v={{codigo}}"></script>
 </body>
 </html>

@@ -80,6 +80,7 @@ const {TEXTOS} = await import('../../portal/textos.js'),
 writeFileSync(
   path.join(sai, 'index.html'),
   le('portal/pagina.html').replace('{{estilos}}', () => estilos).replace('{{partida}}', () => partida).replace('{{virar}}', () => virar).replace('{{codigo}}', codigo)
+    .replace('{{erro}}', () => JSON.stringify({en: TEXTOS.en.pagina.erro, pt: TEXTOS.pt.pagina.erro}))
     .replace(/(data-t="(\w+)"[^>]*>)</g, (t, a, k) => a + texto(k) + '<')
     .replace(/data-l="(\w+)"/g, (t, k) => `${t} aria-label="${texto(k)}"`),
 );
