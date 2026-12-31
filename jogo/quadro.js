@@ -60,6 +60,7 @@ export function step(dt) {
     P.p.z += (-E.mv.x * s + E.mv.y * c) * an * dt;
     if (E.mode === 'sala' && E.lugar) {
       P.passo = (P.passo || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt;
+      P.andou = ((P.andou || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt) % 2500;
       if (P.passo > 1.25) {
         P.passo = 0;
         toca('passo', {vol: 0.14, varia: 0.08}) || tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
@@ -286,6 +287,7 @@ export function draw(dt) {
       cam.quaternion,
       innerWidth / innerHeight,
       E.mode === 'ar' ? E.walkE : Math.min(1, Math.hypot(E.mv.x, E.mv.y) * 0.7),
+      E.mode === 'ar' ? null : {x: E.mv.x, z: E.mv.y, fase: P.andou || 0},
     );
   }
   if (hold && !sc) {

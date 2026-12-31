@@ -9,7 +9,7 @@ import {say, stow, menus} from './interface.js?v=24';
 import {jolt} from './efeitos.js?v=24';
 import {send} from './rede.js?v=24';
 
-export function hurtBot(b, d, src, quiet, cab, parte) {
+export function hurtBot(b, d, src, quiet, cab, parte, lado) {
   if (b.net) {
     if (d > 0 && !b.down && b.held !== false && performance.now() - b.at < 2500 && b.at) {
       send({t: 'h', d, b: src === 'tiro' ? 0 : 1});
@@ -26,13 +26,16 @@ export function hurtBot(b, d, src, quiet, cab, parte) {
     if (parte === 'perna') b.manca = E.time + 2.5;
     if (parte === 'braco') b.treme = E.time + 2.5;
   }
-  b.g.flinch(Math.min(1, d / 45) * (TIPO[b.tipo].forte ? 0.35 : 1));
+  // De onde veio o tiro, em relação à frente dele
+  const de = Math.atan2(-(P.p.x - b.p.x), -(P.p.z - b.p.z)) - b.yaw;
+  b.g.flinch(Math.min(1, 0.35 + d / 60) * (TIPO[b.tipo].forte ? 0.3 : 1), cab ? 'cabeca' : parte, lado, de);
   if (src !== 'tiro' && !quiet) S[src].efeito++;
   const preparava = b.arr > 0;
   if (b.hp <= 0) {
     b.dead = 3;
     b.hp = 0;
     b.mira = 0;
+    b.g.cai(cab ? 'cabeca' : parte, de);
     P.kills++;
     if (src !== 'tiro') S[src].abate++;
     if (E.car.on) E.car.kill(b, cab);

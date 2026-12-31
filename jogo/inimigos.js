@@ -138,6 +138,9 @@ export function wake(b, at) {
     livre: 0,
     salto: 0,
     mirado: 0,
+    rajadas: 2 + Math.floor(Math.random() * 3), // quantas ainda cabem no carregador
+    carr: 0,
+    volta: 0,
     ferido: 0,
     reagiu: 0,
     deOnde: null,
@@ -155,7 +158,8 @@ export function wake(b, at) {
   b.p.set(w[0], 0, w[1]);
   b.v.set(0, 0, 0);
   b.yaw = Math.atan2(-(P.p.x - w[0]), -(P.p.z - w[1]));
-  b.g.rotation.x = 0;
+  b.g.rotation.set(0, b.yaw, 0);
+  b.g.levanta();
   b.g.position.copy(b.p);
   b.g.rotation.y = b.yaw;
   b.g.fade(0);
@@ -226,6 +230,9 @@ function goal(b) {
     // Cerco: os espertos evitam vir do mesmo lado que um companheiro
     outros = b.tat > 0.3 ? bots.filter(o => o !== b && !o.dead && !o.off).map(o => angulo(o.p.x, o.p.z)) : [],
     abriga = B.length && (E.mode === 'sala' || xr.on);
+  // Dar a volta: por alguns segundos, prefere o lado para onde o jogador não olha
+  const volta = E.time < (b.volta || 0),
+    olhar = Math.atan2(-Math.sin(P.yaw), -Math.cos(P.yaw));
   let best = null,
     bs = 1e9;
   for (const w of E.WP) {
@@ -236,7 +243,7 @@ function goal(b) {
       out = d < f0 ? f0 - d : d > f1 ? d - f1 : 0,
       s =
         out * (b.esc > 0 ? 0.6 : 2) +
-        entre(g, A) * (b.esc > 0 ? 0.3 : 0.9 - 0.6 * b.tat) +
+        (volta && b.esc <= 0 ? -1.5 * Math.min(entre(g, olhar), 1.9) : entre(g, A) * (b.esc > 0 ? 0.3 : 0.9 - 0.6 * b.tat)) +
         m * (b.esc > 0 ? 0.45 : 0.15) +
         Math.random() * 1.4 +
         (abriga ? cob(b, w) : 0) +
@@ -261,6 +268,14 @@ function recua(b, seg) {
   b.rest = 0;
   b.livre = E.time + seg + 2.2; // depois disso fica um tempo exposto: o jogador precisa ter chance
   return true;
+}
+// Carregador vazio: para de atirar por quase dois segundos. Quem é esperto faz isso abrigado; o recruta, quase sempre no aberto
+const CARGA = 1.8;
+function carrega(b, dist) {
+  b.carr = CARGA;
+  b.rajadas = 3 + Math.floor(Math.random() * 2);
+  if (Math.random() < b.tat * 1.3) recua(b, CARGA + 0.3);
+  toca('tirar', {vol: 0.35, pan: panTo(b.p), dist});
 }
 // Sair da mira: um passo para o lado
 const frenteP = V();
@@ -436,11 +451,9 @@ export function stepBots(dt) {
     b.g.visible = true;
     if (b.dead) {
       b.dead -= dt;
-      const f = clamp((3 - b.dead) / 0.55, 0, 1);
-      b.g.step(dt, 0, {dead: f});
+      b.g.step(dt, 0, {dead: Math.max(0.001, 3 - b.dead)});
       // Quem tem mochila cai por cima dela: sem isso ela entra no chão, e com a câmera dá para ver
-      b.g.rotation.x = f * f * (TIPO[b.tipo]?.pecas ? 1.2 : 1.42);
-      b.g.position.y = 0.1 * f;
+      b.g.tomba(3 - b.dead, b.yaw, TIPO[b.tipo]?.pecas ? 1 : 0);
       {
         const [a, z] = REACAO.some; // o corpo só volta a servir quando dead chega a 0,7: sumir antes não apressa o próximo inimigo
         b.g.fade(clamp((z - 3 + b.dead) / (z - a), 0, 1));
@@ -459,6 +472,10 @@ export function stepBots(dt) {
     b.blind = Math.max(0, b.blind - dt);
     b.cool -= dt;
     b.gt -= dt;
+    if (b.carr > 0) {
+      b.carr -= dt;
+      if (b.carr <= 0.45 && b.carr + dt > 0.45) toca('por', {vol: 0.35, pan: panTo(b.p), dist: Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z)});
+    }
     if (b.esc > 0) {
       b.esc -= dt;
       if (b.esc <= 0) b.gt = 0;
@@ -520,7 +537,7 @@ export function stepBots(dt) {
       }
     } else if (ve) {
       b.see += dt;
-      if (inf_fire() && b.see > D.react && b.born <= 0 && !(b.esc > 0)) {
+      if (inf_fire() && b.see > D.react && b.born <= 0 && !(b.esc > 0) && !(b.carr > 0)) {
         if (b.tipo === 'granadeiro') {
           if (granadeiro(b, t, D, dt)) {
             go = null;
@@ -561,7 +578,10 @@ export function stepBots(dt) {
               if (!--b.rest) {
                 b.cool = rndR(t.pausa) * (b.furia ? 0.6 : 1);
                 b.gt = 0;
-                if (!t.base && Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
+                if (E.semCamera && !t.forte && --b.rajadas <= 0) carrega(b, dist);
+                else if (!t.base && Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
+                // Depois da rajada, o esperto às vezes dá a volta
+                if (E.semCamera && !t.forte && E.time > (b.volta || 0) + 5 && Math.random() < (b.tat - 0.2) * 0.8) b.volta = E.time + 5;
               }
             }
           }
@@ -727,12 +747,15 @@ export function stepBots(dt) {
     else if (xr.on && !b.arr && !t.forte && campo.perfil.tipo === 'pequeno' && dist < campo.vista && b.v.length() < 0.5) low = Math.max(low, 1.5);
     b.low = (b.low || 0) + (low - (b.low || 0)) * (1 - Math.exp(-dt * 8));
     b.g.position.set(b.p.x, 0, b.p.z);
-    b.g.rotation.y = b.yaw;
+    b.g.rotation.set(0, b.yaw, 0);
     b.g.step(dt, Math.hypot(b.v.x, b.v.z), {
       aim: mira
         ? Math.atan2(mira.y - 1.42 * b.hk, Math.max(Math.hypot(b.p.x - mira.x, b.p.z - mira.z), 1)) * 0.8
         : Math.atan2(P.p.y - 1.42 * b.hk, Math.max(dist, 1)) * 0.8,
       low: b.low,
+      rumo: b.v.lengthSq() > 0.02 ? Math.atan2(-b.v.x, -b.v.z) - b.yaw : 0,
+      pes: dist < 14,
+      carrega: b.carr > 0.2 ? 1 : 0,
       ergue: (b.ergue += ((b.arr ? 1 : 0) - b.ergue) * (1 - Math.exp(-dt * 11))),
     });
     naMao(b);

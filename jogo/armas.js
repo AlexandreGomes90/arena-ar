@@ -166,7 +166,8 @@ export function shoot() {
     let far = Math.min(wallDist(o, q, ALC), casca(o, q), gente, ALC),
       who = null,
       head = false,
-      zona = '';
+      zona = '',
+      lado = '';
     for (const b of bots)
       if (!b.dead && !b.fora) {
         if (b.net) {
@@ -185,12 +186,13 @@ export function shoot() {
         if (ao < -1 || c.lengthSq() - ao * ao > 2.2) continue;
         const partes = corpos.get(b) || b.g.corpo();
         corpos.set(b, partes);
-        for (const [parte, de, ate, r] of partes) {
+        for (const [parte, de, ate, r, s] of partes) {
           const u = raioParte(o, q, de, ate, r, far);
           if (u < far) {
             far = u;
             who = b;
             zona = parte;
+            lado = s;
           }
         }
         // Mochila, chaminés e tubo também são ele: valem como tronco. A armadura só conta se o tiro não pegou o corpo, para não roubar tiro na cabeça
@@ -200,6 +202,7 @@ export function shoot() {
             far = u;
             who = b;
             zona = 'tronco';
+            lado = '';
           }
         }
         head = who === b ? zona === 'cabeca' : head;
@@ -256,7 +259,7 @@ export function shoot() {
     acerto(end, q);
     {
       const q = got.get(who) || [0, 0, ''];
-      got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona] * E.mod.dano * (head ? E.mod.critico : 1)), q[1] || head, head ? 'cabeca' : zona]);
+      got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona] * E.mod.dano * (head ? E.mod.critico : 1)), q[1] || head, head ? 'cabeca' : zona, lado]);
     }
   }
   if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0, [...got.values()].some(q => q[1]));
@@ -276,7 +279,7 @@ export function shoot() {
       tone(1700, 1750, 0.05, 'square', 0.05);
       tone(2500, 2550, 0.12, 'triangle', 0.09);
     } else tone(900, 1300, 0.05, 'square', 0.04);
-    got.forEach(([v, h, z], b) => hurtBot(b, v, 'tiro', 0, h, z));
+    got.forEach(([v, h, z, s], b) => hurtBot(b, v, 'tiro', 0, h, z, s));
   }
   if (!mags[E.cur]) reload();
 }

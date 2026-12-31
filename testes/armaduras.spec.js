@@ -62,6 +62,7 @@ test('A armadura acompanha o corpo em pé, agachado, correndo e caído, e não m
         const g = kit({cor: t.cor, luz: t.luz, k: t.k || 1, pecas});
         await g.arm(t.arma);
         g.rotation.set(tomba, Math.PI, 0);
+        window.semear(5); // a queda é sorteada: a mesma para os dois
         for (let i = 0; i < 60; i++) g.step(1 / 30, vel, op);
         par.push(g.corpo().map(([k, de, ate, raio]) => [k, ...[...de.toArray(), ...ate.toArray(), raio].map(x => +x.toFixed(3))]));
       }
