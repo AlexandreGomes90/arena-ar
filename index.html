@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Visor Down</title>
+<meta name="theme-color" content="#113b3a">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fontes/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fontes/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fontes/barlow-semi-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fontes/barlow-semi-700.woff2) format("woff2")}
+
+:root{color-scheme:dark;--ink:#fff6e6;--deep:#113b3a;--deep2:#0b2928;--sun:#ffc23d;--hot:#ff5a3c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.45 "Barlow",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}#hud.ar #stick{display:none}
+#view{position:fixed;inset:0;touch-action:none}#view canvas{display:block}
+#flash,#hurt{position:fixed;inset:0;pointer-events:none;opacity:0}
+#hurt{box-shadow:inset 0 0 90px 30px var(--hot)}
+#hud{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none}#tags{position:fixed;inset:0}
+#hud button{pointer-events:auto}
+#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:2px solid #fffc;border-radius:50%}
+#cross::after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
+#cross.on{border-color:var(--hot)}#cross.on::after{background:var(--hot)}
+#cross.hit{border-color:var(--hot);transform:scale(1.35)}
+#life{position:absolute;left:14px;top:14px;width:120px}
+#life i{display:block;height:10px;border-radius:5px;background:#0b2928b3;overflow:hidden}
+#life b{display:block;height:100%;width:100%;background:var(--sun);transform-origin:left}
+#kd{position:absolute;left:50%;top:6px;transform:translateX(-50%);font:700 24px/1.1 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 5px #000c;white-space:nowrap}
+#radar{position:absolute;right:12px;top:10px;width:84px;height:84px;border-radius:50%;background:#0b2928b3}
+#open{position:absolute;right:104px;top:10px;width:46px;height:46px;border-radius:50%;background:#0b2928b3;display:grid;place-items:center;touch-action:manipulation}#open svg{width:24px;height:24px}
+#msg{position:absolute;left:140px;right:160px;top:36px;text-align:center;font:700 18px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #000a;transition:opacity .25s;opacity:0}
+.tag{position:absolute;left:0;top:0;text-align:center;font-size:13px;font-weight:600;text-shadow:0 1px 3px #000;white-space:nowrap}
+.tag i{display:block;width:54px;height:5px;margin:0 auto 1px;background:#0009;border-radius:3px;overflow:hidden}.tag b{display:block;height:100%;background:var(--hot)}
+#aim{position:absolute;left:14px;bottom:12px;width:66px;height:66px;border-radius:50%;background:#0b2928b3;border:2px solid #fff6;display:grid;place-items:center;touch-action:manipulation}#aim svg{width:36px;height:36px}#aim[aria-pressed=true]{background:var(--ink);color:#1b1300}#hud:not(.ar) #aim{left:150px}#fix{bottom:90px!important}
+#cross.ads{opacity:0}#scope{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,#0000 0 min(41vh,41vw),#050807 min(43vh,43vw))}#scope svg{position:absolute;left:50%;top:50%;width:min(86vh,86vw);height:min(86vh,86vw);transform:translate(-50%,-50%)}
+#stick{position:absolute;left:22px;bottom:20px;width:108px;height:108px;border-radius:50%;border:2px solid #fff6;background:#0b292855}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff6e6d9}
+#wep{cursor:pointer;position:absolute;right:14px;bottom:12px;width:136px;height:54px;border-radius:14px;background:#0b2928b3;padding:4px 10px 4px 6px;display:flex;align-items:center;gap:6px}
+#wep img{display:block;flex:1;width:70px;height:34px;object-fit:contain}#wep span{display:none}
+#ammo{font:700 25px/1 "Barlow Semi Condensed",sans-serif;min-width:30px;text-align:right}#ammo small{display:none}#ammo.conta{white-space:nowrap}#ammo.conta small{display:inline;font-size:15px;margin-left:4px;opacity:.85}#ammo.conta.pouca{color:#ff8a6e}
+#pega{position:fixed;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:conic-gradient(#4fd07a calc(var(--p,0)*1turn),#0b292899 0);-webkit-mask:radial-gradient(circle,#0000 21px,#000 22px);mask:radial-gradient(circle,#0000 21px,#000 22px)}#life #lifec{height:6px;margin-top:4px}#life #lifec b{background:#58a8ff}
+#med{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:pre;text-align:center;font:600 12px/1.3 ui-monospace,monospace;background:#000a;padding:4px 8px;border-radius:8px}
+#rec{position:fixed;left:50%;top:calc(50% + 34px);width:150px;height:12px;margin-left:-75px;border-radius:6px;background:#0b2928d9}#rec i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--sun)}#rec b{position:absolute;top:-4px;bottom:-4px;width:4px;margin-left:-2px;border-radius:2px;background:#fff}#rec.errou i{background:#ffffff40}#rec.errou b{background:var(--hot)}#wep.agora{background:var(--sun);color:#1b1300}#wep.ok{box-shadow:0 0 0 3px var(--ink)}
+#gren{position:absolute;right:14px;bottom:78px;width:66px;height:66px;border-radius:50%;background:conic-gradient(#0b2928b3 calc(var(--c,0)*1turn),var(--sun) 0);display:grid;place-items:center;color:#1b1300}#gren svg{width:38px;height:38px;pointer-events:none}#gren.wait{color:var(--ink)}
+#hud.duel #radar{display:none}#hud.duel #open{right:12px;opacity:.7}
+#fix{position:absolute;left:14px;bottom:14px;max-width:190px;margin:0;padding:8px 12px;border-radius:12px;background:#0b2928b3;font-weight:600;font-size:15px;line-height:1.2}#tcodigo{font:700 30px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:2px}#fim ol{margin:4px 0 10px;padding-left:24px;font-size:19px}#fim ol li.on::before{content:""}
+#seg{display:flex;gap:6px;background:#0b2928b3;border-radius:14px;padding:5px;margin:12px 0 10px}#seg button{flex:1;min-height:46px;border-radius:10px;font-weight:600;line-height:1.15;touch-action:manipulation}#seg button[aria-pressed=true]{background:var(--ink);color:#1b1300}
+#car .pt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}#car .pt b{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif}#car .bar,#boss i{display:block;height:8px;border-radius:4px;background:#0b2928b3;overflow:hidden;margin:4px 0 10px}#car .bar i,#boss b{display:block;height:100%;background:var(--sun);transform-origin:left}
+#car .niv{display:flex;gap:6px;margin-bottom:8px}#car .niv button{flex:1;min-height:40px;border-radius:10px;background:#ffffff1f;font-weight:600;touch-action:manipulation}#car .niv button[aria-pressed=true]{background:var(--ink);color:#1b1300}#car button:disabled{opacity:.45}#car .caps button{min-height:38px;font-size:16px;padding:0 6px}#car .caps button[aria-pressed=true]{background:#ffffff14;color:var(--ink);box-shadow:inset 0 -3px var(--sun)}
+#car .mi{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;width:100%;min-height:52px;text-align:left;padding:6px 14px;border-radius:12px;background:#ffffff1f;margin-bottom:6px;border:2px solid #0000;touch-action:manipulation}#car .mi[aria-pressed=true]{border-color:var(--sun)}#car .mi b{font-size:17px;line-height:1.2}#car .mi span{grid-column:1;font-size:15px;line-height:1.2}#car .mi .st{grid-column:2;grid-row:1/3}.st{white-space:nowrap}.st i{font-style:normal;font-size:20px;color:#ffffff40}.st i.on{color:var(--sun)}
+#boss{position:absolute;left:50%;top:34px;width:min(280px,34vw);transform:translateX(-50%)}#boss{display:flex;gap:10px}#boss[hidden]{display:none}#boss div{flex:1;text-align:center}#boss span{display:block;font-size:14px;line-height:1;margin-bottom:3px;text-shadow:0 1px 3px #000}#boss i{margin:0;height:9px}#boss b{background:var(--hot)}#boss.ponto b{background:#57e0c8}#hud.ms #msg{top:62px}
+#fim{position:fixed;inset:0;display:flex;overflow-y:auto;padding:16px max(22px,env(safe-area-inset-right)) 16px max(22px,env(safe-area-inset-left));background:#0b2928e6;z-index:5}#fim>div{margin:auto;width:100%;max-width:480px}#fim h2{font:700 34px/1.1 "Barlow Semi Condensed",sans-serif;margin:0 0 4px}#fim .st i{font-size:38px}#fim ul{list-style:none;margin:4px 0 8px;padding:0}#fim li{color:#fff6e6a6}#fim li.on{color:var(--ink)}#fim li.on::before{content:"✓ "}#fim p{margin:0 0 12px;font-size:18px}#fim p.hist{margin:2px 0 8px;font-size:17px;font-style:italic}#fim .ln{display:flex;gap:8px;flex-wrap:wrap}#fim button{flex:1 1 120px;min-height:50px;border-radius:12px;background:#ffffff26;font-weight:600;touch-action:manipulation}#fim button.main{background:var(--sun);color:#1b1300}
+#dir{position:fixed;left:50%;top:50%;width:0;height:0;pointer-events:none;opacity:0}#dir::after{content:"";position:absolute;left:-46px;top:max(-150px,-40vh);width:92px;height:46px;border-radius:92px 92px 0 0/46px 46px 0 0;border:7px solid var(--hot);border-bottom:0;border-left-color:#0000;border-right-color:#0000}
+#gren span{position:absolute;right:-4px;top:-4px;min-width:26px;height:26px;border-radius:13px;background:var(--ink);color:#1b1300;font:700 17px/26px "Barlow Semi Condensed",sans-serif;text-align:center}#gren span:empty{display:none}
+#seg button{padding:0 4px;font-size:15px}#loc{display:flex;gap:6px;margin-bottom:10px}#loc button{flex:1;min-height:44px;border-radius:10px;background:#ffffff1f;font-weight:600;touch-action:manipulation}#loc button[aria-pressed=true]{background:var(--ink);color:#1b1300}#espera{position:fixed;inset:0;display:grid;place-items:center;background:var(--deep2);font:700 24px/1.2 "Barlow Semi Condensed",sans-serif;z-index:6}
+.wheel{position:absolute;left:50%;top:50%;width:min(276px,94vh);height:min(276px,94vh);width:min(276px,94dvh);height:min(276px,94dvh);transform:translate(-50%,-50%);pointer-events:auto;touch-action:none;z-index:3}
+.wheel>svg{width:100%;height:100%;display:block}.wheel path.s{fill:#0b2928e0;stroke:#fff6e640;stroke-width:1.5}.wheel g{color:var(--ink);cursor:pointer}.wheel g.on{color:#1b1300}.wheel g.on path.s{fill:var(--sun)}.wheel g.off{opacity:.45}
+.wheel text{font:600 13.5px "Barlow",sans-serif;fill:currentColor;text-anchor:middle}.wheel circle.c{fill:#0b2928e0;stroke:#fff6e640}.wheel text.d{font:400 13px "Barlow",sans-serif}.wheel text.c{font:700 15px "Barlow Semi Condensed",sans-serif;fill:var(--ink)}
+.wheel image,#wep img{pointer-events:none;-webkit-user-drag:none}
+#cred{font-size:14px;margin-top:22px}#cred a{color:var(--sun)}
+#turn{position:fixed;inset:0;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:var(--deep)}#turn svg{width:150px;height:150px}#turn h2{font:700 40px/1.05 "Barlow Semi Condensed",sans-serif;margin:14px 0 8px}#turn p{margin:0;max-width:30ch}
+@media(orientation:portrait) and (pointer:coarse){#turn{display:flex}}
+
+
+#start{position:fixed;inset:0;overflow-y:auto;display:flex;padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:linear-gradient(90deg,#0b292866,#0b2928e6 55%)}
+#start>div{margin:auto;width:100%;max-width:900px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+@media(max-width:560px){#start>div{grid-template-columns:minmax(0,1fr);gap:8px}}
+h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Semi Condensed",sans-serif;margin:0 0 10px;text-wrap:balance}
+#start p{margin:0 0 9px}#start ul{margin:0 0 12px;padding-left:20px}
+.go{background:var(--sun);color:#1b1300;font-weight:600;font-size:18px;min-height:50px;border-radius:14px;width:100%;touch-action:manipulation}
+.go.alt{background:#ffffff26;color:var(--ink);margin-top:8px;font-size:16px;min-height:44px}
+
+@media(orientation:landscape) and (max-height:350px){#car .pt b{font-size:18px;line-height:1}#car .bar{height:5px;margin:3px 0 5px}#car .niv{margin-bottom:4px!important}#car .niv button,#car .caps button{min-height:34px!important}#car .mi{min-height:42px!important;padding:1px 12px!important;margin-bottom:4px!important}#car .mi b{font-size:16px}#car .mi span{font-size:14px}.gos .go{font-size:15px!important;min-height:44px!important}}
+
+@media(orientation:landscape) and (max-height:460px){#start{padding-top:8px;padding-bottom:0}.gos{display:flex;gap:8px;position:sticky;bottom:0;padding:4px 0 max(8px,env(safe-area-inset-bottom));background:#0b2928}.gos .go{flex:1.35;min-height:46px;font-size:17px}.gos .go.alt{flex:1;margin-top:0;min-height:46px;background:#314a49}#car .niv{margin-bottom:5px}#car .niv button,#car .caps button{min-height:36px}#car .bar{margin-bottom:7px}#car .mi{min-height:47px;padding:3px 12px;margin-bottom:5px}}
+#panel{position:fixed;inset:0;background:var(--deep);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px max(18px,env(safe-area-inset-right)) 34px max(18px,env(safe-area-inset-left))}
+#panel>div{max-width:620px;margin:0 auto}
+#panel h2{font:700 32px/1.05 "Barlow Semi Condensed",sans-serif;margin:0}
+#panel h3{font:700 21px/1.1 "Barlow Semi Condensed",sans-serif;margin:24px 0 4px;color:var(--sun)}
+#panel p{margin:4px 0 8px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:-18px;background:var(--deep);padding:10px 0;z-index:1}
+.head button{background:var(--sun);color:#1b1300;border-radius:12px;min-height:46px;padding:0 18px;font-weight:600;touch-action:manipulation}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:44px;column-gap:10px}
+.row input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--sun)}
+.row input[type=checkbox]{width:28px;height:28px;accent-color:var(--sun)}
+.row output{font-weight:600}
+.two{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.two button{flex:1 1 180px;min-height:50px;border-radius:12px;background:#ffffff1f;font-weight:600;touch-action:manipulation}
+
+/* Acerto, vida do inimigo e dano no jogador: âmbar, nunca vermelho */
+#cross.hit{border-color:#ffc23d}#cross.hit::after{background:#ffc23d}.tag b{background:#ffc23d}
+#hurt{box-shadow:inset 0 0 90px 30px #ffb03a}#dir::after{border-top-color:#ffb03a}
+body.mouse .t,body:not(.mouse) .m,body.mouse #stick,body.mouse #aim,body:not(.mouse) #teclas{display:none!important}
+body.mouse #gren::before,body.mouse #wep::before{content:"G";position:absolute;left:-6px;bottom:-4px;min-width:24px;height:24px;border-radius:6px;background:var(--ink);color:#1b1300;font:700 15px/24px "Barlow Semi Condensed",sans-serif;text-align:center}body.mouse #wep::before{content:"R"}
+kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;border-radius:6px;border:1.5px solid #fff6e6a6;border-bottom-width:3px;font:700 14px/20px "Barlow Semi Condensed",sans-serif;text-align:center}
+#teclas{position:absolute;left:14px;bottom:12px;display:grid;grid-template-columns:auto auto;gap:4px 16px;padding:10px 14px;border-radius:14px;background:#0b2928d9;font-size:14px;line-height:1.2}
+#teclas>div,.lista>div{display:flex;align-items:center;gap:8px;transition:opacity .3s}#teclas .ok{opacity:.25}
+#teclas i,.lista i{flex:0 0 auto;min-width:34px;text-align:center;font-style:normal;line-height:1}#teclas svg,.lista svg{width:20px;height:25px;display:inline-block;vertical-align:middle}.wasd{display:inline-block;line-height:1}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px;margin-top:14px}
+#sob{margin-bottom:12px}#sob[hidden]{display:none}#sob b{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif}#sob p{margin:4px 0}#sob .rec{color:var(--sun);font-weight:600}
+#escolha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:auto;z-index:4}#escolha[hidden]{display:none}#escolha p{margin:0 0 8px;font:700 20px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #000}
+#escolha div{display:flex;gap:12px}#escolha button{position:relative;width:176px;padding:14px 10px;border-radius:16px;background:#0b2928ee;border:3px solid #fff6e640;touch-action:manipulation}#escolha button[aria-pressed=true]{border-color:var(--sun)}#escolha svg{display:block;width:40px;height:40px;margin:0 auto 6px;color:var(--sun)}#escolha b{display:block;font:700 19px/1.15 "Barlow Semi Condensed",sans-serif}#escolha span{font-size:14px;line-height:1.2}#escolha kbd{position:absolute;left:8px;top:8px}
+#fim .pts{margin:6px 0;display:flex;align-items:center;gap:12px}#fim .pts b{font:700 28px/1 "Barlow Semi Condensed",sans-serif}#fim .pts em{font:600 15px/1 Barlow,sans-serif;background:var(--sun);color:#1b1300;padding:6px 10px;border-radius:8px}
+#seg button{flex:1 1 auto;padding:0 6px}
+#ar{min-height:1.45em}#car[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="view"></div><div id="hurt"></div><div id="flash"></div>
+<div id="scope" hidden><svg viewBox="-100 -100 200 200" stroke="#0a0f0e" fill="none"><path stroke-width=".7" d="M-100 0H100M0-100V100"/><path stroke-width="2.6" d="M-100 0h62M38 0h62M0 38v62"/><path stroke-width=".9" d="M-20-3v6M-10-3v6M10-3v6M20-3v6M-3 10h6M-3 20h6M-3 30h6"/></svg></div>
+<div id="espera" role="status" hidden></div><div id="fim" hidden></div><div id="hud" hidden>
+  <div id="cross"></div><div id="pega" hidden></div><div id="med" hidden></div><div id="rec" hidden><i></i><b></b></div><div id="tags"></div>
+  <div id="life" role="img" data-l="vida" aria-label="Health"><i><b id="hpb"></b></i><i id="lifec" hidden><b></b></i></div><div id="dir"></div><div id="boss" hidden></div><div id="kd"></div>
+  <canvas id="radar" width="184" height="184" data-l="radar" aria-label="Radar"></canvas>
+  <button id="open" data-l="pausar" aria-label="Pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  <div id="msg" role="status"></div>
+  <div id="teclas" hidden></div>
+  <div id="escolha" hidden></div>
+  <div id="stick"><div id="knob"></div></div>
+  <button id="aim" data-l="mirar" aria-label="Aim" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><path d="M16 3v8M16 21v8M3 16h8M21 16h8"/></svg></button>
+  <button id="gren" data-l="granada" aria-label="Throw grenade. Hold to switch"></button>
+  <p id="fix" role="status" hidden></p>
+  <button id="wep"><img alt=""><span></span><b id="ammo">25<small></small></b></button>
+  <div id="wheel" class="wheel" hidden></div>  <div id="arms" class="wheel" hidden></div>
+</div>
+
+<section id="start"><div>
+  <div><h1>Visor Down</h1>
+  <p id="intro" data-t="intro">Missions against an enemy squad. Earn experience and unlock weapons.</p>
+  <div id="seg"><button id="vc" aria-pressed="true" data-t="carreira">Career</button><button id="vs" aria-pressed="false" data-t="sobrevive">Survival</button><button id="vb" aria-pressed="false" data-t="treino">Training</button></div>
+  <ul id="dicas">
+    <li class="t" data-t="toque1">Tap the screen to shoot. Hold for rapid fire.</li>
+    <li class="t" data-t="toque2">Grenade and gun: tap to use, hold to switch.</li>
+    <li class="m" data-t="mouse1">Mouse aims and shoots. WASD moves. R reloads.</li>
+    <li class="m" data-t="mouse2">Esc pauses and frees the mouse.</li>
+    <li data-t="clarao">Contains flashing lights.</li>
+  </ul>
+  <p id="ar" role="status" data-t="carregando">Loading</p></div>
+  <div><div id="car"></div><div id="sob" hidden></div><div id="loc" hidden></div>
+  <div class="gos"><button class="go" id="go" disabled data-t="jogar">Play</button></div></div>
+</div></section>
+<div id="turn" role="alert"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="38" y="14" width="44" height="80" rx="8" opacity=".35"/><rect x="20" y="52" width="80" height="44" rx="8" fill="var(--sun)" stroke="none"/><path d="M94 20a34 34 0 0 1 14 20m0 0 6-8m-6 8-9-4"/></svg><h2 data-t="vire">Rotate your phone</h2><p data-t="vire2">This game is played in landscape. If the screen does not rotate, turn off rotation lock.</p></div>
+
+<section id="panel" hidden><div>
+  <div class="head"><h2 data-t="pausa">Paused</h2><button id="close" data-t="voltar">Back to the game</button></div>
+  <div id="form"></div>
+  <div class="two"><button id="exit" data-t="sair">Exit to main menu</button></div>
+  <p id="cred">Onça Rajada Games. <a href="licenses.txt" target="_blank" rel="noopener" data-t="creditos">Credits and licenses</a></p>
+</div></section>
+<script>addEventListener('error',e=>{if(!window.arenaOk&&!/crazygames/.test(e.target.src||''))document.getElementById('ar').textContent={"en":"Something did not load. Please reload the page","pt":"Algo não carregou. Recarregue a página"}[/^pt/i.test(window.IDIOMA||'')?'pt':'en']},true)</script>
+<script type="module" src="jogo.js?v=5849c906"></script>
+</body>
+</html>
