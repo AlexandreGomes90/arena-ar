@@ -60,9 +60,26 @@ const N = ['pistola', 'smg', 'rifle', 'escopeta', 'precisao', 'lancador'], medid
 if (quer('arma')) for (let i = 0; i < 6; i++) { await arma({local: 'galpao', arma: i}); await foto('arma-' + N[i]); await arma({local: 'galpao', arma: i, mira: true}); await foto('arma-' + N[i] + '-mira'); }
 if (quer('recarga')) for (const i of [2, 0, 1, 4]) { await arma({local: 'galpao', arma: i}); await p.evaluate(() => { arena.mags[arena.cur] = 1; arena.reload(); }); for (let k = 1; k <= 5; k++) { await p.evaluate(() => { const n = Math.round(arena.P.relT / 6 * 60); passa(n, () => arena.step(1 / 60)); }); await foto(`recarga-${N[i]}-${k}`); } }
 if (quer('tiro')) for (const l of ['galpao', 'rua', 'garagem']) { await arma({local: l}); await p.evaluate(() => { arena.P.trig = true; arena.shoot(); }); await p.evaluate(() => arena.draw(1 / 120)); await foto('tiro-' + l); await p.evaluate(() => { passa(6, () => arena.step(1 / 60)); }); await foto('tiro-' + l + '-depois'); }
+// Marca, poeira, lasca e fagulha em cada material: procura um alvo de cada um, chega a 2 metros e atira três vezes
+if (quer('impacto')) for (const [l, m] of [['galpao', 'metal'], ['galpao', 'madeira'], ['galpao', 'tijolo'], ['garagem', 'concreto'], ['rua', 'agua']]) {
+  await arma({local: l});
+  const ok = await p.evaluate(m => {
+    const A = arena, P = A.P, L = A.lugar, f = L.feito, d0 = P.yaw;
+    if (!f) return false;
+    let u = null; L.feito = (p, n) => (u = {m: f(p, n), p: p.clone(), n: n.clone()}).m;
+    const tiro = () => { u = null; P.cool = 0; P.trig = true; A.mags[A.cur] = 9; A.draw(1e-4); A.shoot(); return u; }, R = A.R.render; let achou = null;
+    A.R.render = () => {};
+    for (const pt of m === 'agua' ? [-0.5] : [0, -0.1, 0.1, -0.2]) for (let k = 0; k < 90 && !achou; k++) { P.yaw = d0 + ((k + 1) >> 1) * 0.07 * (k % 2 ? 1 : -1); P.pitch = pt; const q = tiro(); if (q && q.m === m && (m === 'agua' || Math.abs(q.n.y) < 0.5)) achou = q; }
+    if (achou && m !== 'agua') { const v = achou.p.clone().addScaledVector(achou.n, 2); P.p.x = v.x; P.p.z = v.z; P.yaw = Math.atan2(achou.n.x, achou.n.z); P.pitch = Math.atan2(achou.p.y - 1.62, 2); }
+    passa(420, () => A.step(1 / 60)); // some o que sobrou da procura
+    for (let i = 0; i < 3; i++) { tiro(); passa(4, () => A.step(1 / 60)); P.yaw += 0.04; }
+    A.R.render = R; L.feito = f; return !!achou;
+  }, m);
+  if (ok) await foto('impacto-' + m);
+}
 // Inimigos parados na frente, a 4, 6 e 9 metros
-const inimigos = (l, o = {}) => p.evaluate(o => { const A = arena, P = A.P, f = [-Math.sin(P.yaw), -Math.cos(P.yaw)], d = [f[1] * -1, f[0]]; A.ai.filter(b => ['assalto', 'atirador', 'granadeiro'].includes(b.tipo)).forEach((b, i) => { Object.assign(b, {off: false, dead: 0, born: 0, fora: false}); b.g.visible = true; b.g.fade(1); const m = [4, 6.5, 9][i], q = [-1.1, 1.2, -0.2][i]; b.p.set(P.p.x + f[0] * m + d[0] * q, 0, P.p.z + f[1] * m + d[1] * q); b.g.position.copy(b.p); b.yaw = b.g.rotation.y = P.yaw + Math.PI + (o.gira || 0); const c = A.lugar.light(b.p.x, b.p.z), l = Math.max(0.01, c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11); b.g.light(Math.max(0.34, Math.min(1.7, 0.2 + Math.pow(l * A.lugar.h.exp, 0.7) * 1.6))); for (let k = 0; k < 40; k++) b.g.step(1 / 60, o.anda || 0, {aim: 0, low: 0, ergue: 0}); }); }, o);
-if (quer('inimigos')) for (const l of ['galpao', 'rua', 'garagem']) { await arma({local: l}); await inimigos(l); await foto('inimigos-' + l); }
+const inimigos = (l, o = {}) => p.evaluate(o => { const A = arena, P = A.P, f = [-Math.sin(P.yaw), -Math.cos(P.yaw)], d = [f[1] * -1, f[0]]; A.ai.filter(b => ['assalto', 'atirador', 'granadeiro'].includes(b.tipo)).forEach((b, i) => { Object.assign(b, {off: false, dead: 0, born: 0, fora: false}); b.g.visible = true; b.g.fade(1); const m = [4, 6.5, 9][i], q = [-1.1, 1.2, -0.2][i]; b.p.set(P.p.x + f[0] * m + d[0] * q, 0, P.p.z + f[1] * m + d[1] * q); b.g.position.copy(b.p); b.yaw = b.g.rotation.y = P.yaw + Math.PI + (o.gira || 0); const c = A.lugar.light(b.p.x, b.p.z), l = Math.max(0.01, c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11); b.g.light(Math.max(0.34, Math.min(1.7, 0.2 + Math.pow(l * A.lugar.h.exp, 0.7) * 1.6)) * (A.CORES && o.local !== 'rua' ? 1.12 : 1)); for (let k = 0; k < 40; k++) b.g.step(1 / 60, o.anda || 0, {aim: 0, low: 0, ergue: 0}); }); }, o);
+if (quer('inimigos')) for (const l of ['galpao', 'rua', 'garagem']) { await arma({local: l}); await foto('vazio-' + l); await arma({local: l}); await inimigos(l, {local: l}); await foto('inimigos-' + l); }
 // Custo: ordens de desenho, triângulos e milissegundos, com três inimigos em cena
 if (quer('custo')) for (const l of ['galpao', 'rua', 'garagem']) { await arma({local: l}); await inimigos(l); medidas[l] = await p.evaluate(() => { const A = arena, g = A.R.getContext(), px = new Uint8Array(4), I = A.R.info; const mede = f => { const t = []; for (let i = 0; i < 25; i++) { const a = performance.now(); f(); t.push(performance.now() - a); } t.sort((a, b) => a - b); return +t[12].toFixed(2); }; I.autoReset = false; I.reset(); A.draw(1 / 60); const chamadas = I.render.calls, tri = I.render.triangles; I.autoReset = true; return {chamadas, tri, texturas: I.memory.textures, programas: I.programs.length, desenhoMs: mede(() => { A.draw(1 / 60); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }), passoMs: mede(() => { for (let k = 0; k < 10; k++) A.step(1 / 60); }) / 10}; }); }
 if (Object.keys(medidas).length) { console.log(JSON.stringify(medidas, null, 1)); writeFileSync(path.join(sai, 'custo.json'), JSON.stringify(medidas, null, 1)); }

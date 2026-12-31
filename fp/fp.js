@@ -547,6 +547,7 @@ export async function createFP(loader, env) {
   const glow = new T.PointLight(0xffa04a, 0, 2.5, 1.6),
     muz = new T.Group();
   muz.add(...star, tongue, glow);
+  for (const o of [...star, tongue]) o.traverse(q => q.layers.enable(1)); // emite luz: entra no brilho do portal
   hold.add(muz);
   let fl = 0;
   const puffs = [],
@@ -863,6 +864,10 @@ export async function createFP(loader, env) {
     },
     get ads() {
       return ease(st.ads);
+    },
+    // Há clarão de tiro na tela agora
+    get clareia() {
+      return fl > 0;
     },
     get scope() {
       return !!(W[st.id] && W[st.id].v.scope) && st.ads > 0.85;

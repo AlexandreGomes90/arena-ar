@@ -1,6 +1,6 @@
 // Tamanho da tela, lente da mira, tremor e corte automático de qualidade. Vale com câmera e sem
 import {$} from './base.js?v=24';
-import {E, xr} from './estado.js?v=24';
+import {E, xr, liga} from './estado.js?v=24';
 import {C} from './ajustes.js?v=24';
 import {R, cam} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
@@ -73,6 +73,7 @@ export const ritmo = {
     const m = ritmo.t / ritmo.n,
       falhas = ritmo.lentos / ritmo.n;
     ritmo.n = ritmo.t = ritmo.lentos = 0;
+    if (liga.folga && liga.folga(m)) return; // no portal, primeiro saem os extras da imagem
     // 30 por segundo sem falhas é teto do aparelho (Pouca Energia ou câmera), não falta de força: um corte leve e chega
     const fixo = m < 0.0355 && falhas < 0.12;
     if (m < 0.029 || (fixo && ritmo.nv) || ritmo.nv >= 3) return;

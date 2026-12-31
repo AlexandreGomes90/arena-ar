@@ -11,7 +11,7 @@ import {fp} from './carga.js?v=24';
 import {tone, toca} from './som.js?v=24';
 import {rayBox, raioParte, wallDist, inSmoke} from './colisao.js?v=24';
 import {say, stow} from './interface.js?v=24';
-import {line, bang, spark, jolt, acerto} from './efeitos.js?v=24';
+import {line, bang, spark, jolt, acerto, batida} from './efeitos.js?v=24';
 import {gun, views, muzzle, thumbs} from './modelos.js?v=24';
 import {casca, furo} from './lugares.js?v=24';
 import {send, tell} from './rede.js?v=24';
@@ -115,7 +115,8 @@ export function shoot() {
     from = muzzleAt();
   fp.fire();
   clarao(0, from, w.d > 50 || w.p > 1 || w.gl ? 9 : 5);
-  jolt(w.d > 50 || w.p > 1 || w.gl ? 0.3 : 0.09);
+  // No portal, o tremor se vê: 1 ponto na tela nas leves e 4 nas pesadas, por um instante. Mirando, menos
+  jolt((w.d > 50 || w.p > 1 || w.gl ? (E.semCamera ? 0.55 : 0.3) : E.semCamera ? 0.3 : 0.09) * (E.semCamera ? 1 - 0.35 * fp.ads : 1));
   bang(E.cur, 1, 0);
   if (E.cur === 3) toca('bomba', {vol: 0.4, atraso: 0.26});
   else if (!w.gl) toca('capsula', {vol: 0.16, pan: 0.35, atraso: E.cur === 4 ? 0.8 : 0.42, varia: 0.12});
@@ -231,9 +232,9 @@ export function shoot() {
     if (!who && far === gente) continue; // parou em alguém de verdade: nenhuma marca sobre a pessoa
     if (!who) {
       if (far < ALC) {
-        spark(end, 4, 0xffd9a0);
-        if (E.lugar && E.mode === 'sala') furo(end, q, null, bateu ? 1 : 4);
-        if (!bateu) toca('parede', {vol: 0.4, pan: 0, dist: far, atraso: 0.03});
+        const feito = E.lugar && E.mode === 'sala' ? furo(end, q, null, bateu ? 1 : 4) : '';
+        if (feito !== 'agua' && feito !== 'madeira') spark(end, 4, 0xffd9a0);
+        if (!bateu) batida(feito, far);
         bateu = true;
       } else if (xr.on) {
         // Na câmera, a marca só aparece onde o lugar foi lido: chão ou obstáculo

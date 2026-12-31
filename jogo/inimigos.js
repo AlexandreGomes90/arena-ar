@@ -12,7 +12,7 @@ import {scene, cam, proj, B} from './cena.js?v=24';
 import {tone, panTo, toca} from './som.js?v=24';
 import {clear, sees, push} from './colisao.js?v=24';
 import {say} from './interface.js?v=24';
-import {tracer, bang, part, smokeT, glowT} from './efeitos.js?v=24';
+import {tracer, bang, part, smokeT, glowT, passo} from './efeitos.js?v=24';
 import {kit} from './modelos.js?v=24';
 import {M} from './carga.js?v=24';
 import {stepFoe} from './reconhecimento.js?v=24';
@@ -729,7 +729,7 @@ export function stepBots(dt) {
     b.passo = (b.passo || 0) + Math.hypot(b.p.x - ox, b.p.z - oz);
     if (b.passo > (sp > 1.6 ? 0.95 : 0.72)) {
       b.passo = 0;
-      if (!b.fora) toca('passo', {vol: 0.5, pan: panTo(b.p), dist: dist * 0.7, varia: 0.08});
+      if (!b.fora) passo(0.5, panTo(b.p), dist * 0.7);
     }
     if (go && u > 0.3 && Math.hypot(b.p.x - ox, b.p.z - oz) < u * dt * 0.25) b.gt -= dt * 5;
     if (!b.blind) {
@@ -779,7 +779,7 @@ export function stepBots(dt) {
           );
         }
         b.lum = (b.lum ?? 0.6) + (al - (b.lum ?? 0.6)) * 0.25;
-        b.g.light(b.lum, cr);
+        b.g.light(b.lum * (E.semCamera && E.lugar?.nome !== 'rua' ? 1.12 : 1), cr); // no portal, um pouco mais claro: a correção de cor não pode esconder ninguém. Na rua, quem destaca é a silhueta escura
       }
     }
   }

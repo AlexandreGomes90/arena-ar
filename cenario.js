@@ -1,6 +1,7 @@
 // Locais de combate: peças com textura real e luz calculada antes, para rodar leve no celular
 import {TX} from './jogo/textos.js?v=24';
 import * as T from 'three';
+import {BRILHA, TAPA} from './jogo/base.js?v=24';
 const M = {
   piso: ['concrete036', 0.62, 0, 1, 1],
   pisog: ['concrete036', 0.42, 0, 0.62, 0.6],
@@ -37,8 +38,8 @@ const maps = `
 // Clarão de tiro e de explosão nas paredes: duas luzes de mentira no próprio desenho da parede, sem luz nova na cena.
 // Lugar 0: arma do jogador. Lugar 1: inimigos e explosões. Quem pede menos movimento no aparelho não recebe o piscar
 const uCla = {value: [new T.Vector4(0, 0, 0, 0), new T.Vector4(0, 0, 0, 0)]},
-  apaga = [0, 0],
-  calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  apaga = [0, 0];
+export const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function clarao(i, p, forca, dura = 0.05) {
   const c = uCla.value[i];
   if (calmo || forca < c.w) return;
@@ -46,6 +47,12 @@ export function clarao(i, p, forca, dura = 0.05) {
   apaga[i] = 1 / dura;
 }
 export const forcaClarao = i => uCla.value[i].w;
+// Quanto os dois clarões iluminam um ponto: para os inimigos, que não usam o desenho das paredes
+export const claraoEm = (x, y, z) =>
+  uCla.value.reduce((s, c) => (c.w ? s + c.w / ((c.x - x) ** 2 + (c.y - y) ** 2 + (c.z - z) ** 2 + 0.8) : s), 0);
+// Do que é feita cada superfície, para a marca, a lasca e o som do tiro
+const FEITO = {madeira: 'madeira', tijolo: 'tijolo', tijolo2: 'tijolo'};
+for (const m of ['chapa', 'ripa', 'ripav', 'metal', 'metale', 'liso']) FEITO[m] = 'metal';
 export function stepClarao(dt) {
   uCla.value.forEach((c, i) => (c.w = c.w < 0.05 ? 0 : c.w * Math.exp(-dt * apaga[i])));
 }
@@ -158,7 +165,10 @@ export function createPlaces(R, quality) {
       o.grupo = q.m;
       // Pintura do chão, marca de tiro e sombra vêm antes de tudo o que é solto no ar: com número maior, apareciam por cima da fumaça
       if (q.m === 'sinais') o.renderOrder = -0.5;
-      if (q.m === 'neon') o.renderOrder = -0.2;
+      if (q.m === 'neon') {
+        o.renderOrder = -0.2;
+        o.layers.enable(BRILHA);
+      } else if (q.m !== 'luz' && q.m !== 'sinais') o.layers.enable(TAPA);
       gls.add(o);
     }
     // Reflexo do próprio lugar nas superfícies
@@ -337,6 +347,54 @@ export function createPlaces(R, quality) {
           (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - w) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * w;
       }
       return o;
+    };
+    // Material no ponto p, com a superfície virada para n. As faces ficam separadas por metro cúbico: a busca olha só as de perto
+    const caixas = new Map(),
+      duros = gls.children.filter(o => !['luz', 'neon', 'sinais'].includes(o.grupo)),
+      cubo = (x, y, z) => ((x + 64) * 128 + y + 64) * 128 + z + 64,
+      raio = new T.Ray(),
+      va = V(),
+      vb = V(),
+      vc = V(),
+      bate = V();
+    duros.forEach((o, m) => {
+      const p = o.geometry.attributes.position.array,
+        ix = o.geometry.index.array;
+      for (let t = 0; t < ix.length; t += 3) {
+        const f = (k, g) => Math.floor(g(p[ix[t] * 3 + k], p[ix[t + 1] * 3 + k], p[ix[t + 2] * 3 + k]));
+        for (let x = f(0, Math.min); x <= f(0, Math.max); x++)
+          for (let y = f(1, Math.min); y <= f(1, Math.max); y++)
+            for (let z = f(2, Math.min); z <= f(2, Math.max); z++) {
+              const c = cubo(x, y, z);
+              (caixas.get(c) || caixas.set(c, []).get(c)).push(m, t);
+            }
+      }
+    });
+    place.feito = (p, n) => {
+      if (h.chuva && n.y > 0.5 && p.y < 0.05) return 'agua';
+      raio.origin.copy(p).addScaledVector(n, 0.25);
+      raio.direction.copy(n).negate();
+      let perto = 0.7,
+        m = '';
+      for (const c of new Set([0.25, 0, -0.45].map(d => cubo(Math.floor(p.x + n.x * d), Math.floor(p.y + n.y * d), Math.floor(p.z + n.z * d))))) {
+        const l = caixas.get(c) || [];
+        for (let i = 0; i < l.length; i += 2) {
+          const g = duros[l[i]].geometry,
+            a = g.attributes.position,
+            ix = g.index.array,
+            t = l[i + 1];
+          va.fromBufferAttribute(a, ix[t]);
+          vb.fromBufferAttribute(a, ix[t + 1]);
+          vc.fromBufferAttribute(a, ix[t + 2]);
+          if (!raio.intersectTriangle(va, vb, vc, true, bate)) continue;
+          const d = bate.distanceTo(raio.origin);
+          if (d < perto) {
+            perto = d;
+            m = duros[l[i]].grupo;
+          }
+        }
+      }
+      return FEITO[m] || 'concreto';
     };
     place.leve = () => {
       if (place.esp) place.esp.visible = false;

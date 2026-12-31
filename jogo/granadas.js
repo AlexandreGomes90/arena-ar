@@ -19,7 +19,7 @@ export function boom(q, dano, raio, src) {
   const p = q.clone();
   p.y = Math.max(p.y, 0.25);
   const longe = p.distanceTo(P.p);
-  if (!toca('explosao', {vol: 1, pan: panTo(p), dist: longe})) {
+  if (!toca('explosao', {vol: 1, pan: panTo(p), dist: longe, eco: 0.5})) {
     tone(1400, 40, 1.1, '', 0.65, panTo(p), true);
     tone(90, 28, 0.7, 'sine', 0.7, panTo(p));
   }

@@ -1,7 +1,7 @@
 // Prepara tudo o que a placa de vídeo vai precisar antes da partida, e mede o desempenho
 import * as T from 'three';
 import {$, V} from './base.js?v=24';
-import {E, P, xr, bots, fx} from './estado.js?v=24';
+import {E, P, xr, bots, fx, liga} from './estado.js?v=24';
 import {TX} from './textos.js?v=24';
 import {C, G} from './ajustes.js?v=24';
 import {R, scene, cam, sun, room} from './cena.js?v=24';
@@ -67,9 +67,13 @@ let am = null,
   espera = [];
 const feitas = new Set();
 const semLuz = (o, f) => o.traverse(q => q.isLight || f(q));
-function desenha({k, o, camera, arma}) {
+function desenha({k, o, camera, arma, faz}) {
   if (feitas.has(k)) return;
   feitas.add(k);
+  if (faz) {
+    faz();
+    return guarda();
+  }
   const volta = [],
     guardaEstado = q => volta.push([q, q.visible, q.frustumCulled]),
     v = R.getViewport(new T.Vector4()),
@@ -131,7 +135,7 @@ export function aquece() {
   const pe = [
       ...bots.filter(b => b.g).map(b => [b.g.uuid + (b.g.weapon || ''), b.g]),
       ...am.children.map(o => [o.uuid, o]),
-      ...furos.slice(0, 1).map(o => [o.uuid, o]),
+      ...furos.slice(0, 3).map(o => [o.uuid, o]),
       ...(E.semCamera ? mira.map(o => [o.uuid, o]) : []), // o primeiro G não pode compilar nada
     ],
     local = E.lugar && !E.duel ? E.lugar.nome : 'sala',
@@ -142,6 +146,7 @@ export function aquece() {
   if (E.semCamera && E.lugar) l.push({k: local + 'lugar', o: E.lugar.g});
   l.push({k: 'arma', o: fp.scene, arma: 1});
   for (const id in fp.W) if (fp.W[id].ok) l.push({k: 'arma' + id, o: fp.W[id].g, arma: 1});
+  if (liga.brilho && E.lugar) l.push({k: local + 'brilho', faz: liga.brilho.prepara});
   fila = l.filter(q => !feitas.has(q.k));
   aquece.total = fila.length;
   if (fila.length && !rodando) {

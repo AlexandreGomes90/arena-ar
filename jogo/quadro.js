@@ -1,12 +1,13 @@
 // O que acontece a cada quadro
-import {stepClarao} from '../cenario.js?v=24';
+import {stepClarao, claraoEm} from '../cenario.js?v=24';
 import {$, V, clamp, eye, chest} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {C, ARM, TIPO, mags, paiol, enche, refill} from './ajustes.js?v=24';
 import {TX} from './textos.js?v=24';
 import {R, scene, cam, proj} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
-import {tone, toca} from './som.js?v=24';
+import {tone} from './som.js?v=24';
+import {passo} from './efeitos.js?v=24';
 import {clear, inSmoke, push} from './colisao.js?v=24';
 import {say, last, put, paused} from './interface.js?v=24';
 import {gun, views, held} from './modelos.js?v=24';
@@ -63,7 +64,7 @@ export function step(dt) {
       P.andou = ((P.andou || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt) % 2500;
       if (P.passo > 1.25) {
         P.passo = 0;
-        toca('passo', {vol: 0.14, varia: 0.08}) || tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
+        passo(0.14) || tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
       }
     }
     if (E.mode === 'sala') push(P.p, 0.28);
@@ -275,13 +276,7 @@ export function draw(dt) {
   preview();
   const hold = E.cal === null && !P.dead;
   gun.visible = false;
-  // Sombra em quadros alternados: metade do custo, sem diferença visível
-  R.shadowMap.needsUpdate = ++sombra % (ritmo.nv > 1 ? 4 : 2) === 0;
-  R.render(scene, cam);
-  const sc = hold && fp.scope;
-  $('scope').hidden = !sc;
-  $('cross').classList.toggle('ads', hold && fp.ads > 0.5 && !(E.foe && !E.foe.dead && E.duel));
-  if (hold) {
+  if (hold)
     fp.step(
       dt,
       cam.quaternion,
@@ -289,13 +284,22 @@ export function draw(dt) {
       E.mode === 'ar' ? E.walkE : Math.min(1, Math.hypot(E.mv.x, E.mv.y) * 0.7),
       E.mode === 'ar' ? null : {x: E.mv.x, z: E.mv.y, fase: P.andou || 0},
     );
-  }
+  const sc = hold && fp.scope;
+  // O clarão do tiro também ilumina quem está perto
+  if (E.semCamera && E.lugar) for (const b of bots) if (!b.off) b.g.clarao(Math.min(0.9, claraoEm(b.p.x, 1.1, b.p.z) * 1.6));
+  if (liga.brilho) liga.brilho.antes(hold && !sc);
+  // Sombra em quadros alternados: metade do custo, sem diferença visível
+  R.shadowMap.needsUpdate = ++sombra % (ritmo.nv > 1 ? 4 : 2) === 0;
+  R.render(scene, cam);
+  $('scope').hidden = !sc;
+  $('cross').classList.toggle('ads', hold && fp.ads > 0.5 && !(E.foe && !E.foe.dead && E.duel));
   if (hold && !sc) {
     R.autoClear = false;
     R.clearDepth();
     R.render(fp.scene, fp.cam);
     R.autoClear = true;
   }
+  if (liga.brilho) liga.brilho.depois();
   guarda();
 }
 let prev = 0,

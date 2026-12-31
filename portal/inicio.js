@@ -4,7 +4,7 @@ import {E, P, things, bots, smokes} from '../jogo/estado.js?v=24';
 import {C, G, ARM, S, mags, paiol, TIPO} from '../jogo/ajustes.js?v=24';
 import {R, cam, scene, L, B} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
-import {ac, sound, gravados, toca, silencia} from '../jogo/som.js?v=24';
+import {ac, sound, gravados, toca, silencia, resposta, espaco} from '../jogo/som.js?v=24';
 import {say, paused} from '../jogo/interface.js?v=24';
 import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
@@ -25,6 +25,7 @@ import {arsenal} from '../jogo/arsenal.js?v=24';
 import {poe, campoItens} from '../jogo/itens.js?v=24';
 import {ponto} from '../jogo/ponto.js?v=24';
 import '../jogo/turma.js?v=24';
+import {brilho, extra, CORES} from './imagem.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
 arsenal().catch(e => console.warn(e));
@@ -102,8 +103,11 @@ aoMudarSom(silencia);
 
 // Para os testes
 window.arena = {
+  brilho,
+  extra,
+  CORES,
   E, R, cam, scene, L, B, P, C, G, S, ARM, TIPO, mags, paiol, bots, ai, things, smokes, fp, locais, ritmo,
-  som: {gravados, toca},
+  som: {gravados, toca, resposta, espaco},
   car: E.car,
   itens: campoItens,
   ponto,

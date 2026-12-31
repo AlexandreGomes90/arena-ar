@@ -5,16 +5,16 @@ import {E} from '../jogo/estado.js?v=24';
 
 // Por missão, em cada nível (Recruta, Soldado, Veterano): vezes o tempo de reação, a chance de acerto e o dano
 export const APERTO = {
-  c1m1: [[0.6, 1.3, 1.5], [0.6, 1.3, 1.55], [0.6, 1.3, 1.5]],
-  c1m2: [[0.75, 1.15, 1.2], [0.7, 1.2, 1.35], [0.6, 1.3, 1.5]],
+  c1m1: [[0.6, 1.3, 1.5], [0.6, 1.3, 1.65], [0.6, 1.3, 1.5]],
+  c1m2: [[0.75, 1.15, 1.2], [0.7, 1.2, 1.5], [0.6, 1.3, 1.5]],
   c1m3: [[0.6, 1.3, 1.5], [0.6, 1.3, 1.6], [0.6, 1.3, 1.4]],
-  c2m1: [[0.4, 1.6, 3], [0.4, 1.6, 3.2], [0.4, 1.5, 2.85]],
+  c2m1: [[0.4, 1.6, 3], [0.4, 1.6, 3.2], [0.4, 1.5, 2.95]],
   c2m2: [[0.75, 1.15, 1.2], [0.75, 1.15, 1.2], [0.75, 1.15, 1.25]],
   c2m3: [[0.6, 1.3, 1.4], [0.6, 1.3, 1.4], [0.6, 1.3, 1.5]],
   sv: [[0.8, 1.15, 1.55]], // sobrevivência: um só, porque a dificuldade vem da onda
 };
 // No toque, só o dano muda um pouco: no portal os inimigos recarregam abrigados e dão a volta, e isto devolve as faixas de vitória de antes
-export const TOQUE = {c1m2: [0.97, 0.92, 0.95], c2m1: [1, 1.02, 0.9], c2m2: [1, 0.95, 1.05], c2m3: [1.05, 1, 0.9]};
+export const TOQUE = {c1m2: [0.97, 0.96, 0.95], c2m1: [1, 1.02, 0.9], c2m2: [1, 0.975, 1.05], c2m3: [1.05, 1, 0.9]};
 const feito = {mouse: new WeakMap(), toque: new WeakMap()}; // os números de cada partida, calculados uma vez
 export function aperta(nv, id, n) {
   const mouse = E.entrada === 'mouse',

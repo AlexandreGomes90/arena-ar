@@ -1,7 +1,7 @@
 // Faíscas, fogo, fumaça, rastro de tiro e tremor
 import * as T from 'three';
 import {ADD} from '../fp/fp.js?v=24';
-import {clarao} from '../cenario.js?v=24';
+import {clarao, calmo} from '../cenario.js?v=24';
 import {V, clamp, rnd} from './base.js?v=24';
 import {P, fx, E} from './estado.js?v=24';
 import {ARM} from './ajustes.js?v=24';
@@ -39,12 +39,29 @@ export function tracer(a, b, c = 0xffd9a0) {
 // Estampido: gravação de cada arma. De reserva, estalo, corpo grave e cauda sintéticos
 const TIRO = ['pistola', 'smg', 'rifle', 'escopeta', 'precisao', 'lanca'];
 export function bang(i, k, pan, dist = 0) {
-  if (toca(TIRO[i], {vol: dist ? 0.85 : 0.9 * k, pan, dist})) return;
+  if (toca(TIRO[i], {vol: dist ? 0.85 : 0.9 * k, pan, dist, eco: dist ? 0.55 : 0.4})) return;
   const w = ARM[i],
     big = w.d > 50 || w.p > 1 || w.gl;
   tone(big ? 5200 : 4300, big ? 120 : 210, big ? 0.3 : 0.15, '', 0.42 * k, pan, true);
   tone(big ? 120 : 170, 38, big ? 0.3 : 0.13, 'sine', 0.5 * k, pan);
   tone(big ? 900 : 700, 70, big ? 0.9 : 0.4, '', 0.1 * k, pan, true);
+}
+// Passo conforme o piso: seco e com eco no galpão, na poça da rua, curto e mais agudo na garagem
+const PISO = {galpao: 1, rua: 0.84, garagem: 1.16};
+export function passo(vol, pan = 0, dist = 0) {
+  const n = E.lugar && E.mode === 'sala' ? E.lugar.nome : '',
+    v = (vol * 0.4) / (1 + dist * 0.16);
+  if (n === 'rua') tone(3400, 500, 0.13, '', v, pan, true); // água que espirra
+  return toca('passo', {vol, pan, dist, varia: 0.08, tom: PISO[n] || 1, eco: 0.5});
+}
+// Batida do tiro conforme o material
+export function batida(feito, dist, vol = 0.4) {
+  const o = {dist, atraso: 0.03, eco: 0.3};
+  if (feito === 'metal') {
+    toca('capsula', {...o, vol: vol * 0.8, tom: 0.62, varia: 0.12});
+    toca('parede', {...o, vol: vol * 0.7, tom: 1.45});
+  } else toca('parede', {...o, vol, tom: feito === 'madeira' ? 0.72 : feito === 'agua' ? 0.85 : 1});
+  if (feito === 'agua') tone(2600, 400, 0.12, '', (vol * 0.3) / (1 + dist * 0.16), 0, true);
 }
 // Partículas simples: faíscas, fogo e fumaça escura
 export const parts = [];
@@ -67,7 +84,8 @@ export function part(p, v, c, size, life, o = {}) {
   m.position.copy(p);
   m.scale.setScalar(size);
   scene.add(m);
-  parts.push({m, v, t: life, max: life, size, g: o.g ?? 9.8, grow: o.grow || 0, op: o.op ?? 1, s: o.sprite});
+  parts.push({m, v, t: life, max: life, size, g: o.g ?? 9.8, grow: o.grow || 0, op: o.op ?? 1, s: o.sprite, farpa: o.farpa});
+  if (o.farpa) m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
 }
 export const spark = (p, n, c, map = glowT) => {
   for (let i = 0; i < n; i++)
@@ -143,6 +161,7 @@ export const glowT = blob(64, 1, w => {}),
   glowT.needsUpdate = true;
 }
 export const jolt = v => {
+  if (E.semCamera && calmo) return; // pediu menos movimento no aparelho
   E.shk = Math.min(1, Math.max(E.shk, v));
 };
 // Explosão: clarão, bola de fogo, fagulhas e fumaça escura que sobe
@@ -189,6 +208,11 @@ export function stepParts(dt) {
     q.v.y -= q.g * dt;
     q.m.position.addScaledVector(q.v, dt);
     q.m.scale.setScalar(Math.max(0.001, q.size * (1 + q.grow * k) * (q.s ? 1 : 1 - k)));
+    if (q.farpa) {
+      q.m.scale.y *= q.farpa;
+      q.m.scale.x *= 0.45;
+      q.m.rotation.x += dt * 14;
+    }
     if (q.s) q.m.material.opacity = q.op * (1 - k) * Math.min(1, k * 8);
     if (q.t <= 0) {
       scene.remove(q.m);

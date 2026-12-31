@@ -286,6 +286,7 @@ export function soldierKit(gltf, fp) {
       new T.SpriteMaterial({map: glow, transparent: true, depthWrite: false, toneMapped: false, ...ADD}),
     );
     flash.visible = false;
+    flash.layers.enable(1); // emite luz: entra no brilho do portal
     let braco = null,
       erguido = false;
     g.mao = o => A.S.L.f[1][0].getWorldPosition(o);
@@ -514,12 +515,26 @@ export function soldierKit(gltf, fp) {
     }
     g.pes = pe;
     // Luz medida na câmera, no ponto da imagem em que o inimigo aparece
+    let brilha = 0,
+      tom = null;
+    const pintaLuz = () => {
+      for (const [m, b] of mats) {
+        m.color.copy(b).multiplyScalar(g.lit * (1 + brilha));
+        if (tom) m.color.multiply(tom);
+      }
+    };
+    // Clarão de tiro por perto, de 0 a 1: clareia o corpo por um instante
+    g.clarao = v => {
+      if (Math.abs(v - brilha) < 0.01 && (v || !brilha)) return;
+      brilha = v;
+      if (g.lit) pintaLuz();
+    };
     g.light = (l, c) => {
       if (Math.abs(l - (g.lit || 0)) < 0.015) return;
       g.lit = l;
-      for (const [m, b, e] of mats) {
-        m.color.copy(b).multiplyScalar(l);
-        if (c) m.color.multiply(c);
+      tom = c ? (tom || c.clone()).copy(c) : null;
+      pintaLuz();
+      for (const [m, , e] of mats) {
         m.envMapIntensity = e * l;
       }
       sh.material.opacity = clamp(0.35 + l * 0.5, 0.35, 0.85);

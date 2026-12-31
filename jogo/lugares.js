@@ -2,17 +2,18 @@
 import * as T from 'three';
 import {createPlaces} from '../cenario.js?v=24';
 import {$, V, rnd} from './base.js?v=24';
-import {E} from './estado.js?v=24';
+import {E, liga} from './estado.js?v=24';
 import {TX} from './textos.js?v=24';
 import {R, scene, sun, L, B} from './cena.js?v=24';
-import {ac, direto} from './som.js?v=24';
-import {part, puff} from './efeitos.js?v=24';
+import {ac, direto, eco} from './som.js?v=24';
+import {part, parts, puff, glowT} from './efeitos.js?v=24';
 
 // Locais de combate do modo sem câmera
 export const LUG = TX.locais,
   locais = createPlaces(R, 1);
 export function mostra(p) {
   for (const k in locais.vivos) locais.vivos[k].g.visible = false;
+  if (liga.cor) liga.cor(p ? p.nome : 'neutro');
   if (!p) {
     scene.fog = null;
     return;
@@ -49,6 +50,7 @@ export function ambiente(on) {
     } catch (e) {}
     amb = null;
   }
+  eco(on && E.semCamera && E.lugar ? E.lugar.nome : '');
   if (!on || !ac || !E.lugar) return;
   const n = E.lugar.nome,
     b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate),
@@ -82,29 +84,35 @@ export function ambiente(on) {
   }
 }
 // Marcas de tiro nas paredes e nas peças
-export const furoT = (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 64;
-    const g = c.getContext('2d'),
-      q = g.createRadialGradient(32, 32, 2, 32, 32, 30);
-    q.addColorStop(0, 'rgba(5,5,5,1)');
-    q.addColorStop(0.22, 'rgba(12,11,10,.95)');
-    q.addColorStop(0.3, 'rgba(120,115,108,.75)');
-    q.addColorStop(0.55, 'rgba(60,57,52,.35)');
-    q.addColorStop(1, 'rgba(40,38,35,0)');
-    g.fillStyle = q;
-    g.fillRect(0, 0, 64, 64);
-    const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
-    return t;
-  })(),
+// Uma por material: buraco escuro no concreto, amassado claro no metal, lasca clara na madeira
+const marca = (centro, aro, fora) => {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'),
+    q = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  q.addColorStop(0, 'rgba(5,5,5,1)');
+  q.addColorStop(centro, 'rgba(12,11,10,.95)');
+  q.addColorStop(centro + 0.08, aro);
+  q.addColorStop(0.55, fora);
+  q.addColorStop(1, 'rgba(40,38,35,0)');
+  g.fillStyle = q;
+  g.fillRect(0, 0, 64, 64);
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace;
+  return t;
+};
+export const furoT = {
+    concreto: marca(0.22, 'rgba(120,115,108,.75)', 'rgba(60,57,52,.35)'),
+    metal: marca(0.14, 'rgba(225,225,220,.95)', 'rgba(30,30,32,.3)'),
+    madeira: marca(0.18, 'rgba(205,165,110,.9)', 'rgba(120,85,50,.35)'),
+  },
   furos = [];
 let fk = 0;
 for (let i = 0; i < 28; i++) {
   const m = new T.Mesh(
     new T.PlaneGeometry(0.11, 0.11),
     new T.MeshBasicMaterial({
-      map: furoT,
+      map: Object.values(furoT)[i % 3],
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
@@ -160,39 +168,58 @@ export function furo(p, q, real, lascas = 4) {
     ].sort((x, y) => Math.abs(x[0]) - Math.abs(y[0]))[0];
     n.set(d[1], d[2], d[3]);
   }
-  const m = furos[fk++ % furos.length];
-  m.position.copy(p).addScaledVector(n, 0.006);
-  m.lookAt(p.clone().add(n));
-  m.rotateZ(Math.random() * 6);
-  m.scale.setScalar(0.8 + Math.random() * 0.5);
-  const c = real ? null : E.lugar.light(p.x, p.z),
+  const feito = real ? 'concreto' : E.lugar.feito(p, n),
+    c = real ? null : E.lugar.light(p.x, p.z),
     k = real ? real.k : Math.min(1, ((c[0] + c[1] + c[2]) / 3) * 1.6 + 0.08);
-  m.material.color.setScalar(k);
-  m.visible = true;
-  m.t = 6;
-  for (let i = 0; i < 3; i++)
-    part(
-      p.clone().addScaledVector(n, 0.05),
+  if (feito !== 'agua') {
+    const m = furos[fk++ % furos.length];
+    m.material.map = furoT[feito] || furoT.concreto;
+    m.position.copy(p).addScaledVector(n, 0.006);
+    m.lookAt(p.clone().add(n));
+    m.rotateZ(Math.random() * 6);
+    m.scale.setScalar(0.8 + Math.random() * 0.5);
+    m.material.color.setScalar(k);
+    m.visible = true;
+    m.t = 6;
+  }
+  if (parts.length > 150) return feito; // sobra lugar para a faísca de quem foi atingido, que avisa o acerto
+  const [po, tam, quanto, la] = SOLTA[feito],
+    sai = (a, b, lado) =>
       n
         .clone()
-        .multiplyScalar(0.5 + Math.random() * 0.6)
-        .add(rnd(0.7)),
-      new T.Color(0.62 * k, 0.6 * k, 0.56 * k),
-      0.1,
-      0.4 + Math.random() * 0.35,
-      {sprite: 1, map: puff, g: 0.4, grow: 2.4, op: 0.45},
-    );
-  // Lascas que saltam da parede e caem
-  for (let i = 0; i < lascas; i++)
-    part(
-      p.clone().addScaledVector(n, 0.03),
-      n
-        .clone()
-        .multiplyScalar(0.8 + Math.random() * 1.4)
-        .add(rnd(1.6))
-        .add(V(0, 0.7, 0)),
-      new T.Color(0.3 * k, 0.27 * k, 0.23 * k),
-      0.007 + Math.random() * 0.012,
-      0.4 + Math.random() * 0.3,
-    );
+        .multiplyScalar(a + Math.random() * b)
+        .add(rnd(lado));
+  // Poeira (ou respingo) da cor do material
+  for (let i = 0; i < quanto; i++)
+    part(p.clone().addScaledVector(n, 0.05), sai(0.5, 0.6, 0.7), new T.Color(...po).multiplyScalar(k), tam, 0.4 + Math.random() * 0.35, {
+      sprite: 1,
+      map: puff,
+      g: 0.4,
+      grow: 2.4,
+      op: real ? 0.45 : 0.6,
+    });
+  // Metal: fagulhas que saltam e caem. Só a primeira marca do tiro, para a escopeta não encher a tela
+  if (feito === 'metal')
+    for (let i = 0; i < lascas * 2; i++)
+      part(p.clone().addScaledVector(n, 0.02), sai(1.2, 2.6, 3.4).add(V(0, 0.8, 0)), [0xffe6b0, 0xffb050][i % 2], 0.016 + Math.random() * 0.02, 0.18 + Math.random() * 0.28, {
+        sprite: 1,
+        add: 1,
+        map: glowT,
+        g: 8,
+      });
+  // Lascas que saltam e caem: grão no concreto, farpa comprida na madeira, gota na água
+  else
+    for (let i = 0; i < lascas; i++)
+      part(p.clone().addScaledVector(n, 0.03), sai(0.8, 1.4, 1.6).add(V(0, feito === 'agua' ? 1.4 : 0.7, 0)), new T.Color(...la).multiplyScalar(k), 0.007 + Math.random() * 0.012, 0.4 + Math.random() * 0.3, {
+        farpa: feito === 'madeira' ? 4.5 : 0,
+      });
+  return feito;
 }
+// Por material: cor da poeira, tamanho, quantidade e cor da lasca
+const SOLTA = {
+  concreto: [[0.62, 0.6, 0.56], 0.11, 4, [0.3, 0.27, 0.23]],
+  tijolo: [[0.68, 0.4, 0.28], 0.13, 5, [0.42, 0.17, 0.1]],
+  madeira: [[0.62, 0.5, 0.34], 0.07, 2, [0.42, 0.27, 0.13]],
+  metal: [[0.4, 0.4, 0.42], 0.05, 1, [0, 0, 0]],
+  agua: [[0.7, 0.78, 0.9], 0.06, 3, [0.75, 0.82, 0.95]],
+};
