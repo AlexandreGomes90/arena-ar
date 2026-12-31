@@ -78,16 +78,17 @@ export function reload() {
   if (P.rel) return ativa();
   if (paiol.n === 0) return mags[E.cur] || say(TX.semBalas, 0.8);
   if (mags[E.cur] < w.m) {
-    P.rel = P.relT = w.r;
+    const r = w.r * E.mod.recarga;
+    P.rel = P.relT = r;
     P.relF = P.relOk = 0;
     const l = (!E.duel && E.car.on && E.car.nivel.faixa) || 0.28,
-      m = w.r * (0.45 + Math.random() * 0.12);
+      m = r * (0.45 + Math.random() * 0.12);
     P.relZ = [m - l / 2, m + l / 2];
-    fp.reload(w.r);
+    fp.reload(r);
     if (dica-- > 0) say(TX.recarga(E.entrada === 'mouse'), 2);
     const i = E.cur;
-    setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), w.r * 280);
-    setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), w.r * 690);
+    setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), r * 280);
+    setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), r * 690);
   }
 }
 const muzzleAt = () => {
@@ -103,7 +104,7 @@ export function shoot() {
   P.trig = false;
   if (!mags[E.cur]) return reload();
   // No portal, o resto do quadro conta para o próximo tiro: sem isso, monitor de 144 Hz atirava mais que um de 60
-  P.cool = w.c + (E.semCamera && P.cool > -0.05 ? P.cool : 0);
+  P.cool = w.c * E.mod.cadencia + (E.semCamera && P.cool > -0.05 ? P.cool : 0);
   P.safe = 0;
   mags[E.cur]--;
   gun.kick = 1;
@@ -255,10 +256,10 @@ export function shoot() {
     acerto(end, q);
     {
       const q = got.get(who) || [0, 0, ''];
-      got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona]), q[1] || head, head ? 'cabeca' : zona]);
+      got.set(who, [q[0] + w.d * (who.net ? (head ? 2 : 1) : PARTE[zona] * E.mod.dano * (head ? E.mod.critico : 1)), q[1] || head, head ? 'cabeca' : zona]);
     }
   }
-  if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0);
+  if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0, [...got.values()].some(q => q[1]));
   if (E.duel) send({t: 's', w: E.cur});
   if (blocked && !got.size) say(TX.fumaca, 0.8);
   if (got.size) {

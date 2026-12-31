@@ -11,6 +11,7 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `index.html` | Só a página: telas, estilos e a chamada de `jogo/entrada.js` |
 | `jogo/` | O jogo, um assunto por arquivo. Ver a seção Módulos |
 | `carreira.js` | Missões, níveis de combate, experiência, patentes, armas liberadas |
+| `sobrevive.js` | Modo sobrevivência, só na versão do portal: ondas, melhorias, pontos e recorde |
 | `campo.js` | Modo câmera: espaço livre em cada direção e perfil do ambiente (tipo, distância e quantidade de inimigos) |
 | `medida.js` | Modo câmera: escala em metros, comparando o sensor de movimento com o rastreio |
 | `nuvem.js` | Modo câmera: memória dos pontos lidos. Esquece erro de leitura e gente que passou; acha o chão |

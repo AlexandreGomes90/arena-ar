@@ -70,7 +70,7 @@ const index = le('index.html'),
     .replace('aria-label="Ajustar"', 'data-l="pausar"')
     .replace('aria-label="Mirar"', 'data-l="mirar"')
     .replace('aria-label="Lançar granada. Segure para trocar"', 'data-l="granada"')
-    .replace('<div id="stick">', '<div id="teclas" hidden></div>\n  <div id="stick">'),
+    .replace('<div id="stick">', '<div id="teclas" hidden></div>\n  <div id="escolha" hidden></div>\n  <div id="stick">'),
   virar = corta('<div id="turn"', '<section id="panel"').replace(/<h2>.*?<\/h2><p>.*?<\/p>/, '<h2 data-t="vire"></h2><p data-t="vire2"></p>');
 // Código novo, endereço novo: ninguém fica com o arquivo antigo guardado
 const codigo = createHash('sha256').update(readFileSync(path.join(sai, 'jogo.js'))).digest('hex').slice(0, 8);

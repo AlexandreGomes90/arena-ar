@@ -21,6 +21,11 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
 #teclas>div,.lista>div{display:flex;align-items:center;gap:8px;transition:opacity .3s}#teclas .ok{opacity:.25}
 #teclas i,.lista i{flex:0 0 auto;min-width:34px;text-align:center;font-style:normal;line-height:1}#teclas svg,.lista svg{width:20px;height:25px;display:inline-block;vertical-align:middle}.wasd{display:inline-block;line-height:1}
 .lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px;margin-top:14px}
+#sob{margin-bottom:12px}#sob[hidden]{display:none}#sob b{font:700 22px/1.2 "Barlow Semi Condensed",sans-serif}#sob p{margin:4px 0}#sob .rec{color:var(--sun);font-weight:600}
+#escolha{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:auto;z-index:4}#escolha[hidden]{display:none}#escolha p{margin:0 0 8px;font:700 20px/1.2 "Barlow Semi Condensed",sans-serif;text-shadow:0 1px 6px #000}
+#escolha div{display:flex;gap:12px}#escolha button{position:relative;width:176px;padding:14px 10px;border-radius:16px;background:#0b2928ee;border:3px solid #fff6e640;touch-action:manipulation}#escolha button[aria-pressed=true]{border-color:var(--sun)}#escolha svg{display:block;width:40px;height:40px;margin:0 auto 6px;color:var(--sun)}#escolha b{display:block;font:700 19px/1.15 "Barlow Semi Condensed",sans-serif}#escolha span{font-size:14px;line-height:1.2}#escolha kbd{position:absolute;left:8px;top:8px}
+#fim .pts{margin:6px 0;display:flex;align-items:center;gap:12px}#fim .pts b{font:700 28px/1 "Barlow Semi Condensed",sans-serif}#fim .pts em{font:600 15px/1 Barlow,sans-serif;background:var(--sun);color:#1b1300;padding:6px 10px;border-radius:8px}
+#seg button{flex:1 1 auto;padding:0 6px}
 #ar{min-height:1.45em}#car[hidden]{display:none}
 </style>
 </head>
@@ -29,7 +34,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
 <section id="start"><div>
   <div><h1>Visor Down</h1>
   <p id="intro" data-t="intro"></p>
-  <div id="seg"><button id="vc" aria-pressed="true" data-t="carreira"></button><button id="vb" aria-pressed="false" data-t="treino"></button></div>
+  <div id="seg"><button id="vc" aria-pressed="true" data-t="carreira"></button><button id="vs" aria-pressed="false" data-t="sobrevive"></button><button id="vb" aria-pressed="false" data-t="treino"></button></div>
   <ul id="dicas">
     <li class="t" data-t="toque1"></li>
     <li class="t" data-t="toque2"></li>
@@ -38,7 +43,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
     <li data-t="clarao"></li>
   </ul>
   <p id="ar" role="status" data-t="carregando"></p></div>
-  <div><div id="car"></div><div id="loc" hidden></div>
+  <div><div id="car"></div><div id="sob" hidden></div><div id="loc" hidden></div>
   <div class="gos"><button class="go" id="go" disabled data-t="jogar"></button></div></div>
 </div></section>
 {{virar}}

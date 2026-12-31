@@ -87,6 +87,10 @@ E.car = createCareer({
     place();
   },
   exit: () => sair(),
+  lugar: () => C.local,
+  mod: E.mod,
+  despe: () => despe(),
+  enche: refill,
 });
 E.car.want = true;
 // Tela cheia: o Android permite pelo toque; no iPhone, só abrindo pelo ícone na Tela de Início

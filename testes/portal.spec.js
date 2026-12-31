@@ -14,9 +14,9 @@ test('Portal: o pacote só tem o que o modo sem câmera usa e cabe nos limites',
   expect([...texto.matchAll(/(?:src|href)=["']\/|url\(["']?\/|["'`]\/(?:m2|fp|sons|locais|fontes)\//g)].map(m => m[0])).toEqual([]);
   const l = readFileSync(pasta + 'licenses.txt', 'utf8'); for (const s of ['Copyright (c) 2020 Microsoft', 'three.js authors', 'SIL Open Font License']) expect(l).toContain(s);
 });
-test('Portal: a tela inicial só oferece carreira e treino livre, e nada fala de câmera ou rival', async ({portal}) => {
+test('Portal: a tela inicial só oferece carreira, sobrevivência e treino, e nada fala de câmera ou rival', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, tela: {viewport: {width: 800, height: 450}}});
-  await expect(p.locator('#seg button')).toHaveText(['Carreira', 'Treino livre']);
+  await expect(p.locator('#seg button')).toHaveText(['Carreira', 'Sobrevivência', 'Treino']);
   await expect(p.locator('body')).not.toContainText(/câmera|rival|em grupo|um contra um/i);
   await p.locator('#vb').click(); await expect(p.locator('#loc button')).toHaveCount(3); await expect(p.locator('#car')).toBeHidden();
   expect(await p.evaluate(() => document.fonts.ready.then(() => [document.fonts.check('600 16px Barlow'), document.fonts.check('700 20px "Barlow Semi Condensed"')]))).toEqual([true, true]);

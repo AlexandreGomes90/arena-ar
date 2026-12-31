@@ -17,6 +17,8 @@ import {size, ritmo} from '../jogo/tela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
 import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
+import {MELHORIAS} from '../sobrevive.js?v=24';
+import {oferece, larga, escolhe} from './melhorias.js?v=24';
 import {aperta, APERTO} from './dificuldade.js?v=24';
 import {mouse, prende, preso, pausa, ensina, gira} from './mouse.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
@@ -30,21 +32,36 @@ size();
 gshow();
 pick(E.cur);
 
-function modo(carreira) {
-  E.car.want = carreira;
-  $('vc').setAttribute('aria-pressed', carreira);
-  $('vb').setAttribute('aria-pressed', !carreira);
-  $('car').hidden = !carreira;
-  $('loc').hidden = carreira;
-  if (carreira) E.car.menu();
+// Três modos: carreira (vc), sobrevivência (vs) e treino (vb)
+let qual = 'vc';
+function modo(q = qual) {
+  qual = q;
+  E.car.want = q !== 'vb';
+  E.car.sobrevive = q === 'vs';
+  for (const i of ['vc', 'vs', 'vb']) $(i).setAttribute('aria-pressed', i === q);
+  $('car').hidden = q !== 'vc';
+  $('loc').hidden = q === 'vc';
+  $('sob').hidden = q !== 'vs';
+  if (q === 'vc') E.car.menu();
+  if (q === 'vs') sob();
+  $('go').disabled = !window.arenaOk || (q === 'vs' && !E.car.sobreviveAberta());
   previa();
 }
-$('vc').onclick = () => modo(true);
-$('vb').onclick = () => modo(false);
+function sob() {
+  const r = E.car.recorde(C.local),
+    s = TX.sobrevive;
+  $('sob').innerHTML = `<b>${s.meta}</b><p>${s.conta}</p><p class="rec">${E.car.sobreviveAberta() ? (r.pontos ? s.recorde(r.pontos, r.onda) : s.semRecorde) : s.fechada}</p>`;
+}
+for (const i of ['vc', 'vs', 'vb']) $(i).onclick = () => modo(i);
+$('loc').addEventListener('click', () => qual === 'vs' && sob());
+// De volta ao menu: o recorde e o que foi liberado aparecem na hora
+new MutationObserver(() => $('start').hidden || modo()).observe($('start'), {attributes: true, attributeFilter: ['hidden']});
+E.car.oferece = oferece;
+E.car.larga = larga;
 E.car.muda = previa;
 E.car.aperta = aperta;
 menuLoc();
-modo(true);
+modo();
 
 let abrindo = false; // dois toques seguidos não podem começar a partida duas vezes
 $('open').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
@@ -99,10 +116,10 @@ window.arena = {
   get cur() {
     return E.cur;
   },
-  idioma, silencia, APERTO, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  escolhe, melhorias: MELHORIAS, idioma, silencia, APERTO, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
 abriu();
 $('ar').hidden = true;
-$('go').disabled = false;
+modo();
 requestAnimationFrame(frame);

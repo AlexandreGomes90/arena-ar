@@ -1,6 +1,7 @@
 // Mede a dificuldade: joga cada missão muitas vezes com um jogador mediano (acerta perto de 35% dos tiros)
 // Uso: node ferramentas/equilibrio/simula.mjs [partidas=200] [missões=0,1,2,3,4,5] [níveis=0,1,2] [ajuste.js]
 // Versão do portal: npm run portal, e depois PAGINA=/dist/portal/index.html na frente do comando
+// Sobrevivência: use s no lugar das missões. Mostra quanto dura cada partida e até que onda ela vai: node ferramentas/equilibrio/simula.mjs 90 s 0
 // ajuste.js é opcional: código que roda na página antes das partidas, para testar números sem mexer no jogo
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
@@ -17,11 +18,13 @@ function lote({missao, nivel, de, ate, erro, giro, reage}) {
   const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
   const dentro = (o, d, b) => { let a = 0, z = 1; const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z]; for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < b[i] || O[i] > b[i + 3]) return false; continue; } let p = (b[i] - O[i]) / D[i], q = (b[i + 3] - O[i]) / D[i]; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); } return a < z; };
   return (async () => {
-    c.S.nivel = nivel; c.sel = missao; await A.vai(c.local()); const sai = [];
+    const sv = missao === 's'; c.sobrevive = sv; c.oferece = null; // sem cartão: a melhoria sai no sorteio
+    if (sv) A.C.local = ['galpao', 'rua', 'garagem'][(de / 10) % 3]; else c.sel = missao;
+    c.S.nivel = nivel; await A.vai(c.local()); const sai = [];
     for (let s = de; s < ate; s++) {
-      window.semear(s * 7919 + missao * 101 + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
+      window.semear(s * 7919 + (sv ? 777 : missao * 101) + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
       let rt = null, itv = null, quer = false, t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
-      for (; t < 420 && !c.fim; t += dt) {
+      for (; t < (sv ? 1800 : 420) && !c.fim; t += dt) {
         if ((mt -= dt) <= 0) { mt = .8 + Math.random() * 1.6; mv = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1; } A.mover(mv, 0);
         if (P.rel && P.relT && !P.relF) { if (rt === null) rt = Math.random() < .6 ? (P.relZ[0] + P.relZ[1]) / 2 + G() * .13 : 99; if (P.relT - P.rel >= rt) A.reload(); } else if (!P.rel) rt = null;
         const it = A.itens && A.itens.item; if (it !== itv) { itv = it; quer = Math.random() < .6 || (A.paiol.n !== null && it && it.k === 'municao'); }
@@ -43,6 +46,7 @@ function lote({missao, nivel, de, ate, erro, giro, reage}) {
         }
         A.cam.parent.updateMatrixWorld(true); A.step(dt);
       }
+      if (sv) { sai.push({s: Math.round(t), onda: c.resultado && c.fim ? c.resultado.onda : 99, pontos: c.resultado ? c.resultado.pontos : 0, k: P.kills, local: A.C.local}); A.mover(0, 0); c.stop(); continue; }
       const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills, e: p ? p.e : 0, b: A.paiol.n === null ? 0 : A.mags[2] + A.paiol.n, v: Math.round(A.ponto.hp)}); A.mover(0, 0); c.stop();
     }
     return sai;
@@ -57,9 +61,12 @@ for (let i = 0; i < ABAS; i++) {
   await p.evaluate(m => { if (window.arena.E.semCamera) window.arena.E.entrada = m; }, MOUSE ? 'mouse' : 'toque');
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
-const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE}); }
+const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: m === 's' ? m : +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE}); }
 await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
 const med = (l, k) => (l.length ? l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1] : '-');
-console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');
-for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length} | estrelas ${[0, 1, 2, 3].map(e => l.filter(x => x.e === e).length).join('/')} | abates ${med(l, 'k')} | ponto ${med(l, 'v')} | vitória em ${med(l.filter(x => x.ok), 's')} s`); }
+if (ms === 's') {
+  const l = R[ms + ns], q = (a, k, f) => a.map(x => x[k]).sort((x, y) => x - y)[Math.floor(a.length * f)], mm = s => (s / 60).toFixed(1);
+  for (const [n, a] of [['todos', l], ...['galpao', 'rua', 'garagem'].map(n => [n, l.filter(x => x.local === n)])]) if (a.length) console.log(`${n}: ${a.length} partidas | minutos: 10% ${mm(q(a, 's', .1))}, 25% ${mm(q(a, 's', .25))}, mediana ${mm(q(a, 's', .5))}, 75% ${mm(q(a, 's', .75))}, 90% ${mm(q(a, 's', .9))} | onda mediana ${q(a, 'onda', .5)} (${q(a, 'onda', .1)} a ${q(a, 'onda', .9)}) | pontos ${q(a, 'pontos', .5)}`);
+} else console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');
+if (ms !== 's') for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length} | estrelas ${[0, 1, 2, 3].map(e => l.filter(x => x.e === e).length).join('/')} | abates ${med(l, 'k')} | ponto ${med(l, 'v')} | vitória em ${med(l.filter(x => x.ok), 's')} s`); }
 if (erros.length) console.log('ERROS', erros.slice(0, 5)); await nav.close(); srv.kill();

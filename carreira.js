@@ -1,5 +1,6 @@
 // Modo carreira: missões, níveis de combate, experiência e liberação de armas. Tudo guardado só neste aparelho.
 import {TX} from './jogo/textos.js?v=24';
+import {SV, PONTOS, onda, fila, sorteia, recorde, anota} from './sobrevive.js?v=24';
 
 export const NIVEIS = [
   {n: TX.niveis[0], hit: 0.3, dano: 0.7, react: 1.7, hp: 0.9, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
@@ -126,7 +127,7 @@ function limpa(q, S) {
     partidas: Array.isArray(q.partidas) ? q.partidas.filter(p => p && typeof p === 'object') : [],
   };
 }
-export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, municao, ponto, clear, begin, exit}) {
+export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, municao, ponto, clear, begin, exit, lugar = () => 'galpao', mod = {}, despe = () => {}, enche = () => {}}) {
   let S = {xp: 0, est: {}, nivel: 0, dias: [], partidas: []};
   try {
     S = limpa(JSON.parse(localStorage.getItem(KEY) || 'null'), S);
@@ -160,6 +161,11 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     get nivel() {
       return (c.nv && c.aperta && c.aperta(c.nv, c.m.id, S.nivel)) || c.nv || NIVEIS[S.nivel];
     },
+    sobrevive: false, // o menu escolheu a sobrevivência, e não uma missão
+    sobreviveAberta: () => NIVEIS.some((q, n) => est('c1m1', n) > 0),
+    recorde,
+    tem: () => (J && J.tem) || {},
+    oferece: null, // portal: mostra as duas melhorias e devolve a escolhida. Sem tela, uma sai no sorteio
     aperta: null, // portal: números dos inimigos contra quem joga com mouse (portal/dificuldade.js)
     nv: null,
     so: null, // única arma permitida na missão
@@ -208,11 +214,12 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     c.menu();
     if (c.muda) c.muda();
   });
-  c.local = () => MISSOES[c.sel].local;
+  c.local = () => (c.sobrevive ? lugar() : MISSOES[c.sel].local);
   // ---- partida
   c.start = () => {
-    const m = MISSOES[c.sel];
-    Object.assign(c, {on: true, fim: false, m, nv: {...NIVEIS[S.nivel], ...(m.aj ? m.aj[S.nivel] : null), tat: tatica(pat(), S.nivel)}});
+    const m = c.sobrevive ? SV : MISSOES[c.sel];
+    mod.zera?.();
+    Object.assign(c, {on: true, fim: false, m, nv: c.sobrevive ? onda(1, lugar()) : {...NIVEIS[S.nivel], ...(m.aj ? m.aj[S.nivel] : null), tat: tatica(pat(), S.nivel)}});
     // abrigo: nesta missão eles se escondem mais do que a patente do jogador pediria
     c.nv.tat = Math.min(1, c.nv.tat + (c.nv.abrigo || 0));
     J = {
@@ -228,6 +235,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       chefe: null,
       ini: Date.now(),
     };
+    if (c.sobrevive) Object.assign(J, {num: 1, fila: fila(1), pts: 0, tem: {}, mortos: 0, grandes: []});
     c.so = m.balas ? 2 : null;
     municao.conta(m.balas ?? null);
     ponto.tira();
@@ -242,6 +250,8 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   };
   c.stop = () => {
     c.on = false;
+    mod.zera?.();
+    c.larga?.();
     c.so = null;
     municao.conta(null);
     ponto.tira();
@@ -263,8 +273,9 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       J.wait = 1;
     }
   };
-  c.shot = (n, ok) => {
+  c.shot = (n, ok, cab) => {
     if (J) {
+      if (ok && J.num && !c.fim) J.pts += cab ? PONTOS.critico : PONTOS.acerto;
       J.tiros += n;
       J.certos += ok;
     }
@@ -275,6 +286,12 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     const x = Math.round((PTS[b.tipo] + (cab ? 10 : 0)) * c.nivel.xp);
     J.xp += x;
     if (cab) J.cab++;
+    if (J.num) {
+      J.mortos++;
+      J.pts += PONTOS.queda;
+      if (mod.cura) P.hp = Math.min(100, P.hp + mod.cura);
+      return say(cab ? TX.critico : TX.fora(b.n), 1);
+    }
     say((cab ? TX.critico : TX.fora(b.n)) + '  +' + x + ' XP', 1.3);
     if (b.tipo === 'chefe') return fim(true);
     if ((c.m.tipo === 'abates' || c.m.tipo === 'municao') && J.k >= c.m.meta) fim(true);
@@ -294,6 +311,11 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   };
   c.down = () => {
     if (!J || c.fim) return;
+    if (J.num) {
+      if (!mod.chance) return fimOndas();
+      mod.chance = 0;
+      return say(TX.sobrevive.chance, 2.4);
+    }
     if (P.deaths >= 2) {
       say(TX.caiu, 1);
       fim(false);
@@ -325,6 +347,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
         return fim(false);
       }
     }
+    if (m.tipo === 'ondas') return ondas(dt, vivos);
     if (m.tipo === 'dupla') return dupla(dt, vivos);
     if (m.tipo === 'municao' && !seca(dt)) return;
     if (m.tipo === 'chefe') {
@@ -387,6 +410,67 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       max = Math.min(faltam, limite(), tempo ? (J.t < 20 ? 1 : J.t < 60 ? Math.min(2, M) : M) : J.k < 2 && J.t < 25 ? 1 : M);
     if (vivos < max && J.wait <= 0 && spawn(m.fila[J.n++ % m.fila.length])) J.wait = c.nivel.folga || 1.4;
   };
+  // Sobrevivência: a onda entra aos poucos; quando cai o último, vem a escolha e depois a próxima
+  function ondas(dt, vivos) {
+    if (J.escolhe) return;
+    J.grandes = J.grandes.filter(b => !b.dead && !b.off);
+    barras();
+    J.grandes.forEach((b, i) => barra(i, b.hp / b.max));
+    if (J.fila.length) {
+      if (vivos >= Math.min(c.nivel.max, limite()) || J.wait > 0) return;
+      const b = spawn(J.fila[0]);
+      if (!b) return void (J.wait = 0.5);
+      J.fila.shift();
+      if (['chefe', 'martelo', 'raio'].includes(b.tipo)) J.grandes.push(b);
+      J.wait = c.nivel.folga;
+      return;
+    }
+    if (vivos) return;
+    const feita = J.num;
+    J.pts += PONTOS.onda * feita;
+    J.escolhe = sorteia(J.tem, P.hp);
+    say(TX.sobrevive.limpa(feita, PONTOS.onda * feita), 2);
+    tone(420, 880, 0.4, 'triangle', 0.12);
+    if (c.oferece) c.oferece(J.escolhe, melhora);
+    else melhora(J.escolhe[Math.floor(Math.random() * J.escolhe.length)]);
+  }
+  function melhora(q) {
+    if (!J || !J.escolhe || c.fim) return;
+    J.escolhe = null;
+    J.tem[q.k] = (J.tem[q.k] || 0) + 1;
+    q.usa(mod, P);
+    if (mod.colete) P.colete = 50;
+    if (mod.granadas) enche();
+    J.num++;
+    J.fila = fila(J.num);
+    J.wait = 1.8;
+    c.nv = onda(J.num, lugar());
+    despe(); // Martelo e Raio devolvem os corpos para o assalto e o invasor
+    say(TX.sobrevive.vem(J.num, J.num % 10 === 0 ? 2 : J.num % 5 === 0 ? 1 : 0), 2);
+  }
+  function fimOndas() {
+    c.fim = true;
+    say(TX.caiu, 1);
+    clear();
+    c.larga?.();
+    const antes = pat(),
+      g = Math.round(J.xp / 2),
+      l = lugar(),
+      r = recorde(l),
+      novo = anota(l, J.pts, J.num),
+      j = J;
+    S.xp += g;
+    save();
+    const dep = pat(),
+      arma = dep > antes ? LIBERA.map((q, i) => (q > antes && q <= dep ? ARMAS[i] : '')).filter(Boolean) : [];
+    c.resultado = {onda: j.num, pontos: j.pts, t: j.t, novo};
+    setTimeout(() => {
+      if (!c.on || !c.fim || J !== j) return;
+      $('fim').innerHTML = `<div><h2>${TX.sobrevive.fim(j.num)}</h2><p class="pts"><b>${TX.sobrevive.pontos(j.pts)}</b>${novo ? `<em>${TX.sobrevive.novo}</em>` : ''}</p><p>${r.pontos ? TX.sobrevive.antes(r.pontos, r.onda) + '. ' : ''}<b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}</p><div class="ln"><button data-f="r" class="main">${TX.sobrevive.denovo}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
+      $('fim').hidden = false;
+      tone(novo ? 420 : 300, novo ? 880 : 140, 0.5, 'triangle', 0.14);
+    }, 900);
+  }
   // Sem balas no pente nem fora dele: vem uma última caixa. Gastou essa também, a missão acaba. Devolve se a missão continua
   function seca(dt) {
     if (municao.resta() > 0 || municao.voando()) {
@@ -493,15 +577,16 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   // Barras no alto: vida do Titã, da dupla ou do ponto
   function barras() {
     const m = c.m,
-      n = m.tipo === 'chefe' || m.tipo === 'ponto' ? 1 : m.tipo === 'dupla' ? 2 : 0,
+      n = m.tipo === 'chefe' || m.tipo === 'ponto' ? 1 : m.tipo === 'dupla' ? 2 : m.tipo === 'ondas' ? J.grandes.length : 0,
       e = $('boss');
     e.hidden = !n;
     e.classList.toggle('ponto', m.tipo === 'ponto');
-    if (e.children.length !== n || m.tipo !== J.barra) {
-      const nomes = m.tipo === 'dupla' ? m.par.map(t => c.nomes[t]) : m.tipo === 'ponto' ? [TX.ponto] : [''];
+    const quem = m.tipo + (J.grandes || []).map(b => b.tipo);
+    if (e.children.length !== n || quem !== J.barra) {
+      const nomes = m.tipo === 'ondas' ? J.grandes.map(b => c.nomes[b.tipo]) : m.tipo === 'dupla' ? m.par.map(t => c.nomes[t]) : m.tipo === 'ponto' ? [TX.ponto] : [''];
       e.innerHTML = nomes.slice(0, n).map(t => `<div>${t ? `<span>${t}</span>` : ''}<i><b></b></i></div>`).join('');
     }
-    J.barra = m.tipo;
+    J.barra = quem;
   }
   const barra = (i, f) => {
     const e = $('boss').children[i];
@@ -510,6 +595,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   c.hud = () => {
     if (!J) return '';
     const m = c.m;
+    if (J.num) return TX.sobrevive.placar(J.num, J.pts);
     if (m.tipo === 'tempo' || m.tipo === 'ponto') {
       const s = Math.max(0, Math.ceil(m.meta - J.t));
       return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`;

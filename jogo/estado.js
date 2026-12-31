@@ -41,12 +41,16 @@ export const E = {
   foe: null,
   car: null,
   turma: null,
+  escolha: false, // portal: cartão de melhoria aberto entre duas ondas
   entrada: 'toque', // portal: 'mouse' ou 'toque', o último que mexeu
   mouse: false, // portal: o mouse já ficou preso na tela uma vez
   semCamera: false, // versão do portal: só os locais prontos
 };
 // Ligações: funções de arquivos carregados depois, que os de antes também chamam. Evitam importação em círculo
 export const liga = {};
+// Melhorias da sobrevivência. Fora dela, tudo no valor neutro
+const NEUTRO = {dano: 1, cadencia: 1, recarga: 1, critico: 1, andar: 1, cura: 0, colete: 0, granadas: 0, chance: 0};
+E.mod = {...NEUTRO, zera: () => void Object.assign(E.mod, NEUTRO)};
 export const smokes = [];
 export const P = {
   p: V(0, 1.6, 3.6),

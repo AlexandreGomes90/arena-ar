@@ -55,7 +55,7 @@ export function step(dt) {
   } else {
     const s = Math.sin(P.yaw),
       c = Math.cos(P.yaw);
-    const an = C.andar * (E.lugar && E.mode === 'sala' ? 2.15 : 1);
+    const an = C.andar * E.mod.andar * (E.lugar && E.mode === 'sala' ? 2.15 : 1);
     P.p.x += (E.mv.x * c + E.mv.y * s) * an * dt;
     P.p.z += (-E.mv.x * s + E.mv.y * c) * an * dt;
     if (E.mode === 'sala' && E.lugar) {

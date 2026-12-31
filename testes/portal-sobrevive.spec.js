@@ -1,0 +1,47 @@
+// Portal: modo sobrevivência
+import {test, expect, montado, joga, pausa, TUDO} from './portal-apoio.js';
+import {onda, fila, sorteia, MELHORIAS} from '../sobrevive.js';
+montado();
+const UMA = JSON.stringify({xp: 200, est: {c1m1: [1]}, nivel: 0, dias: [], partidas: []});
+const entra = async (portal, op = {}) => { const p = await portal.abre({guardado: {'arena-carreira': TUDO, 'visor-teclas': '1', ...op.guardado}, parado: true, tela: {viewport: {width: 907, height: 510}, ...op.tela}, mouse: op.mouse, idioma: op.idioma}); await p.locator('#vs').click(); await joga(p); return p; };
+// Limpa a onda: cada inimigo que entra cai na hora
+const limpa = (p, ate = 1) => p.evaluate(ate => { const A = arena, c = A.car; let g = 0; while (g++ < 9000 && c.on && !c.fim) { A.P.hp = 100; for (const b of A.bots) if (!b.off && !b.dead) A.hurtBot(b, 1e6, 'tiro'); A.step(1 / 30); if (A.E.escolha && !--ate) break; if (A.E.escolha) A.escolhe(0, true); } return c.hud(); }, ate);
+
+test('As ondas só ficam mais difíceis, sem mais vida, e sempre há duas melhorias diferentes', () => {
+  for (const l of ['galpao', 'rua', 'garagem']) for (let n = 1; n < 40; n++) { const a = onda(n, l), b = onda(n + 1, l); expect(b.dano).toBeGreaterThanOrEqual(a.dano); expect(b.hit).toBeGreaterThanOrEqual(a.hit); expect(b.react).toBeLessThanOrEqual(a.react); expect([a.hp, a.chefe]).toEqual([b.hp, b.chefe]); expect(a.max).toBeLessThanOrEqual(4); expect(32 * a.dano * a.hit).toBeLessThan(100); }
+  expect(fila(1)).toEqual(Array(5).fill('assalto')); expect(fila(5)[0]).toBe('chefe'); expect(fila(10).slice(0, 2)).toEqual(['martelo', 'raio']); for (let n = 1; n < 60; n++) { expect(fila(n).length).toBeGreaterThan(3); expect(fila(n).length).toBeLessThan(15); }
+  const tem = {}; for (let i = 0; i < 200; i++) { const l = sorteia(tem, i % 2 ? 100 : 30); expect(l).toHaveLength(2); expect(l[0].k).not.toBe(l[1].k); tem[l[0].k] = (tem[l[0].k] || 0) + 1; expect(tem[l[0].k]).toBeLessThanOrEqual(l[0].max); }
+});
+test('Fechada até a primeira missão; depois abre, e a carreira e o treino continuam como eram', async ({portal}) => {
+  const p = await portal.abre({parado: true}); await p.locator('#vs').click(); await expect(p.locator('#sob')).toContainText('primeira missão'); await expect(p.locator('#go')).toBeDisabled(); await p.locator('#vc').click(); await expect(p.locator('#go')).toBeEnabled(); await expect(p.locator('#car')).toBeVisible();
+  const q = await portal.abre({parado: true, guardado: {'arena-carreira': UMA}}); await q.locator('#vs').click(); await expect(q.locator('#go')).toBeEnabled(); await expect(q.locator('#loc button')).toHaveCount(3); await q.locator('[data-l=rua]').click(); await joga(q); expect(await q.evaluate(() => [arena.lugar.nome, arena.car.m.id])).toEqual(['rua', 'sv']);
+  await q.evaluate(() => { arena.E.mod.dano = 3; }); await pausa(q); await q.locator('#exit').click(); await q.locator('#vb').click(); await joga(q); expect(await q.evaluate(() => [arena.car.on, arena.E.mod.dano])).toEqual([false, 1]); await pausa(q); await q.locator('#exit').click(); await q.locator('#vc').click(); await joga(q); expect(await q.evaluate(() => arena.car.m.id)).toBe('c1m1');
+});
+test('Onda vencida: escolha pela tecla, pelo clique e pelo toque; a melhoria vale e a próxima onda vem', async ({portal}) => {
+  const p = await entra(portal, {mouse: true}); await limpa(p); await expect(p.locator('#escolha button')).toHaveCount(2);
+  await p.evaluate(() => arena.escolhe(0)); expect(await p.evaluate(() => arena.E.escolha), 'cedo demais não conta').toBe(true);
+  await p.waitForTimeout(600); const nome = await p.locator('#escolha button b').nth(1).textContent(); await p.keyboard.press('Digit2'); await expect(p.locator('#escolha')).toBeHidden(); expect(await p.evaluate(() => arena.car.hud())).toContain('Onda 2'); expect(await p.evaluate(() => arena.cur)).toBe(2);
+  expect(await p.evaluate(() => Object.values(arena.car.tem())), nome).toEqual([1]);
+  // Mouse preso: um movimento para o lado escolhe, e o tiro não sai
+  await limpa(p); await p.waitForTimeout(600); const y = await p.evaluate(() => { const y = arena.P.yaw; for (let i = 0; i < 10; i++) dispatchEvent(new MouseEvent('mousemove', {movementX: 8})); return y; }); await expect(p.locator('#escolha button').nth(1)).toHaveAttribute('aria-pressed', 'true'); const m = await p.evaluate(() => arena.mags[2]); await p.mouse.down(); await p.mouse.up(); await expect(p.locator('#escolha')).toBeHidden(); expect(await p.evaluate(() => [arena.P.yaw, arena.mags[2]])).toEqual([y, m]); expect(await p.evaluate(() => arena.car.hud())).toContain('Onda 3');
+  const c = await entra(portal, {tela: {hasTouch: true, isMobile: true, viewport: {width: 667, height: 375}}}); await limpa(c); await c.waitForTimeout(600); const caixas = await c.locator('#escolha button').evaluateAll(l => l.map(b => { const r = b.getBoundingClientRect(); return [r.left >= 0, r.top >= 0, r.right <= innerWidth, r.bottom <= innerHeight, r.width > 100]; })); expect(caixas.flat()).not.toContain(false); await c.locator('#escolha button').first().tap(); await expect(c.locator('#escolha')).toBeHidden(); expect(await c.evaluate(() => arena.car.hud())).toContain('Onda 2');
+});
+test('Cada melhoria faz o que diz', async ({portal}) => {
+  const p = await entra(portal); const r = await p.evaluate(() => { const A = arena, P = A.P, M = A.E.mod, o = {}; const usa = k => A.melhorias.find(q => q.k === k).usa(M, P);
+    A.pick(2); P.cool = 0; A.E.firing = false; P.trig = true; A.shoot(); o.cool = P.cool; usa('cadencia'); P.cool = 0; P.trig = true; A.shoot(); o.cool2 = P.cool; P.rel = 0; A.mags[2] = 1; A.reload(); o.rel = P.relT; P.rel = 0; usa('recarga'); A.reload(); o.rel2 = P.relT; o.faixa = P.relZ[1] < P.relT && P.relZ[0] > 0; P.rel = 0;
+    usa('dano'); usa('critico'); usa('andar'); usa('cura'); usa('chance'); P.hp = 40; usa('vida'); o.hp = P.hp; o.mod = {...M}; return o; });
+  expect(r.cool2 / r.cool).toBeCloseTo(.88, 2); expect(r.rel2 / r.rel).toBeCloseTo(.75, 3); expect(r.faixa).toBe(true); expect(r.hp).toBe(100); expect(r.mod).toMatchObject({dano: 1.15, critico: 1.3, andar: 1.15, cura: 5, chance: 1});
+});
+test('Caiu, acabou: pontos, recorde guardado por local e nova partida na hora', async ({portal}) => {
+  const p = await entra(portal); await limpa(p, 2); const placar = await p.evaluate(() => { arena.escolhe(0, true); arena.P.safe = 0; arena.P.colete = 0; arena.E.mod.chance = 0; arena.hurtMe(500); return arena.car.resultado; });
+  expect(placar.onda).toBe(3); expect(placar.pontos).toBeGreaterThan(300 + 50 * 11 - 1); expect(placar.novo).toBe(true); await expect(p.locator('#fim')).toBeVisible(); await expect(p.locator('#fim h2')).toHaveText('Você chegou à onda 3'); await expect(p.locator('#fim em')).toHaveText('Novo recorde');
+  const t = Date.now(); await p.locator('#fim [data-f=r]').click(); await expect(p.locator('#fim')).toBeHidden(); console.log('de novo em', Date.now() - t, 'ms'); expect(await p.evaluate(() => [arena.car.hud(), arena.P.hp, arena.P.deaths, arena.E.mod.dano])).toEqual(['Onda 1  ·  0', 100, 0, 1]);
+  await p.evaluate(() => { arena.P.safe = 0; arena.hurtMe(500); }); await expect(p.locator('#fim')).toBeVisible(); await expect(p.locator('#fim em')).toHaveCount(0); await expect(p.locator('#fim')).toContainText('Recorde anterior'); await p.locator('#fim [data-f=i]').click(); await expect(p.locator('#sob .rec')).toContainText('onda 3'); await p.reload(); await p.waitForFunction(() => window.arenaOk); await p.locator('#vs').click(); await expect(p.locator('#sob .rec')).toContainText('onda 3'); await p.locator('[data-l=rua]').click(); await expect(p.locator('#sob .rec')).toContainText('Nenhum');
+});
+test('Segunda chance levanta uma vez só; Titã e dupla aparecem com a barra de vida; recorde estragado não trava', async ({portal}) => {
+  const p = await entra(portal, {guardado: {'visor-sobrevive': '{"galpao":{"pontos":"x","onda":null},"rua":7}'}}); expect(await p.evaluate(() => arena.car.recorde('galpao'))).toEqual({pontos: 0, onda: 0});
+  const r = await p.evaluate(() => { const A = arena, P = A.P; A.E.mod.chance = 1; P.safe = 0; A.hurtMe(500); const um = A.car.fim; for (let i = 0; i < 40 * 4; i++) A.step(1 / 40); const hp = P.hp; P.safe = 0; P.colete = 0; A.hurtMe(500); return [um, hp > 0, A.car.fim]; }); expect(r).toEqual([false, true, true]);
+  await expect(p.locator('#fim')).toBeVisible(); await p.locator('#fim [data-f=r]').click(); await limpa(p, 4); const nomes = await p.evaluate(() => { const A = arena, o = []; for (const ate of [5, 10]) { let g = 0; while (g++ < 9000 && !(A.car.hud().includes('Onda ' + ate + ' ') && !document.getElementById('boss').hidden && document.getElementById('boss').children.length === (ate === 10 ? 2 : 1))) { A.P.hp = 100; if (A.E.escolha) A.escolhe(0, true); if (!A.car.hud().includes('Onda ' + ate + ' ')) for (const b of A.bots) if (!b.off && !b.dead) A.hurtBot(b, 1e6, 'tiro'); A.step(1 / 30); } o.push(document.getElementById('boss').innerText.trim().split(/\s+/)); } return o; }); expect(nomes).toEqual([['Titã'], ['Martelo', 'Raio']]);
+  // Depois da dupla, assalto e invasor voltam a entrar
+  await limpa(p); const t = await p.evaluate(() => { const A = arena, v = new Set(); A.escolhe(0, true); for (let i = 0; i < 30 * 40; i++) { A.P.hp = 100; A.step(1 / 30); for (const b of A.bots) if (!b.off && !b.dead) { v.add(b.tipo); A.hurtBot(b, 1e6, 'tiro'); } if (A.E.escolha) break; } return [...v].sort(); }); expect(t).toEqual(['assalto', 'atirador', 'granadeiro', 'invasor']);
+});

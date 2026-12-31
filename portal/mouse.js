@@ -6,6 +6,7 @@ import {armas, kinds} from '../jogo/ajustes.js?v=24';
 import {TX} from './textos.js?v=24';
 import {icon, say, paused, menus} from '../jogo/interface.js?v=24';
 import {pick, reload, shoot} from '../jogo/armas.js?v=24';
+import {escolhe, desliza} from './melhorias.js?v=24';
 import {inf, use} from '../jogo/granadas.js?v=24';
 
 const view = $('view'),
@@ -148,6 +149,7 @@ addEventListener('mousemove', e => {
   if (!preso() || paused()) return;
   // Alguns navegadores soltam um salto enorme de vez em quando: ninguém gira isso em um só aviso
   if (Math.abs(e.movementX) > 500 || Math.abs(e.movementY) > 500) return;
+  if (E.escolha) return desliza(e.movementX);
   const k = (BASE * mouse.sens) / (E.zoom || 1);
   P.yaw -= e.movementX * k;
   P.pitch = clamp(P.pitch - e.movementY * k, -1.35, 1.35);
@@ -165,6 +167,7 @@ addEventListener('mousedown', e => {
     if (view.contains(e.target) && E.mouse) prende();
     return;
   }
+  if (E.escolha) return escolhe();
   if (P.dead) return;
   menus();
   E.firing = P.trig = true;
@@ -215,7 +218,7 @@ addEventListener(
     const t = performance.now();
     if (t - rodouEm > 250) roda = 0;
     rodouEm = t;
-    if (e.ctrlKey || P.dead || t - girouEm < 130) return;
+    if (e.ctrlKey || P.dead || E.escolha || t - girouEm < 130) return;
     roda += e.deltaMode ? e.deltaY * 40 : e.deltaY;
     if (Math.abs(roda) < 40) return;
     gira(Math.sign(roda));
@@ -256,6 +259,7 @@ addEventListener('keydown', e => {
   const c = e.code;
   if (ANDA[c] || c === 'Space') e.preventDefault(); // a página do portal não pode rolar
   if (e.repeat) return;
+  if (E.escolha && /^(Digit[12]|Numpad[12]|Enter)$/.test(c)) return escolhe(c === 'Enter' ? undefined : c.at(-1) - 1);
   if (ANDA[c]) {
     em[c] = 1;
     anda();
