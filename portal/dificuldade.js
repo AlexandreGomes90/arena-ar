@@ -14,8 +14,7 @@ export const APERTO = {
   sv: [[0.8, 1.15, 1.55]], // sobrevivência: um só, porque a dificuldade vem da onda
 };
 // No toque, só o dano muda um pouco: no portal os inimigos recarregam abrigados e dão a volta, e isto devolve as faixas de vitória de antes
-export const TOQUE = {c1m2: [0.97, 0.96, 0.95], c2m1: [1, 1.02, 0.9], c2m2: [1, 0.975, 1.05], c2m3: [1.05, 1, 0.9], sv: [1]},
-  TOQUE_RUA = 1.13; // sobrevivência no toque: a rua é comprida, e a partida típica passava de 9 minutos
+export const TOQUE = {c1m2: [0.97, 0.96, 0.95], c2m1: [1, 1.02, 0.9], c2m2: [1, 0.975, 1.05], c2m3: [1.05, 1, 0.9]};
 const feito = {mouse: new WeakMap(), toque: new WeakMap()}; // os números de cada partida, calculados uma vez
 export function aperta(nv, id, n) {
   const mouse = E.entrada === 'mouse',
@@ -23,10 +22,11 @@ export function aperta(nv, id, n) {
   if (!(mouse ? APERTO : TOQUE)[id]) return null;
   let q = F.get(nv);
   if (!q && !mouse) {
-    const d = id === 'sv' ? (E.lugar?.nome === 'rua' ? TOQUE_RUA : 1) : TOQUE[id][n];
+    const d = TOQUE[id][n];
     F.set(nv, (q = {...nv, dano: nv.dano * d, ponto: (nv.ponto || 0.5) * d}));
   } else if (!q) {
-    const [r, h, d] = APERTO[id][n] || APERTO[id][0];
+    const [r, h, d0] = APERTO[id][n] || APERTO[id][0],
+      d = d0 * (id === 'sv' && E.lugar?.nome === 'rua' ? 1.15 : 1); // na rua comprida, o mouse leva vantagem de longe
     // ponto: o dano na antena não passa pelo dano no jogador
     q = {...nv, react: nv.react * r, hit: Math.min(0.72, nv.hit * h), dano: nv.dano * d, ponto: (nv.ponto || 0.5) * d, teto: 60}; // teto: nenhum tiro sozinho tira mais que isso
     F.set(nv, q);

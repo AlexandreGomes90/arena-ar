@@ -51,7 +51,7 @@ Regras:
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
 - Aparência de inimigo só muda em `aparencia.js`; regra (vida, dano, tamanho), só em `TIPO`. O portal troca `aparencia.js` e `textos.js` por `portal/aparencia.js` e `portal/textos.js`: rosto coberto, nada vermelho no acerto, corpo some em até 2 s (`testes/portal.spec.js`).
 - Texto de tela novo entra em `jogo/textos.js` e nas duas línguas de `portal/textos.js`, com a mesma chave. Nunca escreva o texto direto no código usado pelos dois (`testes/portal-idioma.spec.js` confere).
-- O que só o portal tem entra por `liga` (`liga.brilho`, `liga.cor`, `liga.folga`) ou por `E.semCamera`: recarga e cerco dos inimigos, eco, tremor maior e imagem. O jogo com câmera não muda.
+- O que só o portal tem entra por `liga` (`liga.brilho`, `liga.cor`, `liga.folga`) ou por `E.semCamera`: recarga e cerco dos inimigos, eco, tremor maior e imagem. `portal/fp.js` (mãos e arma) e `portal/soldado.js` (corpo dos inimigos) entram no lugar dos de `fp/`. O jogo com câmera não muda: para levar algo de lá para cá, só com o OK do dono.
 - Arquivo de câmera ou rede tem um vazio em `portal/vazios/`. Função nova usada por outro arquivo entra lá também.
 - Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 24`.
 

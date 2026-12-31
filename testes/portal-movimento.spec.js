@@ -39,3 +39,15 @@ test('Inimigo recarrega e para de atirar; o experiente se abriga e dá a volta b
   const r = await p.evaluate(() => { const A = arena, o = {}; for (const [nome, tat] of [['recruta', 0.1], ['experiente', 0.9]]) { let carr = 0, abr = 0, volta = 0, tiros = 0, ant = new Map(); A.car.S.nivel = 0; A.car.start(); A.car.aperta = null; for (let i = 0; i < 40 * 240; i++) { A.car.nv.tat = tat; A.car.nv.react = 0.4; A.P.hp = 100; A.P.safe = 9; A.P.yaw += 0.004; for (const b of A.bots) if (!b.off) b.hp = b.max; A.step(1 / 40); for (const b of A.bots) { if (b.off || b.dead) continue; const q = ant.get(b) || {}; if (b.carr > 0 && !(q.carr > 0)) carr++; if (b.carr > 0) { if (b.esc > 0) abr++; if (b.rest) tiros++; } if (b.volta > (q.volta || 0)) volta++; ant.set(b, {carr: b.carr, volta: b.volta}); } } o[nome] = {carr, abrigado: abr / Math.max(1, carr), volta, tiros}; } return o; });
   console.log('táticas', JSON.stringify(r)); expect(r.recruta.carr).toBeGreaterThan(5); expect(r.experiente.carr).toBeGreaterThan(5); expect(r.recruta.tiros + r.experiente.tiros).toBe(0); expect(r.experiente.abrigado).toBeGreaterThan(r.recruta.abrigado * 2); expect(r.recruta.volta).toBe(0); expect(r.experiente.volta).toBeGreaterThan(3);
 });
+test('Trocar de arma no meio da recarga não dá corte, e recarregar logo depois da troca mexe a mão', async ({portal}) => {
+  const p = await entra(portal); const r = await p.evaluate(async () => { const f = arena.fp, espera = () => new Promise(r => setTimeout(r, 40)), Q = o => o.getWorldQuaternion(arena.cam.quaternion.clone()), o = [];
+    for (const [de, para] of [[2, 0], [1, 3], [4, 2]]) { await arma(de); f.reload(1.8); for (let k = 0; k < 45; k++) fpp(); const g = f.W[f.id].g; let mao = onde(osso('WristL')), giro = Q(g), salto = 0, vira = 0, id = f.id; arena.pick(para); await espera();
+      for (let k = 0; k < 40; k++) { fpp(); const m = onde(osso('WristL')), q = Q(g); if (f.id === id) { salto = Math.max(salto, m.distanceTo(mao)); vira = Math.max(vira, q.angleTo(giro)); } mao = m; giro = q; }
+      const w = f.W[f.id]; o.push({salto: +salto.toFixed(3), vira: +vira.toFixed(3), casa: w.mag && w.casa ? +w.mag.position.distanceTo(w.casa).toFixed(4) : 0}); }
+    await arma(2); arena.pick(1); await espera(); fpp(); f.reload(1.8); const w = () => f.W[f.id]; let longe = 0; for (let k = 0; k < 100; k++) { fpp(); if (w().mag && w().casa) longe = Math.max(longe, w().mag.position.distanceTo(w().casa)); }
+    return {o, longe, id: f.id}; });
+  console.log('troca', JSON.stringify(r)); for (const q of r.o) { expect(q.salto).toBeLessThan(0.1); expect(q.vira).toBeLessThan(0.2); expect(q.casa).toBeLessThan(2e-3); } expect(r.longe).toBeGreaterThan(0.25);
+});
+test('O jogo com câmera usa a mão, a arma e o corpo de antes: nada do movimento novo entra nele', async () => {
+  const {readFileSync, readdirSync} = await import('node:fs'); for (const f of ['fp/fp.js', 'fp/soldado.js']) expect(readFileSync(f, 'utf8'), f).not.toMatch(/maoE|g\.tomba|g\.levanta/); for (const f of readdirSync('jogo')) expect(readFileSync('jogo/' + f, 'utf8'), f).not.toMatch(/portal\/(fp|soldado|imagem)\.js\?/);
+});

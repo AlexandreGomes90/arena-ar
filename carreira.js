@@ -416,6 +416,10 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     J.grandes = J.grandes.filter(b => !b.dead && !b.off);
     barras();
     J.grandes.forEach((b, i) => barra(i, b.hp / b.max));
+    if (J.despe) {
+      if (despe() === false) return;
+      J.despe = false;
+    }
     if (J.fila.length) {
       if (vivos >= Math.min(c.nivel.max, limite()) || J.wait > 0) return;
       const b = spawn(J.fila[0]);
@@ -445,7 +449,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     J.fila = fila(J.num);
     J.wait = 1.8;
     c.nv = onda(J.num, lugar());
-    despe(); // Martelo e Raio devolvem os corpos para o assalto e o invasor
+    J.despe = true; // Martelo e Raio devolvem os corpos para o assalto e o invasor, depois que o último some do chão
     say(TX.sobrevive.vem(J.num, J.num % 10 === 0 ? 2 : J.num % 5 === 0 ? 1 : 0), 2);
   }
   function fimOndas() {

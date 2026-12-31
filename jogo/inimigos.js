@@ -59,7 +59,12 @@ const veste = (b, tipo) => {
   b.g.veste(!!t.pecas);
   if (t.tinta !== undefined && M[t.pecas]) b.g.tinge(t.tinta, t.luz);
 };
-export const despe = () => ai.forEach(b => TIPO[b.tipo].base && veste(b, TIPO[b.tipo].base));
+// calma: só quando ninguém deles está à vista, nem caído. Devolve se já trocou
+export const despe = calma => {
+  if (calma && ai.some(b => TIPO[b.tipo].base && !b.off)) return false;
+  ai.forEach(b => TIPO[b.tipo].base && veste(b, TIPO[b.tipo].base));
+  return true;
+};
 // Só entram quando uma missão chama
 const SO_CARREIRA = ['chefe', 'granadeiro'];
 // Distância de combate: na câmera, cada tipo ocupa uma parte do espaço que o lugar tem. Sem câmera, vale a faixa fixa
@@ -159,7 +164,7 @@ export function wake(b, at) {
   b.v.set(0, 0, 0);
   b.yaw = Math.atan2(-(P.p.x - w[0]), -(P.p.z - w[1]));
   b.g.rotation.set(0, b.yaw, 0);
-  b.g.levanta();
+  if (E.semCamera) b.g.levanta();
   b.g.position.copy(b.p);
   b.g.rotation.y = b.yaw;
   b.g.fade(0);
@@ -451,9 +456,16 @@ export function stepBots(dt) {
     b.g.visible = true;
     if (b.dead) {
       b.dead -= dt;
-      b.g.step(dt, 0, {dead: Math.max(0.001, 3 - b.dead)});
       // Quem tem mochila cai por cima dela: sem isso ela entra no chão, e com a câmera dá para ver
-      b.g.tomba(3 - b.dead, b.yaw, TIPO[b.tipo]?.pecas ? 1 : 0);
+      if (E.semCamera) {
+        b.g.step(dt, 0, {dead: Math.max(0.001, 3 - b.dead)});
+        b.g.tomba(3 - b.dead, b.yaw, TIPO[b.tipo]?.pecas ? 1 : 0);
+      } else {
+        const f = clamp((3 - b.dead) / 0.55, 0, 1);
+        b.g.step(dt, 0, {dead: f});
+        b.g.rotation.x = f * f * (TIPO[b.tipo]?.pecas ? 1.2 : 1.42);
+        b.g.position.y = 0.1 * f;
+      }
       {
         const [a, z] = REACAO.some; // o corpo só volta a servir quando dead chega a 0,7: sumir antes não apressa o próximo inimigo
         b.g.fade(clamp((z - 3 + b.dead) / (z - a), 0, 1));

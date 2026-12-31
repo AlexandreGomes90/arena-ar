@@ -18,6 +18,8 @@ const troca = {
     b.onResolve({filter: /\?v=\d+$/}, a => {
       const f = path.resolve(a.resolveDir, a.path.replace(/\?v=\d+$/, '')),
         nome = path.basename(f);
+      // Mãos, arma e corpo dos inimigos: o portal tem os seus, e o jogo com câmera segue com os de fp/
+      if (path.dirname(f) === path.join(raiz, 'fp')) return {path: path.join(raiz, 'portal', nome)};
       if (path.dirname(f) !== path.join(raiz, 'jogo')) return {path: f};
       // A troca pode partir do original: quem está em portal/ e pede o arquivo de mesmo nome recebe o do jogo
       if (['painel.js', 'aparencia.js', 'textos.js'].includes(nome) && a.importer !== path.join(raiz, 'portal', nome)) return {path: path.join(raiz, 'portal', nome)};

@@ -49,6 +49,7 @@ export function bang(i, k, pan, dist = 0) {
 // Passo conforme o piso: seco e com eco no galpão, na poça da rua, curto e mais agudo na garagem
 const PISO = {galpao: 1, rua: 0.84, garagem: 1.16};
 export function passo(vol, pan = 0, dist = 0) {
+  if (!E.semCamera) return toca('passo', {vol, pan, dist, varia: 0.08});
   const n = E.lugar && E.mode === 'sala' ? E.lugar.nome : '',
     v = (vol * 0.4) / (1 + dist * 0.16);
   if (n === 'rua') tone(3400, 500, 0.13, '', v, pan, true); // água que espirra
@@ -56,6 +57,7 @@ export function passo(vol, pan = 0, dist = 0) {
 }
 // Batida do tiro conforme o material
 export function batida(feito, dist, vol = 0.4) {
+  if (!E.semCamera) return toca('parede', {vol, dist, atraso: 0.03});
   const o = {dist, atraso: 0.03, eco: 0.3};
   if (feito === 'metal') {
     toca('capsula', {...o, vol: vol * 0.8, tom: 0.62, varia: 0.12});

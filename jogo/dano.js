@@ -28,14 +28,15 @@ export function hurtBot(b, d, src, quiet, cab, parte, lado) {
   }
   // De onde veio o tiro, em relação à frente dele
   const de = Math.atan2(-(P.p.x - b.p.x), -(P.p.z - b.p.z)) - b.yaw;
-  b.g.flinch(Math.min(1, 0.35 + d / 60) * (TIPO[b.tipo].forte ? 0.3 : 1), cab ? 'cabeca' : parte, lado, de);
+  if (E.semCamera) b.g.flinch(Math.min(1, 0.35 + d / 60) * (TIPO[b.tipo].forte ? 0.3 : 1), cab ? 'cabeca' : parte, lado, de);
+  else b.g.flinch(Math.min(1, d / 45) * (TIPO[b.tipo].forte ? 0.35 : 1));
   if (src !== 'tiro' && !quiet) S[src].efeito++;
   const preparava = b.arr > 0;
   if (b.hp <= 0) {
     b.dead = 3;
     b.hp = 0;
     b.mira = 0;
-    b.g.cai(cab ? 'cabeca' : parte, de);
+    if (E.semCamera) b.g.cai(cab ? 'cabeca' : parte, de);
     P.kills++;
     if (src !== 'tiro') S[src].abate++;
     if (E.car.on) E.car.kill(b, cab);

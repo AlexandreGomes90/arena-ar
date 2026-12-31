@@ -1,6 +1,6 @@
 // Prepara o que muda no portal e carrega o jogo. O idioma já foi decidido em entrada.js
 import {E} from '../jogo/estado.js?v=24';
-import {VIEW, PEGA} from '../fp/fp.js?v=24';
+import {VIEW, PEGA} from './fp.js?v=24';
 import {carregar} from '../jogo/carga.js?v=24';
 import {TX, idioma} from './textos.js?v=24';
 

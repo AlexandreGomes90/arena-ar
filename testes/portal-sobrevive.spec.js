@@ -45,3 +45,8 @@ test('Segunda chance levanta uma vez só; Titã e dupla aparecem com a barra de 
   // Depois da dupla, assalto e invasor voltam a entrar
   await limpa(p); const t = await p.evaluate(() => { const A = arena, v = new Set(); A.escolhe(0, true); for (let i = 0; i < 30 * 40; i++) { A.P.hp = 100; A.step(1 / 30); for (const b of A.bots) if (!b.off && !b.dead) { v.add(b.tipo); A.hurtBot(b, 1e6, 'tiro'); } if (A.E.escolha) break; } return [...v].sort(); }); expect(t).toEqual(['assalto', 'atirador', 'granadeiro', 'invasor']);
 });
+test('Onda 10: o Martelo caído não troca de armadura à vista, mesmo com a escolha feita na hora', async ({portal}) => {
+  const p = await entra(portal); await limpa(p, 9); const r = await p.evaluate(() => { const A = arena, c = A.car, o = {}; if (A.E.escolha) A.escolhe(0, true); let b = null; for (let g = 0; g < 6000 && !A.E.escolha; g++) { A.P.hp = 100; const l = A.bots.filter(b => !b.off && !b.dead), m = l.find(b => b.tipo === 'martelo'); for (const q of l) if (q !== m || (l.length === 1 && b === m && g > 900)) A.hurtBot(q, 1e6, 'tiro'); if (m) b = m; A.step(1 / 30); }
+    o.onda = c.hud(); A.escolhe(0, true); o.trocou = 0; o.quadros = 0; let livre = 0; for (let g = 0; g < 240; g++) { A.P.hp = 100; A.step(1 / 30); if (b.off) livre = 1; if (!livre) { o.quadros++; if (b.tipo !== 'martelo') o.trocou++; } } o.depois = A.bots.some(q => ['martelo', 'raio'].includes(q.tipo)); o.vivos = A.bots.filter(q => !q.off).length; return o; });
+  console.log(JSON.stringify(r)); expect(r.quadros).toBeGreaterThan(10); expect([r.trocou, r.depois]).toEqual([0, false]); expect(r.vivos).toBeGreaterThan(0);
+});

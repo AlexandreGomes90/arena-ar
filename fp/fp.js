@@ -3,7 +3,6 @@ import * as T from 'three';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   Q = () => new T.Quaternion();
 // Espaço da arma: cano para -Z, origem na empunhadura. at/yaw/s: lugar na tela. mz: boca do cano. ej: janela de ejeção
-// L.o: o ombro esquerdo vai à frente para alcançar a telha. L.ta: polegar encostado. Os dedos da mão esquerda saem de um ajuste por contato com o modelo
 // Mão: p pulso, d direção dos dedos, n para onde olha a palma, c dobra dos dedos [indicador, médio, anelar, mínimo], t polegar
 export const VIEW = {
   Pistol_2: {
@@ -22,7 +21,7 @@ export const VIEW = {
       d: [-0.1, -0.1, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -30,17 +29,16 @@ export const VIEW = {
       t: [-0.75, -0.35, -0.1],
     },
     L: {
-      p: [-0.0635, -0.0231, 0.0515],
-      d: [0.75, -0.1, -0.75],
-      n: [0.55, 0.75, 0.1],
+      p: [-0.05, -0.036, 0.062],
+      d: [0.42, -0.2, -1],
+      n: [0.95, 0, 0.35],
       c: [
-        [0, 1.25, 0],
-        [0, 1.6, 0.2],
-        [0, 1.6, 0.55],
-        [0, 1.6, 1.1],
+        [0.8, 1, 0.6],
+        [0.85, 1, 0.6],
+        [0.9, 1, 0.6],
+        [0.9, 1, 0.6],
       ],
       t: [-0.1, 0.1, 0.1],
-      ta: -0.3,
     },
     rl: 'pente',
   },
@@ -55,11 +53,11 @@ export const VIEW = {
     up: 0.035,
     fl: 0.13,
     R: {
-      p: [0.04, 0.01, 0.115],
+      p: [0.03, 0.012, 0.11],
       d: [-0.1, -0.2, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -67,18 +65,16 @@ export const VIEW = {
       t: [-0.75, -0.35, -0.1],
     },
     L: {
-      p: [-0.0802, 0.0244, -0.2461],
-      d: [0.6, -0.1, -0.8],
-      n: [1, 0.05, 0.5],
+      p: [-0.05, -0.02, -0.2],
+      d: [0.35, -0.1, -1],
+      n: [1, 0, 0.3],
       c: [
-        [1, 1.6, 0],
-        [1.35, 1.45, 0.5],
-        [0.4, 1.6, 0.85],
-        [0, 1.6, 1.05],
+        [1, 1.1, 0.6],
+        [1.05, 1.1, 0.6],
+        [1.05, 1.1, 0.6],
+        [1.05, 1.1, 0.6],
       ],
-      t: [-0.1, 0.2, 0.2],
-      ta: -0.2,
-      o: 0.08,
+      t: [-0.1, 0.1, 0.1],
     },
     rl: 'pente',
   },
@@ -94,11 +90,11 @@ export const VIEW = {
     up: 0.05,
     fl: 0.17,
     R: {
-      p: [0.034, 0.008, 0.09],
+      p: [0.026, 0.012, 0.085],
       d: [-0.1, -0.25, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -106,17 +102,16 @@ export const VIEW = {
       t: [-0.75, -0.35, -0.1],
     },
     L: {
-      p: [-0.0801, 0.035, -0.1958],
-      d: [0.8, 0.2, -0.57],
-      n: [-0.1, 1, 0.2],
+      p: [-0.035, -0.002, -0.17],
+      d: [0.22, 0.08, -1],
+      n: [0.3, 1, 0.05],
       c: [
-        [0.3, 0.8, 0.15],
-        [0.4, 0.9, 0],
-        [0.8, 0.2, 0.1],
-        [0.7, 0.25, 0],
+        [0.75, 0.75, 0.35],
+        [0.8, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
       ],
       t: [-0.1, 0.1, 0.1],
-      ta: -0.45,
     },
     rl: 'pente',
   },
@@ -131,11 +126,11 @@ export const VIEW = {
     up: 0.14,
     fl: 0.25,
     R: {
-      p: [0.032, 0.028, 0.102],
+      p: [0.026, 0.03, 0.1],
       d: [-0.1, -0.3, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -143,18 +138,16 @@ export const VIEW = {
       t: [-0.75, -0.35, -0.1],
     },
     L: {
-      p: [-0.0801, 0.005, -0.3058],
-      d: [0.8, 0.2, -0.57],
-      n: [-0.1, 1, 0.2],
+      p: [-0.035, -0.012, -0.21],
+      d: [0.22, 0.08, -1],
+      n: [0.3, 1, 0.05],
       c: [
-        [0.2, 0.75, 0.45],
-        [0.25, 0.95, 0.35],
-        [0.45, 0.5, 0.6],
-        [0.45, 0.2, 0.6],
+        [0.75, 0.75, 0.35],
+        [0.8, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
       ],
       t: [-0.1, 0.1, 0.1],
-      ta: -0.45,
-      o: 0.14,
     },
     rl: 'bomba',
   },
@@ -171,11 +164,11 @@ export const VIEW = {
     up: 0.13,
     fl: 0.21,
     R: {
-      p: [0.032, 0.028, 0.102],
+      p: [0.026, 0.03, 0.1],
       d: [-0.1, -0.3, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -183,17 +176,16 @@ export const VIEW = {
       t: [-0.75, -0.35, -0.1],
     },
     L: {
-      p: [-0.0819, 0.0095, -0.1945],
-      d: [0.8, 0.2, -0.57],
-      n: [-0.1, 1, 0.2],
+      p: [-0.035, -0.028, -0.2],
+      d: [0.22, 0.08, -1],
+      n: [0.3, 1, 0.05],
       c: [
-        [0, 0.4, 0.85],
-        [0.5, 0.55, 0.65],
-        [0.7, 0.2, 0.2],
-        [0.6, 0.1, 0.2],
+        [0.75, 0.75, 0.35],
+        [0.8, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
+        [0.85, 0.8, 0.35],
       ],
       t: [-0.1, 0.1, 0.1],
-      ta: -0.4,
     },
     rl: 'pente',
   },
@@ -208,11 +200,11 @@ export const VIEW = {
     up: 0.1,
     fl: 0.2,
     R: {
-      p: [0.032, 0.028, 0.088],
+      p: [0.026, 0.03, 0.085],
       d: [-0.1, -0.2, -1],
       n: [-1, 0, 0.1],
       c: [
-        [0.16, 0.68, 0.6], // indicador ao lado do gatilho, sem furar a guarda
+        [0.35, 0.75, 0.45],
         [1, 1.2, 0.7],
         [1.05, 1.2, 0.7],
         [1.1, 1.2, 0.7],
@@ -234,15 +226,6 @@ export const VIEW = {
     rl: 'bomba',
   },
 };
-// Recarga com carregador. mag: peças soltas que saem juntas. M: a mão esquerda nele. sai: por onde ele desce até fugir da tela
-const PEGA = {d: [0.2, 0.25, -0.95], n: [1, 0.15, 0.25], c: [[0.7, 0.9, 0.5], [0.75, 0.95, 0.5], [0.8, 0.95, 0.5], [0.85, 0.95, 0.5]], t: [-0.1, 0.1, 0.1], ta: -0.2};
-Object.assign(VIEW.AR_3, {mag: 'part', M: {...PEGA, p: [-0.045, -0.075, -0.035]}});
-Object.assign(VIEW.SMG_2, {mag: 'part', M: {...PEGA, p: [-0.055, -0.19, -0.045]}});
-Object.assign(VIEW.Sniper_1, {mag: b => b.min.y < 0.02 && b.min.z < -0.12 && b.max.z < -0.05 && b.max.y < 0.065, M: {...PEGA, p: [-0.05, -0.02, -0.01]}});
-Object.assign(VIEW.Pistol_2, {mag: 'caixa', M: {...PEGA, d: [0.35, 0.8, -0.5], n: [0.8, -0.2, 0.55], p: [-0.055, -0.125, 0.075]}});
-// Cartucho na mão esquerda, entrando por baixo
-Object.assign(VIEW.AR_1, {M: {...PEGA, d: [0.35, 0.45, -0.85], n: [0.5, 0.85, 0.2], p: [-0.06, -0.03, 0.0]}, porta: [0, 0.035, -0.085]});
-export {PEGA};
 const FING = ['Index', 'Middle', 'Ring', 'Pinky'];
 export function makeArms(gltf) {
   const root = new T.Group(),
@@ -303,7 +286,7 @@ export function makeArms(gltf) {
     turnW(b, Q().setFromUnitVectors(wp(c).sub(o).normalize(), to.clone().sub(o).normalize()));
   };
   // Posiciona um braço: ombro, pulso, orientação da mão e dobra dos dedos, tudo em coordenadas do mundo
-  function pose(s, sh, p, d, n, c, t, pole, ta = 0) {
+  function pose(s, sh, p, d, n, c, t, pole) {
     const h = S[s];
     for (const [b, q] of h.bones) b.quaternion.copy(q);
     const loc = h.U.parent.worldToLocal(sh.clone());
@@ -332,8 +315,6 @@ export function makeArms(gltf) {
     const A = D.clone().cross(N).normalize();
     h.f.forEach((f, i) => f.forEach((b, j) => turnW(b, Q().setFromAxisAngle(A, c[i][j]))));
     h.t.forEach((b, j) => turnW(b, Q().setFromAxisAngle(A, t[j])));
-    // ta: o polegar encosta na lateral da arma
-    if (ta) h.t.forEach((b, j) => turnW(b, Q().setFromAxisAngle(N, ta * (j ? 0.35 : 1))));
   }
   return {root, pose, S};
 }
@@ -498,16 +479,6 @@ export async function createFP(loader, env) {
       adsT: 0,
       wp: 0,
       wa: 0,
-      lx: 0, // peso: quanto a arma está atrás do giro, e a velocidade com que volta
-      ly: 0,
-      vx: 0,
-      vy: 0,
-      px: 0, // peso ao andar: a arma fica para trás na arrancada e passa do ponto na parada
-      pz: 0,
-      qx: 0,
-      qz: 0,
-      mx: 0,
-      mz: 0,
       gl: 0,
       id: null,
       want: null,
@@ -520,6 +491,8 @@ export async function createFP(loader, env) {
       z: 0,
       x: 0,
       r: 0,
+      sx: 0,
+      sy: 0,
       t: 0,
       pq: null,
     };
@@ -547,7 +520,6 @@ export async function createFP(loader, env) {
   const glow = new T.PointLight(0xffa04a, 0, 2.5, 1.6),
     muz = new T.Group();
   muz.add(...star, tongue, glow);
-  for (const o of [...star, tongue]) o.traverse(q => q.layers.enable(1)); // emite luz: entra no brilho do portal
   hold.add(muz);
   let fl = 0;
   const puffs = [],
@@ -603,38 +575,8 @@ export async function createFP(loader, env) {
             break;
           }
         }
-      if (typeof v.mag === 'function')
-        for (const m of ms) {
-          const q = split(m, v.mag);
-          if (q) {
-            w.mag = q;
-            break;
-          }
-        }
-      // O carregador da pistola mora dentro do punho: só aparece fora dele
-      if (v.mag === 'caixa') {
-        w.mag = new T.Mesh(new T.BoxGeometry(0.017, 0.088, 0.027), new T.MeshStandardMaterial({color: 0x2b2d2f, metalness: 0.8, roughness: 0.45}));
-        w.mag.position.set(0, -0.002, 0.006);
-        w.mag.rotation.x = -0.24;
-        w.mag.visible = false;
-        w.dentro = true;
-        g.add(w.mag);
-      }
-      if (v.porta) {
-        w.cartucho = new T.Group();
-        const c = new T.Mesh(new T.CylinderGeometry(0.0095, 0.0095, 0.046, 12), new T.MeshStandardMaterial({color: 0xa8321f, roughness: 0.55})),
-          l = new T.Mesh(new T.CylinderGeometry(0.0102, 0.0102, 0.014, 12), cm);
-        c.position.y = 0.007;
-        l.position.y = -0.021;
-        w.cartucho.add(c, l);
-        w.cartucho.rotation.x = -Math.PI / 2;
-        w.cartucho.visible = false;
-        g.add(w.cartucho);
-      }
       if (v.f === 'smg') w.part = ms.find(m => m.material.name === 'Magazine');
       if (v.f === 'shotgun') w.part = ms.find(m => m.material.name === 'Forend');
-      if (v.mag === 'part') w.mag = w.part;
-      if (w.mag) w.casa = w.mag.position.clone();
       for (const m of ms) m.material.envMapIntensity = 1.25;
       w.g = g;
       g.visible = false;
@@ -644,147 +586,71 @@ export async function createFP(loader, env) {
     })();
     return w.p;
   }
-  // Passagem sem corte (inertialization): quando o gesto muda de repente, a diferença até o novo lugar se desfaz aos poucos
-  const derrete = (n, w = 17) => {
-    const antes = new Float32Array(n),
-      dif = new Float32Array(n);
-    let t = 9,
-      tem = false;
-    return {
-      corta: () => (t = -1),
-      get vivo() {
-        return t < 0.5;
-      },
-      passa(a, dt) {
-        if (t < 0 && tem) for (let i = 0; i < n; i++) dif[i] = antes[i] - a[i];
-        if (t < 0) t = tem ? 0 : 9;
-        const k = t < 0.45 ? (1 + w * t) * Math.exp(-w * t) : 0;
-        t += dt;
-        for (let i = 0; i < n; i++) antes[i] = a[i] += dif[i] * k;
-        tem = true;
-        return a;
-      },
-    };
-  };
-  const maoE = derrete(29),
-    corpoA = derrete(6);
-  const plano = m => [...m.p, ...m.d, ...m.n, ...m.c.flat(), ...m.t, m.ta || 0],
-    mistura = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
   // Mão esquerda e peças móveis conforme a ação: u de 0 a 1 na recarga, a de 0 a 1 depois de cada tiro
-  function hands(w, u, a, dt) {
+  function hands(w, u, a) {
     const v = w.v,
       re = u > 0 && u < 1,
-      qh = hold.getWorldQuaternion(Q()),
-      D = d => d.applyQuaternion(qh),
+      H = p => hold.localToWorld(VV(p)),
+      D = d => VV(d).applyQuaternion(hold.getWorldQuaternion(Q())),
       wb = p => body.localToWorld(VV(p));
-    let L = (w.l0 = w.l0 || plano(v.L)),
-      fora = 0, // o carregador, de encaixado (0) a fora da tela (1)
-      cart = null,
+    let lp = [...v.L.p],
+      away = 0,
       part = V(),
       rp = [...v.R.p];
-    if (re && v.M) {
-      const M = (w.m0 = w.m0 || plano(v.M));
-      if (v.porta) {
-        // Três cartuchos: busca embaixo, encosta na janela e empurra
-        const n = 3,
-          k = ((u / 0.88) * n) % 1,
-          i = Math.floor((u / 0.88) * n),
-          B = [...M];
-        B[0] -= 0.05;
-        B[1] -= 0.26;
-        B[2] += 0.1;
-        if (u >= 0.88) L = mistura(M, L, ease((u - 0.88) / 0.12));
-        else if (k < 0.34) L = mistura(i ? M : L, B, ease(k / 0.34));
-        else {
-          const q = ease((k - 0.36) / 0.34),
-            e = ease((k - 0.74) / 0.16);
-          L = mistura(B, M, q);
-          L[2] -= 0.045 * e;
-          cart = [v.porta[0] + (L[0] - M[0]), v.porta[1] + (L[1] - M[1]) - 0.018 * (1 - e), v.porta[2] + (L[2] - M[2]) + 0.05, e < 1];
-        }
+    if (re) {
+      if (v.rl === 'pente') {
+        away = win(u, 0.1, 0.3, 0.56, 0.74);
+        if (w.part && v.f !== 'pistol' && v.f !== 'sniper') part.y = -0.34 * win(u, 0.14, 0.32, 0.5, 0.7);
       } else {
-        fora = u < 0.5 ? ease((u - 0.22) / 0.22) : u < 0.61 ? 1 - 0.86 * ease((u - 0.5) / 0.11) : 0.14 * (1 - ease((u - 0.635) / 0.04));
-        const s = V(-0.09 * fora * fora, -0.12 * Math.min(1, fora * 2.2) - 0.24 * fora * fora, 0.03 * fora + 0.07 * fora * fora);
-        part.copy(s);
-        L = mistura(L, M, ease((u - 0.03) / 0.15) * (1 - ease((u - 0.73) / 0.2)));
-        L[0] += s.x;
-        L[1] += s.y;
-        L[2] += s.z;
+        const n = 3,
+          k = (u * n) % 1;
+        away = u < 0.97 ? 0.55 * win(k, 0.02, 0.42, 0.55, 0.98) : 0;
       }
-    } else if (re) {
-      const k = (u * 3) % 1,
-        s = u < 0.97 ? 0.55 * win(k, 0.02, 0.42, 0.55, 0.98) : 0;
-      L = [...L];
-      L[0] -= 0.02 * s;
-      L[1] -= 0.55 * s;
-      L[2] += 0.3 * s;
     }
-    const mag = part.clone();
-    let peca = V();
     if (a < 1) {
       const s = v.f;
-      if (s === 'pistol' && w.part) peca.z = 0.032 * (a < 0.12 ? a / 0.12 : 1 - ease((a - 0.12) / 0.35));
+      if (s === 'pistol' && w.part) part.z = 0.032 * (a < 0.12 ? a / 0.12 : 1 - ease((a - 0.12) / 0.35));
       if (s === 'shotgun') {
         const b = win(a, 0.22, 0.45, 0.5, 0.8);
-        peca.z = 0.085 * b;
-        L = [...L];
-        L[2] += 0.085 * b;
+        part.z = 0.085 * b;
+        lp[2] += 0.085 * b;
       }
       if (s === 'sniper') {
         const b = win(a, 0.3, 0.5, 0.55, 0.8);
-        peca.z = 0.08 * b;
+        part.z = 0.08 * b;
         const k = win(a, 0.12, 0.3, 0.8, 0.97);
         rp = [rp[0] + 0.04 * k, rp[1] + 0.045 * k, rp[2] - 0.1 * k + 0.08 * b];
       }
     }
-    const x = maoE.passa([...L, mag.x, mag.y, mag.z, fora], dt),
-      solta = (m, p) => m.position.copy(p.applyQuaternion(m.parent.getWorldQuaternion(Q()).invert().multiply(qh)));
-    if (w.part && w.part !== w.mag) solta(w.part, peca);
-    if (w.mag) {
-      solta(w.mag, V(x[25], x[26], x[27])).add(w.casa);
-      if (w.dentro) w.mag.visible = x[28] > 0.02;
-    }
-    if (w.cartucho) {
-      w.cartucho.visible = !!cart && cart[3];
-      if (cart) w.cartucho.position.set(cart[0], cart[1], cart[2]);
-    }
+    if (w.part)
+      w.part.position.copy(
+        part.applyQuaternion(
+          w.part.parent.getWorldQuaternion(Q()).invert().multiply(hold.getWorldQuaternion(Q())),
+        ),
+      );
+    const lt = H(lp).lerp(wb([-0.05, -0.52, -0.12]), away);
     arms.pose(
       'R',
       wb([0.2, -0.3, 0.02]),
-      hold.localToWorld(VV(rp)),
-      D(VV(v.R.d)),
-      D(VV(v.R.n)),
+      H(rp),
+      D(v.R.d),
+      D(v.R.n),
       v.R.c,
       v.R.t,
       wb([0.8, -1.2, 0.2]).sub(wb([0.2, -0.2, 0])),
     );
     arms.pose(
       'L',
-      wb([-0.14, -0.34, -0.06 - (v.L.o || 0)]),
-      hold.localToWorld(V(x[0], x[1], x[2])),
-      D(V(x[3], x[4], x[5])),
-      D(V(x[6], x[7], x[8])),
-      [0, 1, 2, 3].map(i => [x[9 + i * 3], x[10 + i * 3], x[11 + i * 3]]),
-      [x[21], x[22], x[23]],
+      wb([-0.14, -0.34, -0.06]),
+      lt,
+      D(v.L.d),
+      D(v.L.n),
+      v.L.c,
+      v.L.t,
       wb([-0.8, -1.2, 0.2]).sub(wb([-0.2, -0.2, 0])),
-      x[24],
     );
   }
   let dirty = true;
-  function poe(id, w) {
-    for (const k in W) if (W[k].g) W[k].g.visible = k === id;
-    st.id = id;
-    st.eq = 0;
-    st.re = 0;
-    st.act = 1;
-    hold.position.set(...w.v.at);
-    hold.rotation.set(0, w.v.yaw, 0);
-    hold.scale.setScalar(w.v.s);
-    muz.position.copy(w.mz);
-    dirty = true;
-    st.troca = null;
-    maoE.corta();
-  }
   const api = {
     scene,
     cam,
@@ -800,16 +666,18 @@ export async function createFP(loader, env) {
       st.want = id;
       const w = await load(id);
       if (st.want !== id) return;
-      // A arma antiga desce antes de a nova subir
-      if (st.id && st.id !== id && st.eq > 0.3) {
-        st.troca = id;
-        st.re = 0;
-        return;
-      }
-      poe(id, w);
+      for (const k in W) if (W[k].g) W[k].g.visible = k === id;
+      st.id = id;
+      st.eq = 0;
+      st.re = 0;
+      st.act = 1;
+      hold.position.set(...w.v.at);
+      hold.rotation.set(0, w.v.yaw, 0);
+      hold.scale.setScalar(w.v.s);
+      muz.position.copy(w.mz);
+      dirty = true;
     },
     fire() {
-      if (st.troca) poe(st.troca, W[st.troca]); // atirou no meio da troca: a nova já está na mão
       const w = W[st.id];
       if (!w) return;
       const v = w.v,
@@ -865,10 +733,6 @@ export async function createFP(loader, env) {
     get ads() {
       return ease(st.ads);
     },
-    // Há clarão de tiro na tela agora
-    get clareia() {
-      return fl > 0;
-    },
     get scope() {
       return !!(W[st.id] && W[st.id].v.scope) && st.ads > 0.85;
     },
@@ -884,8 +748,6 @@ export async function createFP(loader, env) {
       if (st.re) {
         st.re = 0;
         dirty = true;
-        maoE.corta();
-        corpoA.corta();
       }
     },
     // Onde a boca do cano aparece na tela, para o traço do tiro sair dali
@@ -895,9 +757,7 @@ export async function createFP(loader, env) {
       hold.updateWorldMatrix(true, false);
       return hold.localToWorld(o.copy(w.mz)).project(cam);
     },
-    // andar: {x, z} é a velocidade em relação à câmera, de -1 a 1; fase: metros andados, para o balanço casar com o som do passo
-    step(dt, q, aspect, walk = 0, andar = null) {
-      if (st.troca && !(st.eq = Math.max(0, st.eq - dt / 0.11))) poe(st.troca, W[st.troca]);
+    step(dt, q, aspect, walk = 0) {
       const w = W[st.id];
       if (!w) return;
       if (cam.aspect !== aspect) {
@@ -905,7 +765,7 @@ export async function createFP(loader, env) {
         cam.updateProjectionMatrix();
       }
       st.t += dt;
-      if (!st.troca) st.eq = Math.min(1, st.eq + dt / 0.32);
+      st.eq = Math.min(1, st.eq + dt / 0.32);
       st.dip = Math.max(0, st.dip - dt / 0.4);
       const e = Math.exp(-dt * 13),
         e2 = Math.exp(-dt * 10);
@@ -913,30 +773,18 @@ export async function createFP(loader, env) {
       st.xv = (st.xv || 0) + (-st.x * 260 - (st.xv || 0) * 22) * dt;
       st.x += st.xv * dt;
       st.r *= e2;
-      // Peso: a arma fica um pouco para trás no giro, passa do ponto e assenta. Só o modelo se move; o tiro sai sempre do centro da tela
+      // A arma atrasa um pouco em relação ao giro do celular, o que dá peso
       if (q) {
         if (st.pq) {
           const d = st.pq.clone().invert().multiply(q),
             s = d.w < 0 ? -1 : 1;
-          st.vx += d.y * s * 12;
-          st.vy += d.x * s * 12;
+          st.sx = clamp(st.sx + d.y * s * 1.1, -0.12, 0.12);
+          st.sy = clamp(st.sy + d.x * s * 1.1, -0.1, 0.1);
         }
         st.pq = (st.pq || Q()).copy(q);
       }
-      const an = andar || {x: 0, z: 0},
-        n = Math.ceil(dt * 120) || 1,
-        h = dt / n;
-      for (let i = 0; i < n; i++) {
-        st.vx += (-st.lx * 150 - st.vx * 15) * h;
-        st.vy += (-st.ly * 150 - st.vy * 15) * h;
-        st.lx = clamp(st.lx + st.vx * h, -0.11, 0.11);
-        st.ly = clamp(st.ly + st.vy * h, -0.09, 0.09);
-        // Andar: segue a velocidade com atraso, por mola pouco amortecida
-        st.qx += ((an.x - st.px) * 120 - st.qx * 12) * h;
-        st.qz += ((an.z - st.pz) * 120 - st.qz * 12) * h;
-        st.px += st.qx * h;
-        st.pz += st.qz * h;
-      }
+      st.sx *= Math.exp(-dt * 9);
+      st.sy *= Math.exp(-dt * 9);
       st.ads += clamp(st.adsT - st.ads, -dt / 0.16, dt / 0.2);
       const A = ease(st.ads);
       hold.position.set(
@@ -961,7 +809,7 @@ export async function createFP(loader, env) {
       }
       // Passos: o balanço segue o movimento real do celular
       st.wa += (walk - st.wa) * (1 - Math.exp(-dt * 6));
-      st.wp = andar ? (andar.fase * Math.PI) / 1.25 : st.wp + dt * (7 + st.wa * 5);
+      st.wp += dt * (7 + st.wa * 5);
       const wb1 = st.wa * (1 - A * 0.75),
         bx = Math.sin(st.wp) * 0.011 * wb1,
         by = -Math.abs(Math.cos(st.wp)) * 0.013 * wb1;
@@ -979,29 +827,30 @@ export async function createFP(loader, env) {
         st.act = Math.min(1, st.act + dt / st.actT);
       }
       const tilt = u ? win(u, 0.02, 0.2, 0.78, 0.98) : 0,
-        jolt = u ? win(u, 0.635, 0.665, 0.67, 0.78) - 0.5 * win(u, 0.2, 0.24, 0.26, 0.34) : 0,
+        jolt = u ? win(u, 0.66, 0.7, 0.72, 0.8) : 0,
         work = st.act < 1 && st.actT > 0.5 ? win(st.act, 0.1, 0.35, 0.65, 1) : 0,
         dn = 1 - ease(st.eq),
         thr = Math.sin(Math.PI * ease(st.dip));
-      const leve = 1 - 0.88 * A, // mirando, a alça de mira é a referência: quase não atrasa
-        rl = w.v.f === 'pistol' ? 0.95 : w.v.rl === 'pente' ? 1 : 0.7,
-        x = corpoA.passa(
-          [
-            piv.x + Math.sin(st.t * 1.1) * 0.0015 * (1 - A) + bx - st.px * 0.012 * leve - tilt * 0.055 * rl,
-            piv.y + Math.sin(st.t * 1.7) * 0.0018 * (1 - A * 0.8) + by - dn * 0.26 + tilt * 0.03 * rl - thr * 0.16 + jolt * 0.009 - Math.abs(st.qz) * 0.0012 * leve,
-            piv.z + st.z + st.pz * -0.012 * leve,
-            st.x * (1 - A * 0.55) - st.ly * leve - dn * 0.7 + tilt * 0.24 * rl - thr * 0.5 + jolt * 0.035 + work * 0.04 + st.qz * 0.0035 * leve,
-            -st.lx * leve + tilt * -0.12,
-            st.r - st.lx * 0.7 * leve - st.px * 0.05 * leve + Math.sin(st.wp) * 0.02 * wb1 - tilt * 0.4 * rl + work * 0.1,
-          ],
-          dt,
-        );
-      kick.position.set(x[0], x[1], x[2]);
-      kick.rotation.set(x[3], x[4], x[5]);
+      kick.position.set(
+        piv.x + Math.sin(st.t * 1.1) * 0.0015 * (1 - A) + bx,
+        piv.y +
+          Math.sin(st.t * 1.7) * 0.0018 * (1 - A * 0.8) +
+          by -
+          dn * 0.26 -
+          tilt * 0.02 -
+          thr * 0.16 +
+          jolt * 0.012,
+        piv.z + st.z,
+      );
+      kick.rotation.set(
+        st.x * (1 - A * 0.55) - st.sy - dn * 0.7 + tilt * 0.16 - thr * 0.5 + jolt * 0.05 + work * 0.04,
+        -st.sx + tilt * 0.12,
+        st.r - st.sx * 0.6 + Math.sin(st.wp) * 0.02 * wb1 + tilt * 0.34 + work * 0.1,
+      );
       kick.updateMatrixWorld(true);
-      if (dirty || u || st.act < 1 || maoE.vivo) {
-        hands(w, u, st.act, dt);
-        dirty = st.act < 1 || u > 0 || maoE.vivo; // mais uma vez depois do fim: a peça termina no lugar exato
+      if (dirty || u || st.act < 1) {
+        hands(w, u, st.act);
+        dirty = st.act < 1 || u > 0;
       }
       fl = Math.max(0, fl - dt);
       const on = fl > 0;

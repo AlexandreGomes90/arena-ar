@@ -6,7 +6,7 @@ export const SV = {id: 'sv', tipo: 'ondas', n: TX.sobrevive.nome, d: TX.sobreviv
 export const PONTOS = {acerto: 10, critico: 25, queda: 50, onda: 100}; // onda: vezes o número dela
 const mix = (a, b, t) => a + (b - a) * t,
   // Onde há menos abrigo, cada tiro tira menos: sem isso, a partida na rua durava metade da do galpão
-  LUGAR = {galpao: 0.95, rua: 0.47, garagem: 0.65},
+  LUGAR = {galpao: 0.95, rua: 0.41, garagem: 0.65},
   CHEIA = 14; // onda em que os inimigos chegam ao máximo de reação, pontaria e esperteza. Daí em diante só o dano cresce
 // Números dos inimigos em cada onda. Nunca com mais vida
 export function onda(n, lugar) {

@@ -256,6 +256,7 @@ export function soldierKit(gltf, fp) {
     let wW = 0,
       wR = 0,
       t = Math.random() * 9,
+      hit = 0,
       kick = 0,
       pitch = 0;
     const legs = ['ThighL', 'CalfL', 'FootL', 'ThighR', 'CalfR', 'FootR', 'Spine0', 'Spine1', 'Hips']
@@ -273,11 +274,7 @@ export function soldierKit(gltf, fp) {
       headB = bone('Head'),
       headQ = headB.quaternion.clone(),
       ax = new T.Quaternion(),
-      XX = V(1, 0, 0),
-      YY = V(0, 1, 0);
-    // Altura do osso do pé com a sola no chão
-    g.updateMatrixWorld(true);
-    const piso = bone('FootL').getWorldPosition(V()).y;
+      XX = V(1, 0, 0);
     walk.play();
     run.play();
     walk.setEffectiveWeight(0);
@@ -286,7 +283,6 @@ export function soldierKit(gltf, fp) {
       new T.SpriteMaterial({map: glow, transparent: true, depthWrite: false, toneMapped: false, ...ADD}),
     );
     flash.visible = false;
-    flash.layers.enable(1); // emite luz: entra no brilho do portal
     let braco = null,
       erguido = false;
     g.mao = o => A.S.L.f[1][0].getWorldPosition(o);
@@ -340,7 +336,7 @@ export function soldierKit(gltf, fp) {
         D = d => V(...d).applyQuaternion(gun.getWorldQuaternion(new T.Quaternion())),
         at = s => A.S[s].U.getWorldPosition(V());
       A.pose('R', at('R'), H(v.R.p), D(v.R.d), D(v.R.n), v.R.c, v.R.t, V(0.9, -1, 0.25));
-      A.pose('L', at('L'), H(v.L.p), D(v.L.d), D(v.L.n), v.L.c, v.L.t, V(-0.7, -1, 0.1), v.L.ta);
+      A.pose('L', at('L'), H(v.L.p), D(v.L.d), D(v.L.n), v.L.c, v.L.t, V(-0.7, -1, 0.1));
       chest.attach(gun);
       body.scale.setScalar(keep[4]);
       g.position.copy(keep[0]);
@@ -370,8 +366,8 @@ export function soldierKit(gltf, fp) {
       for (const s of ['L', 'R']) {
         const c = osso('LowerArm' + s),
           j = osso('Calf' + s);
-        o.push(['braco', osso('UpperArm' + s), c, 0.07 * k, s], ['braco', c, osso('Wrist' + s), 0.06 * k, s]);
-        o.push(['perna', osso('Thigh' + s), j, 0.105 * k, s], ['perna', j, osso('Foot' + s), 0.08 * k, s]);
+        o.push(['braco', osso('UpperArm' + s), c, 0.07 * k], ['braco', c, osso('Wrist' + s), 0.06 * k]);
+        o.push(['perna', osso('Thigh' + s), j, 0.105 * k], ['perna', j, osso('Foot' + s), 0.08 * k]);
       }
       return o;
     };
@@ -382,159 +378,16 @@ export function soldierKit(gltf, fp) {
       flash.material.rotation = Math.random() * 6;
       flash.scale.setScalar(0.3 + Math.random() * 0.16);
     };
-    // Reação conforme o lugar atingido: ombro gira, perna falha, tronco dobra, cabeça vai para trás.
-    // Cada uma é uma mola com impulso: não corta o movimento que já estava em curso. de: ângulo de onde veio o tiro, em relação à frente dele
-    const R = {gira: [0, 0], dobra: [0, 0], cabeca: [0, 0], pernaL: [0, 0], pernaR: [0, 0], tomba: [0, 0]},
-      mola = (q, dt, f, c) => {
-        for (let i = 0, n = Math.ceil(dt * 90) || 1, h = dt / n; i < n; i++) {
-          q[1] += (-q[0] * f - q[1] * c) * h;
-          q[0] += q[1] * h;
-        }
-        return q[0];
-      };
-    g.flinch = (v, parte = 'tronco', lado = '', de = 0) => {
-      const frente = Math.cos(de) >= 0 ? 1 : -1,
-        s = lado === 'L' ? 1 : lado === 'R' ? -1 : Math.random() < 0.5 ? 0.5 : -0.5;
-      if (parte === 'perna') {
-        R[lado === 'L' ? 'pernaL' : 'pernaR'][1] += 21 * v;
-        R.tomba[1] += s * 2.6 * v;
-        R.dobra[1] -= 2.6 * v;
-      } else if (parte === 'braco') {
-        R.gira[1] += s * frente * 8.5 * v;
-        R.tomba[1] += s * 1 * v;
-      } else if (parte === 'cabeca') {
-        R.cabeca[1] += frente * 14 * v;
-        R.dobra[1] += frente * 3.4 * v;
-      } else {
-        R.dobra[1] += frente * 6.5 * v;
-        R.gira[1] += s * frente * 5 * v;
-      }
-      for (const k in R) R[k][1] = clamp(R[k][1], -22, 22);
+    g.flinch = v => {
+      hit = Math.max(hit, v);
     };
-    // Queda diferente a cada vez: para onde tomba, quanto dobra o joelho antes, quanto gira e como os braços soltam
-    let queda = null;
-    g.cai = (parte = 'tronco', de = 0) => {
-      const r = Math.random;
-      // Tiro de frente derruba quase sempre para trás; na perna, para a frente; o resto varia
-      let rumo = (Math.cos(de) >= 0 ? Math.PI : 0) + (r() - 0.5) * 1.7;
-      if (parte === 'perna') rumo = (r() - 0.5) * 1.3;
-      else if (r() < 0.22) rumo = (r() < 0.5 ? 1 : -1) * (Math.PI / 2 + (r() - 0.5) * 0.6);
-      queda = {rumo, joelho: 0.5 + r() * 0.75 + (parte === 'perna' ? 0.4 : 0), gira: (r() - 0.5) * 1.5, braL: 0.4 + r() * 1.1, braR: 0.2 + r() * 0.5, cabeca: (r() - 0.5) * 0.9, dura: 0.5 + r() * 0.16, torce: (r() - 0.5) * 0.7};
-      return queda;
-    };
-    // Tomba o corpo inteiro na direção sorteada. f vai de 0 (em pé) a 1 (no chão); costas: altura de quem cai por cima da mochila
-    const eixoQ = new T.Quaternion(),
-      yawQ = new T.Quaternion(),
-      chaoQ = new T.Quaternion().setFromAxisAngle(V(1, 0, 0), -Math.PI / 2);
-    g.tomba = (s, yaw, costas = 0) => {
-      if (!queda) g.cai();
-      const u = clamp(s / queda.dura, 0, 1),
-        f = u * u * (1.7 - 0.7 * u), // demora a começar e chega rápido, como peso caindo
-        bate = s > queda.dura ? Math.exp(-(s - queda.dura) * 11) * Math.sin((s - queda.dura) * 26) * 0.05 : 0,
-        a = (Math.PI / 2 - (costas && Math.cos(queda.rumo) < 0 ? 0.24 : 0.09)) * f - bate;
-      eixoQ.setFromAxisAngle(XX.clone().set(-Math.cos(queda.rumo), 0, Math.sin(queda.rumo)), a);
-      yawQ.setFromAxisAngle(YY, yaw + queda.gira * f);
-      g.quaternion.copy(yawQ.multiply(eixoQ));
-      g.position.y = 0.13 * k * f;
-      // A sombra fica deitada no chão, debaixo do corpo
-      yawQ.copy(g.quaternion).invert();
-      sh.quaternion.copy(yawQ).multiply(chaoQ);
-      sh.position.set(-Math.sin(yaw + queda.gira * f + queda.rumo) * 0.85 * f, 0.012 - g.position.y, -Math.cos(yaw + queda.gira * f + queda.rumo) * 0.85 * f).applyQuaternion(yawQ);
-      return u;
-    };
-    g.levanta = () => {
-      queda = null;
-      sh.quaternion.copy(chaoQ);
-      sh.position.set(0, 0.012, 0);
-      for (const q in R) R[q][0] = R[q][1] = 0;
-      for (const s of ['L', 'R']) pe[s].on = false;
-    };
-    // Pé preso ao chão: enquanto pisa, fica onde pousou; a perna se ajusta. Ao soltar, a diferença se desfaz aos poucos
-    const pe = {L: {on: false, p: V(), d: V(), w: 0}, R: {on: false, p: V(), d: V(), w: 0}},
-      pa = V(),
-      pb = V(),
-      pc = V(),
-      alvo = V(),
-      qa = new T.Quaternion(),
-      qb = new T.Quaternion(),
-      qf = new T.Quaternion();
-    const giraM = (b, q) => {
-      b.parent.getWorldQuaternion(qb);
-      b.quaternion.premultiply(qa.copy(qb).invert().multiply(q).multiply(qb));
-      b.updateWorldMatrix(false, true);
-    };
-    const giroQ = new T.Quaternion(),
-      v1 = V(),
-      v2 = V();
-    function perna(s, para) {
-      const c = bone('Thigh' + s),
-        j = bone('Calf' + s),
-        f = bone('Foot' + s);
-      c.getWorldPosition(pa);
-      j.getWorldPosition(pb);
-      f.getWorldPosition(pc);
-      f.getWorldQuaternion(qf);
-      const l1 = pa.distanceTo(pb),
-        l2 = pb.distanceTo(pc),
-        d = clamp(pa.distanceTo(para), 0.1, (l1 + l2) * 0.999),
-        antes = Math.acos(clamp((l1 * l1 + l2 * l2 - pa.distanceToSquared(pc)) / (2 * l1 * l2), -1, 1)),
-        depois = Math.acos(clamp((l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2), -1, 1));
-      // O joelho dobra no plano em que já está
-      v1.copy(pb).sub(pa);
-      v2.copy(pc).sub(pb);
-      const n = v1.cross(v2);
-      if (n.lengthSq() < 1e-7) n.set(-1, 0, 0).applyQuaternion(body.getWorldQuaternion(giroQ));
-      giraM(j, giroQ.setFromAxisAngle(n.normalize(), antes - depois));
-      f.getWorldPosition(pc);
-      giraM(c, giroQ.setFromUnitVectors(v1.copy(pc).sub(pa).normalize(), v2.copy(para).sub(pa).normalize()));
-      // A sola volta a ficar como estava
-      f.parent.getWorldQuaternion(qb);
-      f.quaternion.copy(qb.invert().multiply(qf));
-      f.updateWorldMatrix(false, true);
-    }
-    function prende(dt, vel) {
-      g.updateMatrixWorld(true);
-      for (const s of ['L', 'R']) {
-        const q = pe[s],
-          f = bone('Foot' + s).getWorldPosition(alvo),
-          alto = f.y - g.position.y,
-          pisa = alto < piso + (q.on ? 0.05 : 0.025),
-          longe = q.on && Math.hypot(q.p.x - f.x, q.p.z - f.z);
-        if (pisa && !q.on && vel < 3.4) {
-          q.on = true;
-          q.p.copy(f).add(q.d); // continua de onde a sobra o deixou: sem salto
-        } else if (q.on && (!pisa || longe > 0.34 * k)) {
-          q.on = false;
-          q.d.set(q.p.x - f.x, 0, q.p.z - f.z);
-        }
-        if (q.on) q.d.set(q.p.x - f.x, 0, q.p.z - f.z);
-        else q.d.multiplyScalar(Math.exp(-dt * 13));
-        q.desvio = Math.hypot(q.d.x, q.d.z);
-        if (q.desvio > 0.004) perna(s, V(f.x + q.d.x, f.y, f.z + q.d.z));
-      }
-    }
-    g.pes = pe;
     // Luz medida na câmera, no ponto da imagem em que o inimigo aparece
-    let brilha = 0,
-      tom = null;
-    const pintaLuz = () => {
-      for (const [m, b] of mats) {
-        m.color.copy(b).multiplyScalar(g.lit * (1 + brilha));
-        if (tom) m.color.multiply(tom);
-      }
-    };
-    // Clarão de tiro por perto, de 0 a 1: clareia o corpo por um instante
-    g.clarao = v => {
-      if (Math.abs(v - brilha) < 0.01 && (v || !brilha)) return;
-      brilha = v;
-      if (g.lit) pintaLuz();
-    };
     g.light = (l, c) => {
       if (Math.abs(l - (g.lit || 0)) < 0.015) return;
       g.lit = l;
-      tom = c ? (tom || c.clone()).copy(c) : null;
-      pintaLuz();
-      for (const [m, , e] of mats) {
+      for (const [m, b, e] of mats) {
+        m.color.copy(b).multiplyScalar(l);
+        if (c) m.color.multiply(c);
         m.envMapIntensity = e * l;
       }
       sh.material.opacity = clamp(0.35 + l * 0.5, 0.35, 0.85);
@@ -552,12 +405,8 @@ export function soldierKit(gltf, fp) {
       sh.material.opacity = 0.7 * v;
       sh.scale.set(1.05 * k, 0.85 * k, 1);
     };
-    // speed em m/s; dead: segundos desde a queda; low é agachar; rumo: para onde anda em relação à frente (0 frente, π para trás);
-    // carrega: de 0 a 1, a mão esquerda vai ao carregador e volta; pes: prende o pé ao chão
-    let quadril = 0,
-      re_ = 1,
-      cg = 0;
-    g.step = (dt, speed, {dead = 0, aim = 0, low = 0, ergue = 0, rumo = 0, carrega = 0, pes = false} = {}) => {
+    // speed em m/s; dead de 0 a 1 é a queda; low é agachar
+    g.step = (dt, speed, {dead = 0, aim = 0, low = 0, ergue = 0} = {}) => {
       t += dt;
       const go = dead ? 0 : speed,
         f = 1 - Math.exp(-dt * 9),
@@ -567,68 +416,48 @@ export function soldierKit(gltf, fp) {
       wR += (w * r - wR) * f;
       walk.setEffectiveWeight(wW);
       run.setEffectiveWeight(wR);
-      // Anda de lado ou de costas: o quadril vira para o rumo e o tronco continua na mira. De costas, o passo toca ao contrário
-      const tras = Math.cos(rumo) < (re_ < 0 ? 0.15 : -0.15),
-        h = go > 0.15 ? Math.atan2(Math.sin(rumo + (tras ? Math.PI : 0)), Math.cos(rumo + (tras ? Math.PI : 0))) : 0;
-      re_ = tras ? -1 : 1;
-      quadril += (clamp(h, -1.2, 1.2) - quadril) * (1 - Math.exp(-dt * 7));
-      walk.setEffectiveTimeScale(re_ * clamp(go / (1.35 * k), 0.5, 1.6));
-      run.setEffectiveTimeScale(re_ * clamp(go / (2.6 * k), 0.6, 1.4));
+      walk.setEffectiveTimeScale(clamp(go / (1.35 * k), 0.5, 1.6));
+      run.setEffectiveTimeScale(clamp(go / (2.6 * k), 0.6, 1.4));
       rest();
       mix.update(dt);
       const idle = 1 - Math.min(1, wW + wR);
+      hit = Math.max(0, hit - dt * 4);
       kick *= Math.exp(-dt * 16);
       pitch += (aim - pitch) * f;
+      const tw = (b, x, y = 0, z = 0) => {
+        b.quaternion.multiply(ax.setFromEuler(new T.Euler(x, y, z)));
+      };
       const w0 = (b, axis, a) => {
         const p = b.parent.getWorldQuaternion(new T.Quaternion()),
           G = body.getWorldQuaternion(new T.Quaternion()),
           n = axis.clone().applyQuaternion(G).applyQuaternion(p.invert());
         b.quaternion.premultiply(ax.setFromAxisAngle(n, a));
       };
-      const gira = mola(R.gira, dt, 130, 15),
-        dobra = mola(R.dobra, dt, 120, 14),
-        cab = mola(R.cabeca, dt, 150, 14),
-        lado = mola(R.tomba, dt, 90, 13),
-        pL = Math.max(0, mola(R.pernaL, dt, 60, 11)),
-        pR = Math.max(0, mola(R.pernaR, dt, 60, 11)),
-        // Morto: joelho cede, braços soltam. solto de 0 a 1
-        qd = dead ? queda || g.cai() : null,
-        u = qd ? clamp(dead / qd.dura, 0, 1) : 0,
-        cede = qd ? qd.joelho * Math.sin(Math.PI * Math.min(1, u * 0.8)) + 0.22 * u : 0;
       chest.quaternion.copy(chestQ);
       headB.quaternion.copy(headQ);
-      if (Math.abs(quadril) > 0.01) w0(bone('Hips'), YY, quadril);
-      w0(bone('Spine0'), XX, Math.sin(t * 1.7) * 0.012 * idle - low * 0.25 + (qd ? Math.cos(qd.rumo) * 0.2 * u : 0));
-      if (Math.abs(quadril) > 0.01) w0(bone('Spine0'), YY, -quadril);
-      if (lado) w0(bone('Spine0'), V(0, 0, 1), lado * 0.5);
-      w0(chest, XX, pitch + kick * 0.05 + dobra - 0.04);
-      // Peito e quadril giram um contra o outro a cada passo
-      w0(chest, YY, gira + (qd ? qd.torce * u : 0) + (wW + wR) * 0.05 * Math.sin((walk.time / walk.getClip().duration) * Math.PI * 2));
-      if (cab || qd) w0(headB, XX, cab + (qd ? Math.cos(qd.rumo) * 0.25 * u : 0));
-      if (qd) w0(headB, V(0, 0, 1), qd.cabeca * u);
-      // Braço esquerdo: erguido para arremessar, na troca do carregador ou solto na queda
-      cg += (carrega - cg) * (1 - Math.exp(-dt * 12));
-      if (braco && (ergue > 0.01 || cg > 0.01 || qd || erguido)) {
+      w0(bone('Spine0'), XX, Math.sin(t * 1.7) * 0.012 * idle - low * 0.25 + dead * 0.3);
+      w0(chest, XX, pitch + kick * 0.05 + hit * 0.22 - 0.04);
+      if (hit) w0(chest, V(0, 1, 0), hit * 0.18);
+      // Braço esquerdo erguido, para arremessar
+      if (braco && (ergue > 0.01 || erguido)) {
         const U = A.S.L.U;
         U.quaternion.copy(braco);
-        w0(U, XX, ergue * 1.75 - cg * 0.62 - (qd ? qd.braL * 0.8 * u : 0));
-        if (qd) w0(U, V(0, 0, 1), -qd.braL * 0.7 * u);
-        erguido = ergue > 0.01 || cg > 0.01 || !!qd;
+        w0(U, XX, ergue * 1.75);
+        erguido = ergue > 0.01;
       }
-      const kn = Math.max(low, idle * 0.12);
-      if (kn + pL + pR + cede > 0.01)
+      const kn = Math.max(low, idle * 0.12, dead * 0.3);
+      if (kn > 0.01)
         for (const s of ['L', 'R']) {
-          const q = clamp((kn + cede) * (s === 'L' ? 1 : 0.75) + (s === 'L' ? pL : pR), 0, 2);
+          const q = kn * (s === 'L' ? 1 : 0.75);
           w0(bone('Thigh' + s), XX, q * 0.85);
           w0(bone('Calf' + s), XX, -q * 1.5);
           w0(bone('Foot' + s), XX, q * 0.65);
         }
-      {
-        const q = clamp(kn + cede + (pL + pR) * 0.55, 0, 2);
+      if (kn > 0.01) {
+        const h = bone('Hips');
         // Coxa e canela dobradas encurtam a perna: o quadril desce o mesmo tanto, e o pé fica no chão
-        if (q > 0.01) bone('Hips').position.y -= 0.42 * (2 - Math.cos(q * 0.75) - Math.cos(q * 0.57));
+        h.position.y -= 0.42 * (2 - Math.cos(kn * 0.75) - Math.cos(kn * 0.57));
       }
-      if (pes && !dead) prende(dt, go);
       fl = Math.max(0, fl - dt);
       flash.visible = fl > 0;
     };

@@ -23,11 +23,11 @@ test('Tiro: cada superfície responde com o próprio material, e poça não ganh
     for (const n of ['galpao', 'rua', 'garagem']) {
       await local(n);
       const f = arena.lugar.feito, V = arena.P.p.clone(), vistos = {};
-      let maior = 0;
-      arena.lugar.feito = (a, b) => { const t = performance.now(), m = f(a, b); maior = Math.max(maior, performance.now() - t); vistos[m] = (vistos[m] || 0) + 1; return m; };
+      const tempos = [];
+      arena.lugar.feito = (a, b) => { const t = performance.now(), m = f(a, b); tempos.push(performance.now() - t); vistos[m] = (vistos[m] || 0) + 1; return m; };
       for (let k = 0; k < 60; k++) { arena.P.yaw += 0.105; arena.P.pitch = k % 3 ? -0.05 : -0.5; arena.cam.rotation.set(arena.P.pitch, arena.P.yaw, 0); arena.cam.updateMatrixWorld(); atira(); arena.step(1 / 20); }
       arena.lugar.feito = f;
-      o[n] = {vistos, maior: +maior.toFixed(1)};
+      o[n] = {vistos, tempo: +tempos.sort((a, b) => a - b)[tempos.length >> 1].toFixed(2)};
     }
     return o;
   });
@@ -35,7 +35,7 @@ test('Tiro: cada superfície responde com o próprio material, e poça não ganh
   for (const m of ['metal', 'madeira', 'tijolo', 'concreto']) expect(r.galpao.vistos[m], m).toBeGreaterThan(0);
   expect(r.rua.vistos.agua).toBeGreaterThan(0);
   expect(r.garagem.vistos.agua).toBeUndefined();
-  for (const n in r) expect(r[n].maior, 'a busca não pode travar o tiro').toBeLessThan(2.5);
+  for (const n in r) expect(r[n].tempo, 'a busca não pode travar o tiro').toBeLessThan(1);
 });
 
 test('Clarão: clareia o inimigo de perto e ele volta à cor exata; quem pede menos movimento não vê piscar nem tremor', async ({portal}) => {

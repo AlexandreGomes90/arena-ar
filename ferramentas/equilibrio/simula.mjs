@@ -14,12 +14,12 @@ const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
 // Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada.
 // Tenta a recarga ativa em 60% das recargas, com erro de tempo; reage a 70% das granadas; busca 60% dos itens, quando dá
 // MOUSE=1: quem joga no computador vira mais rápido, reage antes e erra menos. É suposição, não medida de gente
-function lote({missao, nivel, de, ate, erro, giro, reage}) {
+function lote({missao, nivel, de, ate, erro, giro, reage, lugar}) {
   const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
   const dentro = (o, d, b) => { let a = 0, z = 1; const O = [o.x, o.y, o.z], D = [d.x, d.y, d.z]; for (let i = 0; i < 3; i++) { if (Math.abs(D[i]) < 1e-9) { if (O[i] < b[i] || O[i] > b[i + 3]) return false; continue; } let p = (b[i] - O[i]) / D[i], q = (b[i + 3] - O[i]) / D[i]; if (p > q) [p, q] = [q, p]; a = Math.max(a, p); z = Math.min(z, q); } return a < z; };
   return (async () => {
     const sv = missao === 's'; c.sobrevive = sv; c.oferece = null; // sem cartão: a melhoria sai no sorteio
-    if (sv) A.C.local = ['galpao', 'rua', 'garagem'][(de / 10) % 3]; else c.sel = missao;
+    if (sv) A.C.local = lugar || ['galpao', 'rua', 'garagem'][(de / 10) % 3]; else c.sel = missao;
     c.S.nivel = nivel; await A.vai(c.local()); const sai = [];
     for (let s = de; s < ate; s++) {
       window.semear(s * 7919 + (sv ? 777 : missao * 101) + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
@@ -61,7 +61,7 @@ for (let i = 0; i < ABAS; i++) {
   await p.evaluate(m => { if (window.arena.E.semCamera) window.arena.E.entrada = m; }, MOUSE ? 'mouse' : 'toque');
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
-const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: m === 's' ? m : +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE}); }
+const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: m === 's' ? m : +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE, lugar: process.env.LUGAR}); }
 await Promise.all(abas.map(async p => { for (let f; (f = fila.shift()); ) R['' + f.missao + f.nivel].push(...await p.evaluate(lote, f)); }));
 const med = (l, k) => (l.length ? l.map(x => x[k]).sort((a, b) => a - b)[l.length >> 1] : '-');
 if (ms === 's') {

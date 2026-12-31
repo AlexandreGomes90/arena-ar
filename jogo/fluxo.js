@@ -89,7 +89,7 @@ E.car = createCareer({
   exit: () => sair(),
   lugar: () => C.local,
   mod: E.mod,
-  despe: () => despe(),
+  despe: () => despe(true),
   enche: refill,
 });
 E.car.want = true;

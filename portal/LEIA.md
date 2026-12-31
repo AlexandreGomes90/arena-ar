@@ -8,6 +8,7 @@ O código do jogo é o mesmo de `jogo/`. Aqui fica só o que muda:
 - `textos.js`: todos os textos de tela, em inglês e português, com palavras para 12 anos. Para ver em cada língua fora do portal, abra com `?lang=pt` ou `?lang=en`.
 - `melhorias.js`: na sobrevivência, o cartão com as duas melhorias entre as ondas. As ondas, os pontos e o recorde ficam em `sobrevive.js`, na raiz; quem conduz é `carreira.js`.
 - `dificuldade.js`: números dos inimigos contra quem joga com mouse (`APERTO`) e no toque (`TOQUE`, só dano). No portal os inimigos recarregam abrigados e dão a volta: mudou o comportamento, meça os dois.
+- `fp.js` e `soldado.js`: mãos, arma e corpo dos inimigos do portal, no lugar dos de `fp/`.
 - `imagem.js`: cor por local (`CORES`), brilho no neon e no clarão do tiro, e bordas mais lisas no computador. As bordas e depois o brilho saem sozinhos em aparelho lento; a cor fica, porque quase não custa.
 - `aparencia.js`: inimigos para 12 anos. Para trocar o modelo dos inimigos, mude `CORPO` em `aparencia.js`.
 - `mouse.js`: mouse preso na tela, teclado pelo lugar da tecla, pausa no Esc e as teclas da primeira partida. Quem manda é o último usado, mouse ou toque (`E.entrada`).

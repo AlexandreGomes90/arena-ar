@@ -18,10 +18,10 @@ Lista de 12 técnicas de um vídeo (28/12/2026), conferidas no código do Arena 
 | Color grading | Clima da imagem | Só no portal | `CORES`, em `portal/imagem.js`: a cor sai pronta do desenho de cada peça, sem passo na tela inteira. Sombra e luz puxam para tons diferentes, e o preto continua preto |
 | Bloom | Neon e clarão que brilham | Só no portal | `brilho`, em `portal/imagem.js`: desenha pequeno só o que emite luz (camada `BRILHA`), com paredes e corpos em preto na frente, borra e soma. Na garagem e no galpão, só roda no instante do tiro |
 | Antisserrilhado | Borda lisa | Só no portal | Além do que já vinha ligado, em tela comum de computador desenha 1,4 vez maior. Sai sozinho abaixo de 51 quadros por segundo |
-| Hand IK | Dedos fechados na arma | Já tem | `VIEW.*.L`, em `fp/fp.js`: pega medida por contato, arma por arma |
-| Inertialization | Um gesto derrete no outro | Já tem | `derrete()`, em `fp/fp.js`: guarda a diferença no corte e a apaga em menos de meio segundo |
-| Foot locking | Pé que não patina | Já tem | `prende()` e `perna()`, em `fp/soldado.js`; só a menos de 14 m |
-| Reação ao tiro | Corpo que sente o lugar atingido | Já tem | Molas em `g.flinch()` e `g.cai()`, em `fp/soldado.js` |
+| Hand IK | Dedos fechados na arma | Já tem | `VIEW.*.L`, em `portal/fp.js`: pega medida por contato, arma por arma |
+| Inertialization | Um gesto derrete no outro | Já tem | `derrete()`, em `portal/fp.js`: guarda a diferença no corte e a apaga em menos de meio segundo |
+| Foot locking | Pé que não patina | Já tem | `prende()` e `perna()`, em `portal/soldado.js`; só a menos de 14 m |
+| Reação ao tiro | Corpo que sente o lugar atingido | Já tem | Molas em `g.flinch()` e `g.cai()`, em `portal/soldado.js` |
 
 ## Regras
 - Nome de técnica no pedido não basta: diga onde, quanto pode custar e como conferir.

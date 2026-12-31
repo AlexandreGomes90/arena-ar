@@ -112,7 +112,7 @@ for (let i = 0; i < 28; i++) {
   const m = new T.Mesh(
     new T.PlaneGeometry(0.11, 0.11),
     new T.MeshBasicMaterial({
-      map: Object.values(furoT)[i % 3],
+      map: E.semCamera ? Object.values(furoT)[i % 3] : furoT.concreto,
       transparent: true,
       depthWrite: false,
       polygonOffset: true,
@@ -168,7 +168,9 @@ export function furo(p, q, real, lascas = 4) {
     ].sort((x, y) => Math.abs(x[0]) - Math.abs(y[0]))[0];
     n.set(d[1], d[2], d[3]);
   }
-  const feito = real ? 'concreto' : E.lugar.feito(p, n),
+  // No jogo com câmera, a marca é uma só
+  const um = real || !E.semCamera,
+    feito = um ? 'concreto' : E.lugar.feito(p, n),
     c = real ? null : E.lugar.light(p.x, p.z),
     k = real ? real.k : Math.min(1, ((c[0] + c[1] + c[2]) / 3) * 1.6 + 0.08);
   if (feito !== 'agua') {
@@ -182,8 +184,8 @@ export function furo(p, q, real, lascas = 4) {
     m.visible = true;
     m.t = 6;
   }
-  if (parts.length > 150) return feito; // sobra lugar para a faísca de quem foi atingido, que avisa o acerto
-  const [po, tam, quanto, la] = SOLTA[feito],
+  if (!um && parts.length > 150) return feito; // sobra lugar para a faísca de quem foi atingido, que avisa o acerto
+  const [po, tam, quanto, la] = um ? [SOLTA.concreto[0], 0.1, 3, SOLTA.concreto[3]] : SOLTA[feito],
     sai = (a, b, lado) =>
       n
         .clone()
@@ -196,7 +198,7 @@ export function furo(p, q, real, lascas = 4) {
       map: puff,
       g: 0.4,
       grow: 2.4,
-      op: real ? 0.45 : 0.6,
+      op: um ? 0.45 : 0.6,
     });
   // Metal: fagulhas que saltam e caem. Só a primeira marca do tiro, para a escopeta não encher a tela
   if (feito === 'metal')
