@@ -146,7 +146,7 @@ export function aquece() {
   if (E.semCamera && E.lugar) l.push({k: local + 'lugar', o: E.lugar.g});
   l.push({k: 'arma', o: fp.scene, arma: 1});
   for (const id in fp.W) if (fp.W[id].ok) l.push({k: 'arma' + id, o: fp.W[id].g, arma: 1});
-  if (liga.brilho && E.lugar) l.push({k: local + 'brilho', faz: liga.brilho.prepara});
+  if (liga.brilho && E.lugar && E.lugar.g.parent && E.lugar.g.visible) l.push({k: local + 'brilho', faz: liga.brilho.prepara});
   fila = l.filter(q => !feitas.has(q.k));
   aquece.total = fila.length;
   if (fila.length && !rodando) {

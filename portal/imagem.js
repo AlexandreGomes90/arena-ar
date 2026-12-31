@@ -5,7 +5,7 @@ import {E, bots, liga} from '../jogo/estado.js?v=24';
 import {R, scene, cam} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
 import {calmo} from '../cenario.js?v=24';
-import {BRILHA, TAPA} from '../jogo/base.js?v=24';
+import {BRILHA, TAPA, CORPO} from '../jogo/base.js?v=24';
 
 // ---- Cor: sombra e luz puxam para tons diferentes; o preto continua preto. [sombra r g b, luz r g b, contraste, saturação, ganho]
 export const CORES = {
@@ -55,7 +55,9 @@ liga.folga = m => {
 const alvo = () => new T.WebGLRenderTarget(4, 4, {depthBuffer: false, generateMipmaps: false}),
   fonte = new T.WebGLRenderTarget(4, 4, {generateMipmaps: false}),
   [a1, a2, b1, b2] = [alvo(), alvo(), alvo(), alvo()],
-  preto = new T.MeshBasicMaterial({color: 0, fog: false, toneMapped: false}),
+  // Um preto para as paredes e outro para os corpos: a biblioteca escolhe o programa pela primeira peça desenhada,
+  // e com um só ele mudava no meio da partida, conforme quem aparecia antes
+  [preto, pretoCorpo] = [0, 1].map(() => new T.MeshBasicMaterial({color: 0, fog: false, toneMapped: false})),
   plano = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
   quadro = new T.Mesh(new T.PlaneGeometry(2, 2)),
   passo = (frag, uniforms, o = {}) =>
@@ -128,8 +130,8 @@ export const brilho = {
       m1 = cam.layers.mask,
       m2 = fp.cam.layers.mask;
     fonte.setSize(w, h);
-    // Os inimigos também tapam o neon. As armas e a armadura chegam depois: confere de vez em quando
-    if (neon && (forca || brilho.usos % 40 === 0)) for (const b of bots) if (b.g) b.g.traverse(o => o.isMesh && o.layers.enable(TAPA));
+    // Os inimigos também tapam o neon. O corpo chega depois do jogo aberto: confere de vez em quando
+    if (neon && (forca || brilho.usos % 40 === 0)) for (const b of bots) if (b.g) b.g.traverse(o => o.isSkinnedMesh && o.layers.enable(CORPO));
     try {
       R.shadowMap.needsUpdate = false;
       R.setRenderTarget(fonte);
@@ -140,6 +142,9 @@ export const brilho = {
         scene.background = null;
         scene.overrideMaterial = preto;
         cam.layers.set(TAPA);
+        R.render(scene, cam);
+        scene.overrideMaterial = pretoCorpo;
+        cam.layers.set(CORPO);
         R.render(scene, cam);
         scene.overrideMaterial = null;
         cam.layers.set(BRILHA);
@@ -169,10 +174,10 @@ export const brilho = {
     const b = bots.find(b => b.g),
       volta = [];
     // Inclui o clarão da arma dele, que só aparece quando atira
-    if (b)
-      b.g.traverse(o => {
+    for (const g of [b && b.g, E.lugar && E.lugar.g].filter(Boolean))
+      g.traverse(o => {
         volta.push([o, o.visible, o.frustumCulled]);
-        o.visible = true;
+        if (b && g === b.g) o.visible = true;
         o.frustumCulled = false;
       });
     forca = true;

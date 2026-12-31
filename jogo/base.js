@@ -8,7 +8,8 @@ export const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
 export const eye = b => V(b.p.x, 1.5 * (b.hk || 1), b.p.z),
   chest = b => V(b.p.x, 1.1, b.p.z);
 export const rnd = k => V(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(k);
-// Camadas de desenho do brilho (portal/imagem.js): o que emite luz e o que pode tapar essa luz
+// Camadas de desenho do brilho (portal/imagem.js): o que emite luz, e as paredes e os corpos que podem tapar essa luz
 export const BRILHA = 1,
-  TAPA = 2;
+  TAPA = 2,
+  CORPO = 3;
 export const LINK = location.href.split('#')[0];
