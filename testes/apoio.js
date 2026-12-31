@@ -11,6 +11,7 @@ export async function prepara(ctx, erros, {semente = 1, guardado = {}, parado = 
     if (u.includes('@8thwall/engine-binary')) return r.fulfill({path: path.join(aqui, 'xr8-falso.js'), contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}});
     if (m) return r.fulfill({path: path.join(mod, m[1], m[2]), contentType: 'text/javascript', headers: {'access-control-allow-origin': '*'}});
     if (/fonts\.(googleapis|gstatic)\.com/.test(u)) return r.fulfill({body: '', contentType: 'text/css'});
+    if (u.startsWith('https://sdk.crazygames.com/')) return r.abort(); // só a versão do portal pede, e abre sem ele
     erros.push('pedido inesperado para fora: ' + u); return r.abort();
   });
   await ctx.addInitScript(([s, g, q]) => {
@@ -24,7 +25,7 @@ export async function prepara(ctx, erros, {semente = 1, guardado = {}, parado = 
 }
 export function vigia(pagina, erros) {
   pagina.on('pageerror', e => erros.push('erro: ' + (e.stack || e.message).slice(0, 400)));
-  pagina.on('console', m => { if (m.type() === 'error' && !/onnxruntime.*Unknown CPU vendor/.test(m.text())) erros.push('console: ' + m.text()); });
+  pagina.on('console', m => { if (m.type() === 'error' && !/sdk\.crazygames\.com/.test(m.location().url) && !/onnxruntime.*Unknown CPU vendor/.test(m.text())) erros.push('console: ' + m.text()); });
   pagina.on('response', r => { if (r.status() >= 400) erros.push(r.status() + ' ' + r.url()); });
 }
 export async function abre(pagina, url = '/') {

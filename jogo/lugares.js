@@ -3,12 +3,13 @@ import * as T from 'three';
 import {createPlaces} from '../cenario.js?v=24';
 import {$, V, rnd} from './base.js?v=24';
 import {E} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {R, scene, sun, L, B} from './cena.js?v=24';
-import {ac} from './som.js?v=24';
+import {ac, direto} from './som.js?v=24';
 import {part, puff} from './efeitos.js?v=24';
 
 // Locais de combate do modo sem câmera
-export const LUG = {galpao: 'Galpão', rua: 'Rua de néon', garagem: 'Garagem'},
+export const LUG = TX.locais,
   locais = createPlaces(R, 1);
 export function mostra(p) {
   for (const k in locais.vivos) locais.vivos[k].g.visible = false;
@@ -28,7 +29,7 @@ export function mostra(p) {
 locais.vivos = {};
 export async function vai(n) {
   if (E.lugar && E.lugar.nome === n) return;
-  $('espera').textContent = 'Carregando: ' + LUG[n];
+  $('espera').textContent = TX.carregando(LUG[n]);
   $('espera').hidden = false;
   try {
     E.lugar = await locais.get(n);
@@ -65,7 +66,7 @@ export function ambiente(on) {
   s.loop = true;
   g.gain.value = n === 'rua' ? 0.055 : 0.09;
   s.connect(g);
-  g.connect(ac.destination);
+  g.connect(direto());
   s.start();
   amb = {s};
   if (n === 'garagem') {
@@ -75,7 +76,7 @@ export function ambiente(on) {
     o.frequency.value = 100;
     q.gain.value = 0.0035;
     o.connect(q);
-    q.connect(ac.destination);
+    q.connect(direto());
     o.start();
     amb.o = o;
   }

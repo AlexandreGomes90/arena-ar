@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {$, V} from './base.js?v=24';
+import {TX} from './textos.js?v=24';
 
 export const HX = 5,
   HZ = 4.5,
@@ -10,7 +11,7 @@ export let R;
 try {
   R = new T.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
 } catch (e) {
-  $('ar').textContent = 'Este navegador não abriu o 3D';
+  $('ar').textContent = TX.sem3d;
   throw e;
 }
 R.setPixelRatio(Math.min(devicePixelRatio, 2));

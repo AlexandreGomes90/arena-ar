@@ -2,9 +2,9 @@
 import {TX} from './jogo/textos.js?v=24';
 
 export const NIVEIS = [
-  {n: 'Recruta', hit: 0.3, dano: 0.7, react: 1.7, hp: 0.9, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
-  {n: 'Soldado', hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
-  {n: 'Veterano', hit: 0.54, dano: 1.25, react: 0.7, hp: 1.1, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
+  {n: TX.niveis[0], hit: 0.3, dano: 0.7, react: 1.7, hp: 0.9, vel: 0.85, xp: 1, faixa: 0.36, itens: 20, aviso: 1.6, voo: 1.8, gran: 25},
+  {n: TX.niveis[1], hit: 0.42, dano: 1, react: 1.1, hp: 1, vel: 1, xp: 1.5, faixa: 0.28, itens: 25, aviso: 1.3, voo: 1.5, gran: 35},
+  {n: TX.niveis[2], hit: 0.54, dano: 1.25, react: 0.7, hp: 1.1, vel: 1.15, xp: 2.2, faixa: 0.22, itens: 30, aviso: 1, voo: 1.2, gran: 45},
 ];
 // aj: ajuste da missão em cada nível (Recruta, Soldado, Veterano), por cima dos números de NIVEIS. max: inimigos ao mesmo tempo.
 // Os valores saem de ferramentas/equilibrio: mudou aqui, meça de novo
@@ -12,8 +12,8 @@ export const MISSOES = [
   {
     id: 'c1m1',
     local: 'galpao',
-    n: 'Primeiro contato',
-    d: TX.missoes.c1m1,
+    n: TX.missoes.c1m1[0],
+    d: TX.missoes.c1m1[1],
     tipo: 'abates',
     meta: 8,
     max: 2,
@@ -23,8 +23,8 @@ export const MISSOES = [
   {
     id: 'c1m2',
     local: 'rua',
-    n: 'Cerco',
-    d: 'Resista por 90 segundos',
+    n: TX.missoes.c1m2[0],
+    d: TX.missoes.c1m2[1],
     tipo: 'tempo',
     meta: 90,
     max: 3,
@@ -34,8 +34,8 @@ export const MISSOES = [
   {
     id: 'c1m3',
     local: 'garagem',
-    n: 'Titã',
-    d: TX.missoes.c1m3,
+    n: TX.missoes.c1m3[0],
+    d: TX.missoes.c1m3[1],
     tipo: 'chefe',
     meta: 1,
     max: 2,
@@ -47,9 +47,9 @@ export const MISSOES = [
     id: 'c2m1',
     cap: 2,
     local: 'garagem',
-    n: 'Munição contada',
-    d: '10 inimigos, 60 balas',
-    h: ['O depósito foi tomado. Só sobrou o que você carrega.', 'O depósito é nosso. Agora eles é que estão sem munição.'],
+    n: TX.missoes.c2m1[0],
+    d: TX.missoes.c2m1[1],
+    h: TX.missoes.c2m1.slice(2),
     tipo: 'municao',
     meta: 10,
     balas: 60,
@@ -67,9 +67,9 @@ export const MISSOES = [
     id: 'c2m2',
     cap: 2,
     local: 'rua',
-    n: 'Proteja o ponto',
-    d: 'Defenda a antena por 2 minutos',
-    h: ['A antena chama o reforço. Se ela cair, ninguém vem.', 'O reforço ouviu o chamado. Eles sabem que você não está só.'],
+    n: TX.missoes.c2m2[0],
+    d: TX.missoes.c2m2[1],
+    h: TX.missoes.c2m2.slice(2),
     tipo: 'ponto',
     meta: 120,
     max: 3,
@@ -81,9 +81,9 @@ export const MISSOES = [
     id: 'c2m3',
     cap: 2,
     local: 'galpao',
-    n: 'Dupla de elite',
-    d: TX.missoes.c2m3,
-    h: ['Martelo ataca, Raio se protege. Depois, eles trocam.', 'A dupla caiu. O caminho até o comando está aberto.'],
+    n: TX.missoes.c2m3[0],
+    d: TX.missoes.c2m3[1],
+    h: TX.missoes.c2m3.slice(2),
     tipo: 'dupla',
     meta: 2,
     max: 2,
@@ -94,25 +94,14 @@ export const MISSOES = [
     aj: [{abrigo: 0.3, dano: 0.98}, {abrigo: 0.3, dano: 0.88}, {abrigo: 0.3, dano: 0.75}],
   },
 ];
-const CAPS = ['Capítulo 1', 'Capítulo 2'],
+const CAPS = [TX.capitulo(1), TX.capitulo(2)],
   capDe = m => m.cap || 1,
   JUNTOS = 20, // segundos entre a queda de um elite e a do outro, para a estrela
   SOBRA = 15; // balas que precisam sobrar, para a estrela
-const PATENTES = [
-  'Recruta',
-  'Soldado',
-  'Cabo',
-  'Sargento',
-  'Subtenente',
-  'Tenente',
-  'Capitão',
-  'Major',
-  'Coronel',
-  'General',
-];
+const PATENTES = TX.patentes;
 // Patente em que cada arma é liberada, na ordem do arsenal: pistola, SMG, rifle, escopeta, precisão, lança-granadas
 const LIBERA = [1, 2, 1, 3, 4, 5],
-  ARMAS = ['Pistola', 'SMG', 'Rifle', 'Escopeta', 'Precisão', 'Lança-granadas'];
+  ARMAS = TX.armas;
 // Esperteza dos inimigos, de 0 a 1: cresce com a patente do jogador e com o nível de combate. Quem começa enfrenta gente que erra;
 // de Tenente para cima, eles se cobrem, espiam por outro lado, cercam e saem da mira
 export const tatica = (patente, nivel) => Math.min(1, 0.1 + (patente - 1) * 0.065 + nivel * 0.16);
@@ -169,12 +158,13 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     sel: 0,
     // Na partida, o nível vem com o ajuste daquela missão
     get nivel() {
-      return c.nv || NIVEIS[S.nivel];
+      return (c.nv && c.aperta && c.aperta(c.nv, c.m.id, S.nivel)) || c.nv || NIVEIS[S.nivel];
     },
+    aperta: null, // portal: números dos inimigos contra quem joga com mouse (portal/dificuldade.js)
     nv: null,
     so: null, // única arma permitida na missão
     missoes: MISSOES,
-    nomes: {martelo: 'Martelo', raio: 'Raio'},
+    nomes: TX.tipos,
     get S() {
       return S;
     },
@@ -185,8 +175,8 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   let J = null;
   const estrelas = k =>
     '<span class="st" aria-label="' +
-    k +
-    ' de 3 estrelas">' +
+    TX.estrelas(k) +
+    '">' +
     [0, 1, 2].map(i => `<i class="${i < k ? 'on' : ''}">★</i>`).join('') +
     '</span>';
   c.menu = () => {
@@ -200,11 +190,11 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     if (c.sel < 0) c.sel = 0;
     const cap = capDe(MISSOES[c.sel]);
     $('car').innerHTML =
-      `<div class="pt"><b>${PATENTES[p - 1]}</b><span>${top ? S.xp + ' XP' : S.xp - a + ' de ' + (b - a) + ' XP'}</span></div><div class="bar"><i style="width:${top ? 100 : Math.round(((S.xp - a) / (b - a)) * 100)}%"></i></div><div class="niv">${NIVEIS.map((n, i) => `<button data-n="${i}" aria-pressed="${i === S.nivel}" ${nivelAberto(i) ? '' : 'disabled'}>${n.n}</button>`).join('')}</div><div class="niv caps">${CAPS.map((n, i) => `<button data-c="${i + 1}" aria-pressed="${i + 1 === cap}" ${capAberto(i + 1) ? '' : 'disabled'}>${capAberto(i + 1) ? n : n + ': conclua o ' + i}</button>`).join('')}</div>` +
+      `<div class="pt"><b>${PATENTES[p - 1]}</b><span>${top ? S.xp + ' XP' : TX.de(S.xp - a, b - a) + ' XP'}</span></div><div class="bar"><i style="width:${top ? 100 : Math.round(((S.xp - a) / (b - a)) * 100)}%"></i></div><div class="niv">${NIVEIS.map((n, i) => `<button data-n="${i}" aria-pressed="${i === S.nivel}" ${nivelAberto(i) ? '' : 'disabled'}>${n.n}</button>`).join('')}</div><div class="niv caps">${CAPS.map((n, i) => `<button data-c="${i + 1}" aria-pressed="${i + 1 === cap}" ${capAberto(i + 1) ? '' : 'disabled'}>${capAberto(i + 1) ? n : TX.fechado(n, i)}</button>`).join('')}</div>` +
       MISSOES.map((m, i) =>
         capDe(m) !== cap
           ? ''
-          : `<button class="mi" data-m="${i}" aria-pressed="${i === c.sel}" ${aberta(i) ? '' : 'disabled'}><b>${m.n}</b><span>${aberta(i) ? m.d : 'Conclua a anterior'}</span>${estrelas(est(m.id, S.nivel))}</button>`,
+          : `<button class="mi" data-m="${i}" aria-pressed="${i === c.sel}" ${aberta(i) ? '' : 'disabled'}><b>${m.n}</b><span>${aberta(i) ? m.d : TX.anterior}</span>${estrelas(est(m.id, S.nivel))}</button>`,
       ).join('');
   };
   $('car').addEventListener('click', e => {
@@ -305,9 +295,9 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
   c.down = () => {
     if (!J || c.fim) return;
     if (P.deaths >= 2) {
-      say('Você caiu', 1);
+      say(TX.caiu, 1);
       fim(false);
-    } else say('Última chance. A próxima queda encerra a missão', 2.6);
+    } else say(TX.ultima, 2.6);
   };
   // Entrada dos inimigos: poucos por vez, espaçados, e mais apertado conforme a missão avança. O ambiente limita quantos cabem.
   // Se o reforço do chefe não achar lugar em 8 segundos, desiste
@@ -320,9 +310,9 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     // Espera no máximo 60 s, como o Cerco: depois disso o tempo corre sem a antena, e ela ainda entra se aparecer lugar
     if (m.tipo === 'ponto' && !ponto.on && !ponto.poe()) {
       J.semLugar = (J.semLugar || 0) + dt;
-      if (J.semLugar % 6 < dt && J.semLugar < 60) say('Aponte para o chão livre perto de você', 2.4);
+      if (J.semLugar % 6 < dt && J.semLugar < 60) say(TX.aponteChao, 2.4);
       if (J.semLugar < 60) return;
-      if (J.semLugar - dt < 60) say('Sem lugar para a antena. Resista até o fim', 2.6);
+      if (J.semLugar - dt < 60) say(TX.semAntena, 2.6);
     }
     J.t += dt;
     if ((m.tipo === 'tempo' || m.tipo === 'ponto') && J.t >= m.meta) return fim(true);
@@ -331,7 +321,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     if (m.tipo === 'ponto') {
       barra(0, ponto.hp / ponto.max);
       if (ponto.on && ponto.hp <= 0) {
-        say('O ponto foi destruído', 1.6);
+        say(TX.pontoCaiu, 1.6);
         return fim(false);
       }
     }
@@ -357,7 +347,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
         b.esc = 3.5; // recua e se protege enquanto o reforço chega
         b.gt = 0;
         J.ref = 2;
-        say('Reforços chegando', 1.8);
+        say(TX.reforcos, 1.8);
       }
       if (J.ref > 0 && J.wait < -8) J.ref = 0;
       if (J.ref > 0 && J.wait <= 0 && vivos < Math.max(1, limite()) && spawn(m.fila[J.n++ % m.fila.length])) {
@@ -380,7 +370,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
         J.saiu = 0;
         J.wait = 12;
         J.caixa = 1.2;
-        say('Pausa. Pegue a caixa de munição', 2.2);
+        say(TX.pausaCaixa, 2.2);
         return;
       }
       if (J.caixa > 0 && (J.caixa -= dt) <= 0 && !municao.caixa()) J.caixa = 0.5;
@@ -408,12 +398,12 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     if (!J.ultima) {
       if (municao.caixa()) {
         J.ultima = 1;
-        say('Sem balas. Última caixa: aponte para pegar', 2.4);
+        say(TX.ultimaCaixa, 2.4);
       }
       return true;
     }
     if (J.seca < 3) return true;
-    say('Acabou a munição', 1.6);
+    say(TX.semMunicao, 1.6);
     fim(false);
     return false;
   }
@@ -442,7 +432,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       J.onda = -1;
       J.wait = 1.5;
       J.troca = 8;
-      say('A dupla voltou', 1.6);
+      say(TX.duplaVoltou, 1.6);
     }
     if (J.onda === undefined && vivos.length === 2 && (par[0].vida < 0.45 || par[1].vida < 0.45)) {
       campo.forEach(e => {
@@ -452,10 +442,10 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       J.onda = m.onda;
       J.ref = 0;
       J.wait = 1.5;
-      say('Eles recuaram. Segure o reforço', 2);
+      say(TX.recuaram, 2);
       return;
     }
-    if (J.furia > 0 && (J.furia -= dt) <= 0) say(c.nomes[vivos[0].t] + ' ficou só e não para de atacar', 2);
+    if (J.furia > 0 && (J.furia -= dt) <= 0) say(TX.ficouSo(c.nomes[vivos[0].t]), 2);
     J.troca = (J.troca ?? 7) - dt;
     const at = par[J.vez];
     // Troca por tempo ou porque quem ataca já apanhou bastante
@@ -464,7 +454,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       J.troca = c.nivel.troca || 7;
       J.marca = par[J.vez].vida;
       J.ref = 1;
-      say(c.nomes[par[J.vez].t] + ' ataca', 1.1);
+      say(TX.ataca(c.nomes[par[J.vez].t]), 1.1);
       tone(240, 360, 0.25, 'square', 0.06);
     }
     const agora = par[J.vez];
@@ -508,7 +498,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     e.hidden = !n;
     e.classList.toggle('ponto', m.tipo === 'ponto');
     if (e.children.length !== n || m.tipo !== J.barra) {
-      const nomes = m.tipo === 'dupla' ? m.par.map(t => c.nomes[t]) : m.tipo === 'ponto' ? ['Ponto'] : [''];
+      const nomes = m.tipo === 'dupla' ? m.par.map(t => c.nomes[t]) : m.tipo === 'ponto' ? [TX.ponto] : [''];
       e.innerHTML = nomes.slice(0, n).map(t => `<div>${t ? `<span>${t}</span>` : ''}<i><b></b></i></div>`).join('');
     }
     J.barra = m.tipo;
@@ -524,15 +514,15 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       const s = Math.max(0, Math.ceil(m.meta - J.t));
       return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`;
     }
-    return m.tipo === 'chefe' ? 'Titã' : m.tipo === 'dupla' ? `${J.par ? J.par.filter(e => e.morto).length : 0} de 2` : `${J.k} de ${m.meta}`;
+    return m.tipo === 'chefe' ? TX.tipos.chefe : m.tipo === 'dupla' ? TX.de(J.par ? J.par.filter(e => e.morto).length : 0, 2) : TX.de(J.k, m.meta);
   };
   // Critério de cada estrela: [cumpriu, texto]
   const CRIT = {
-    pontaria: pr => [pr >= 0.4, `Acertar 40% dos tiros: você fez ${Math.round(pr * 100)}%`],
-    queda: () => [P.deaths === 0, 'Não cair nenhuma vez'],
-    balas: () => [municao.resta() >= SOBRA, `Terminar com ${SOBRA} balas ou mais: sobraram ${municao.resta()}`],
-    ponto: () => [ponto.hp >= ponto.max / 2, `Manter metade da vida do ponto: ficou com ${Math.round((ponto.hp / ponto.max) * 100)}%`],
-    juntos: () => [J.entre < JUNTOS, `${TX.juntos} com menos de ${JUNTOS} segundos entre eles` + (J.entre === undefined ? '' : `: você levou ${Math.round(J.entre)}`)],
+    pontaria: pr => [pr >= 0.4, TX.crit.pontaria(Math.round(pr * 100))],
+    queda: () => [P.deaths === 0, TX.crit.queda],
+    balas: () => [municao.resta() >= SOBRA, TX.crit.balas(SOBRA, municao.resta())],
+    ponto: () => [ponto.hp >= ponto.max / 2, TX.crit.ponto(Math.round((ponto.hp / ponto.max) * 100))],
+    juntos: () => [J.entre < JUNTOS, TX.crit.juntos(JUNTOS, J.entre === undefined ? null : Math.round(J.entre))],
   };
   function fim(ok) {
     c.fim = true;
@@ -574,7 +564,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       () => {
         if (!c.on || !c.fim) return;
         $('fim').innerHTML =
-          `<div><h2>${ok ? 'Missão cumprida' : 'Missão perdida'}</h2>${estrelas(e)}${ok && m.h ? `<p class="hist">${m.h[1]}</p>` : ''}<ul><li class="${ok ? 'on' : ''}">Concluir a missão</li>${crit.map(q => `<li class="${ok && q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p><b>+${g} XP</b>${dep > antes ? `. Nova patente: ${PATENTES[dep - 1]}` : ''}${arma.length ? '. Arma liberada: ' + arma.join(' e ') : ''}${sobe ? '. Nível ' + NIVEIS[S.nivel + 1].n + ' liberado' : ''}</p><div class="ln">${prox ? `<button data-f="p" class="main">${ultima ? 'Capítulo 2' : 'Próxima missão'}</button>` : ''}${sobe ? `<button data-f="s" class="${prox ? '' : 'main'}">Jogar no ${NIVEIS[S.nivel + 1].n}</button>` : ''}<button data-f="r" class="${prox || sobe ? '' : 'main'}">Repetir</button><button data-f="i">Início</button></div></div>`;
+          `<div><h2>${ok ? TX.fim.sim : TX.fim.nao}</h2>${estrelas(e)}${ok && m.h ? `<p class="hist">${m.h[1]}</p>` : ''}<ul><li class="${ok ? 'on' : ''}">${TX.fim.concluir}</li>${crit.map(q => `<li class="${ok && q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p><b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}${sobe ? TX.fim.nivel(NIVEIS[S.nivel + 1].n) : ''}</p><div class="ln">${prox ? `<button data-f="p" class="main">${ultima ? CAPS[1] : TX.fim.proxima}</button>` : ''}${sobe ? `<button data-f="s" class="${prox ? '' : 'main'}">${TX.fim.jogar(NIVEIS[S.nivel + 1].n)}</button>` : ''}<button data-f="r" class="${prox || sobe ? '' : 'main'}">${TX.fim.repetir}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
         $('fim').hidden = false;
         tone(ok ? 420 : 300, ok ? 880 : 140, 0.5, 'triangle', 0.14);
       },

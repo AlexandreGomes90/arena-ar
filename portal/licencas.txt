@@ -1,11 +1,13 @@
-# Créditos e licenças
+# Credits and licenses
 
-Obrigado a quem fez e liberou o que este jogo usa. A lista completa, arquivo por arquivo, fica no repositório do jogo, em fp/CREDITOS.md.
+Visor Down, by Onça Rajada Games.
 
-- Personagens e braços: Microsoft Rocketbox, licença MIT, adaptados.
-- Modelos das armas: Mateusz Sadek (Poly Haven), LonesomeDucky, Rajil Jose Macatangay e Quaternius, CC0 1.0.
-- Texturas dos locais: ambientCG, CC0 1.0.
-- Sons: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, zer0_sol, SpringySpringo, rubberduck, Fantozzi, HaelDB e Kenney, CC0 1.0.
-- Armaduras, lança-granadas, locais, luz e efeitos: feitos para este jogo.
-- Motor 3D: three.js, licença MIT.
-- Letras: Barlow, SIL Open Font License 1.1.
+Thank you to everyone who made and released what this game uses.
+
+- Characters and arms: Microsoft Rocketbox, MIT license, adapted.
+- Weapon models: Mateusz Sadek (Poly Haven), LonesomeDucky, Rajil Jose Macatangay and Quaternius, CC0 1.0.
+- Textures: ambientCG, CC0 1.0.
+- Sounds: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney, zer0_sol, SpringySpringo, rubberduck, Fantozzi, HaelDB and Kenney, CC0 1.0.
+- Armor, grenade launcher, places, lighting and effects: made for this game.
+- 3D engine: three.js, MIT license.
+- Typeface: Barlow, SIL Open Font License 1.1.

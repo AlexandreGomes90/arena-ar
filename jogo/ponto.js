@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {V, clamp} from './base.js?v=24';
 import {E, P, xr, liga} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {scene, B, L} from './cena.js?v=24';
 import {tone, toca, panTo} from './som.js?v=24';
 import {clear} from './colisao.js?v=24';
@@ -103,7 +104,7 @@ export function ferePonto(d) {
     k = f < 0.25 ? 2 : f < 0.5 ? 1 : 0;
   if (k > ponto.avisou) {
     ponto.avisou = k;
-    say(k > 1 ? 'O ponto está quase destruído' : 'O ponto está pela metade', 1.8);
+    say(k > 1 ? TX.pontoQuase : TX.pontoMetade, 1.8);
     tone(520, 260, 0.35, 'square', 0.08, panTo(ponto.p));
   }
 }

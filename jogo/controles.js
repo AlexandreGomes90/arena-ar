@@ -1,6 +1,7 @@
 // Toque, rodas, direcional e teclado
 import {$, clamp} from './base.js?v=24';
 import {E, P} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {C, G, ARM, kinds, armas, mags} from './ajustes.js?v=24';
 import {tone} from './som.js?v=24';
 import {icon, wheel, say, paused, menus} from './interface.js?v=24';
@@ -66,14 +67,14 @@ const tch = {},
 export function hold(k) {
   if (P.dead) return;
   if (!inf() && P.stock[k] < 1) {
-    say('Acabou nesta vida');
+    say(TX.acabou);
     return;
   }
   E.nade = k;
   E.aim = null;
   E.extra = 0;
   tone(420, 640, 0.09, 'sine', 0.09);
-  say(k === 'mi' ? 'Segure a tela para posicionar e solte' : 'Segure a tela para mirar e solte', 1.8);
+  say(k === 'mi' ? TX.segureMina : TX.segureGranada, 1.8);
 }
 drag(
   $('view'),

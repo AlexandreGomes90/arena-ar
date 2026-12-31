@@ -34,7 +34,7 @@ const r = await build({
   format: 'esm',
   target: 'es2022',
   charset: 'utf8',
-  legalComments: 'none', // as licenças vão em licencas.txt
+  legalComments: 'none', // as licenças vão em licenses.txt
   metafile: true,
   plugins: [troca],
   logLevel: 'warning',
@@ -65,13 +65,23 @@ const index = le('index.html'),
     .split('\n')
     .filter(l => !/id="(cal|tplaca)"/.test(l))
     .join('\n')
+    .replace('id="life" role="img" aria-label="Vida"', 'id="life" role="img" data-l="vida"')
+    .replace('aria-label="Radar"', 'data-l="radar"')
+    .replace('aria-label="Ajustar"', 'data-l="pausar"')
+    .replace('aria-label="Mirar"', 'data-l="mirar"')
+    .replace('aria-label="Lançar granada. Segure para trocar"', 'data-l="granada"')
     .replace('<div id="stick">', '<div id="teclas" hidden></div>\n  <div id="stick">'),
-  virar = corta('<div id="turn"', '<section id="panel"');
+  virar = corta('<div id="turn"', '<section id="panel"').replace(/<h2>.*?<\/h2><p>.*?<\/p>/, '<h2 data-t="vire"></h2><p data-t="vire2"></p>');
 // Código novo, endereço novo: ninguém fica com o arquivo antigo guardado
 const codigo = createHash('sha256').update(readFileSync(path.join(sai, 'jogo.js'))).digest('hex').slice(0, 8);
+// A página nasce em inglês, com os textos de portal/textos.js: o que aparece antes de o jogo carregar já vem certo
+const {TEXTOS} = await import('../../portal/textos.js'),
+  texto = k => TEXTOS.en.pagina[k] ?? (() => { throw Error('Sem texto: ' + k); })();
 writeFileSync(
   path.join(sai, 'index.html'),
-  le('portal/pagina.html').replace('{{estilos}}', () => estilos).replace('{{partida}}', () => partida).replace('{{virar}}', () => virar).replace('{{codigo}}', codigo),
+  le('portal/pagina.html').replace('{{estilos}}', () => estilos).replace('{{partida}}', () => partida).replace('{{virar}}', () => virar).replace('{{codigo}}', codigo)
+    .replace(/(data-t="(\w+)"[^>]*>)</g, (t, a, k) => a + texto(k) + '<')
+    .replace(/data-l="(\w+)"/g, (t, k) => `${t} aria-label="${texto(k)}"`),
 );
 
 // 3. Arquivos que o jogo baixa
@@ -93,7 +103,7 @@ for (const [p, n, q] of [['barlow', 'barlow', [400, 600]], ['barlow-semi-condens
 // 4. Licenças que exigem aviso junto do jogo
 const rocketbox = le('fp/CREDITOS.md').match(/Copyright \(c\) 2020 Microsoft[\s\S]*?SOFTWARE\.\n/)[0];
 writeFileSync(
-  path.join(sai, 'licencas.txt'),
+  path.join(sai, 'licenses.txt'),
   [
     le('portal/licencas.txt'),
     '\n## Microsoft Rocketbox: MIT License\n',

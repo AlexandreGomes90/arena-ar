@@ -64,7 +64,7 @@ export function hurtMe(d, de) {
     P.deaths++;
     stow();
     menus();
-    say('Você caiu. Voltando em instantes', 2.3);
+    say(TX.voltando, 2.3);
     if (E.car.on) E.car.down();
     else liga.queda();
   }

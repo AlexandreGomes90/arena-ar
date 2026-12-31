@@ -54,6 +54,7 @@ const abas = [];
 for (let i = 0; i < ABAS; i++) {
   const x = await nav.newContext({baseURL: 'http://127.0.0.1:8765', viewport: {width: 320, height: 160}}); await prepara(x, erros, {guardado: {'arena-carreira': LIBERADO}, parado: true});
   const p = await x.newPage(); p.on('pageerror', e => erros.push(e.message)); await abre(p, process.env.PAGINA || '/'); await p.waitForFunction(() => window.arena.ai.every(b => b.g.weapon === window.arena.TIPO[b.tipo].arma));
+  await p.evaluate(m => { if (window.arena.E.semCamera) window.arena.E.entrada = m; }, MOUSE ? 'mouse' : 'toque');
   if (ajuste) await p.evaluate(fs.readFileSync(ajuste, 'utf8')); abas.push(p);
 }
 const fila = [], R = {}, L = 10; for (const m of ms.split(',')) for (const n of ns.split(',')) { R[m + n] = []; for (let i = 0; i < N; i += L) fila.push({missao: +m, nivel: +n, de: INICIO + i, ate: INICIO + Math.min(+N, i + L), erro: ERRO, giro: GIRO, reage: REAGE}); }

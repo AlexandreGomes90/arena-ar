@@ -1,6 +1,7 @@
 // Números do jogo: armas, granadas, inimigos e valores do painel
 import {P, E} from './estado.js?v=24';
 import {VISUAL} from './aparencia.js?v=24';
+import {TX} from './textos.js?v=24';
 
 export const DEF = {
   exDano: 60,
@@ -68,19 +69,19 @@ try {
 } catch (e) {}
 export const G = [
   // id, nome, por vida, cor, ícone
-  ['ex', 'Explosiva', 2, 0xff5a3c, '<path d="M13 7h6v4h-6zM19 7l6 3-1 3"/><circle cx="16" cy="19" r="8"/>'],
-  ['fu', 'Fumaça', 1, 0xb9d3d0, '<path d="M8 23a5 5 0 0 1 0-10 7 7 0 0 1 13-2 6 6 0 0 1 3 12z"/>'],
+  ['ex', TX.granadas.ex, 2, 0xff5a3c, '<path d="M13 7h6v4h-6zM19 7l6 3-1 3"/><circle cx="16" cy="19" r="8"/>'],
+  ['fu', TX.granadas.fu, 1, 0xb9d3d0, '<path d="M8 23a5 5 0 0 1 0-10 7 7 0 0 1 13-2 6 6 0 0 1 3 12z"/>'],
   [
     'fl',
-    'Flash',
+    TX.granadas.fl,
     1,
     0xffffff,
     '<circle cx="16" cy="16" r="5"/><path d="M16 4v4M16 24v4M4 16h4M24 16h4M8 8l3 3M21 21l3 3M24 8l-3 3M11 21l-3 3"/>',
   ],
-  ['mi', 'Mina', 1, 0xffc23d, '<path d="M5 23h22l-4-8H9zM16 15V9"/><circle cx="16" cy="7" r="2"/>'],
+  ['mi', TX.granadas.mi, 1, 0xffc23d, '<path d="M5 23h22l-4-8H9zM16 15V9"/><circle cx="16" cy="7" r="2"/>'],
   [
     'de',
-    'Decoy',
+    TX.granadas.de,
     1,
     0x57e0c8,
     '<circle cx="16" cy="9" r="4"/><path d="M8 27c0-8 3-11 8-11s8 3 8 11" stroke-dasharray="3 3"/>',
@@ -88,12 +89,12 @@ export const G = [
 ];
 // Armas: modelo, dano, intervalo, pente, recarga, abertura, projéteis, automática
 export const ARM = [
-  {id: 'Pistol_2', n: 'Pistola', d: 22, c: 0.2, m: 15, r: 1.2, s: 0.008, p: 1, vs: 0.2, x: -0.1},
-  {id: 'SMG_2', n: 'SMG', d: 11, c: 0.08, m: 32, r: 1.6, s: 0.03, p: 1, a: 1, vs: 0.17, x: -0.1},
-  {id: 'AR_3', n: 'Rifle', d: 20, c: 0.12, m: 25, r: 1.8, s: 0.014, p: 1, a: 1, vs: 0.2, x: -0.1},
-  {id: 'AR_1', n: 'Escopeta', d: 11, c: 0.85, m: 6, r: 2.2, s: 0.075, p: 8, vs: 0.18, x: -0.1},
-  {id: 'Sniper_1', n: 'Precisão', d: 85, c: 1.3, m: 5, r: 2.4, s: 0, p: 1, vs: 0.17, x: -0.1},
-  {id: 'Grenade_1', n: 'Lança-granadas', d: 0, c: 1, m: 3, r: 2.6, s: 0, p: 1, gl: 1, vs: 0.18, x: 0},
+  {id: 'Pistol_2', n: TX.armas[0], d: 22, c: 0.2, m: 15, r: 1.2, s: 0.008, p: 1, vs: 0.2, x: -0.1},
+  {id: 'SMG_2', n: TX.armas[1], d: 11, c: 0.08, m: 32, r: 1.6, s: 0.03, p: 1, a: 1, vs: 0.17, x: -0.1},
+  {id: 'AR_3', n: TX.armas[2], d: 20, c: 0.12, m: 25, r: 1.8, s: 0.014, p: 1, a: 1, vs: 0.2, x: -0.1},
+  {id: 'AR_1', n: TX.armas[3], d: 11, c: 0.85, m: 6, r: 2.2, s: 0.075, p: 8, vs: 0.18, x: -0.1},
+  {id: 'Sniper_1', n: TX.armas[4], d: 85, c: 1.3, m: 5, r: 2.4, s: 0, p: 1, vs: 0.17, x: -0.1},
+  {id: 'Grenade_1', n: TX.armas[5], d: 0, c: 1, m: 3, r: 2.6, s: 0, p: 1, gl: 1, vs: 0.18, x: 0},
 ];
 // Quanto vale o tiro em cada parte do corpo dos inimigos. Cabeça: um tiro de rifle ou pistola, dois de SMG
 export const PARTE = {cabeca: 4.5, tronco: 1.35, braco: 0.75, perna: 0.75};
@@ -117,7 +118,7 @@ refill();
 // Tipos de inimigo: cada um pede uma resposta diferente do jogador
 export const TIPO = {
   assalto: {
-    n: 'Lince',
+    n: TX.tipos.assalto,
     hp: 75,
     v: 1.15,
     zona: [0.2, 0.8],
@@ -127,7 +128,7 @@ export const TIPO = {
     pausa: [1.3, 2.2],
   },
   invasor: {
-    n: 'Areia',
+    n: TX.tipos.invasor,
     hp: 55,
     v: 2,
     zona: [0, 0.45],
@@ -137,7 +138,7 @@ export const TIPO = {
     pausa: [1, 1.7],
   },
   atirador: {
-    n: 'Corvo',
+    n: TX.tipos.atirador,
     hp: 60,
     v: 0.9,
     zona: [0.55, 1],
@@ -148,7 +149,7 @@ export const TIPO = {
   },
   // Não atira com arma: avisa, arremessa e dá tempo de responder
   granadeiro: {
-    n: 'Brasa',
+    n: TX.tipos.granadeiro,
     hp: 65,
     v: 1,
     zona: [0.6, 1],
@@ -158,7 +159,7 @@ export const TIPO = {
     pausa: [2.6, 3.8],
   },
   chefe: {
-    n: 'Titã',
+    n: TX.tipos.chefe,
     hp: 480,
     v: 0.95,
     zona: [0.15, 0.6],
@@ -171,7 +172,7 @@ export const TIPO = {
   },
   // Dupla de elite: usam o corpo e a arma do tipo em base, com armadura própria. Um ataca enquanto o outro se protege
   martelo: {
-    n: 'Martelo',
+    n: TX.tipos.martelo,
     base: 'assalto',
     hp: 600,
     v: 1.05,
@@ -183,7 +184,7 @@ export const TIPO = {
     forte: 1,
   },
   raio: {
-    n: 'Raio',
+    n: TX.tipos.raio,
     base: 'invasor',
     hp: 520,
     v: 1.7,

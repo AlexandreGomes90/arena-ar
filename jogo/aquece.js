@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {$, V} from './base.js?v=24';
 import {E, P, xr, bots, fx} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {C, G} from './ajustes.js?v=24';
 import {R, scene, cam, sun, room} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
@@ -170,8 +171,8 @@ export async function pronto() {
   if (!fila.length) return;
   const e = $('espera');
   e.hidden = false;
-  const t = setInterval(() => (e.textContent = `Preparando ${Math.round((1 - fila.length / aquece.total) * 100)}%`), 100);
-  e.textContent = 'Preparando 0%';
+  const t = setInterval(() => (e.textContent = TX.preparando(Math.round((1 - fila.length / aquece.total) * 100))), 100);
+  e.textContent = TX.preparando(0);
   await new Promise(f => espera.push(f));
   clearInterval(t);
   e.hidden = true;

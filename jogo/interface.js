@@ -1,6 +1,7 @@
 // Peças da tela usadas por todos: avisos, rodas e pausa
 import {$} from './base.js?v=24';
 import {E} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {G} from './ajustes.js?v=24';
 
 export const icon = k =>
@@ -27,7 +28,7 @@ export function wheel(el, items) {
         );
       })
       .join('') +
-    `<circle class="c" cx="138" cy="138" r="44"/><text class="c" x="138" y="143">Fechar</text></svg>`;
+    `<circle class="c" cx="138" cy="138" r="44"/><text class="c" x="138" y="143">${TX.fechar}</text></svg>`;
 }
 export const say = (t, s = 1.4) => {
   $('msg').textContent = t;

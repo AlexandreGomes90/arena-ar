@@ -3,6 +3,7 @@
 import {$, clamp} from '../jogo/base.js?v=24';
 import {E, P} from '../jogo/estado.js?v=24';
 import {armas, kinds} from '../jogo/ajustes.js?v=24';
+import {TX} from './textos.js?v=24';
 import {icon, say, paused, menus} from '../jogo/interface.js?v=24';
 import {pick, reload, shoot} from '../jogo/armas.js?v=24';
 import {inf, use} from '../jogo/granadas.js?v=24';
@@ -271,7 +272,7 @@ addEventListener('keydown', e => {
   } else if (/^Digit[1-6]$/.test(c)) pick(c[5] - 1);
   else if (c === 'KeyG') {
     // Segurar mostra onde cai; soltar lança
-    if (!inf() && P.stock[E.gk] < 1) return say('Acabou nesta vida');
+    if (!inf() && P.stock[E.gk] < 1) return say(TX.acabou);
     E.extra = 0;
     E.aim = E.gk;
     usou('granada');
@@ -299,17 +300,17 @@ const T = (...t) => t.map(k => `<kbd>${k}</kbd>`).join(''),
     `<svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="2" width="18" height="26" rx="9"/><path d="M12 2v10M3 12h18"/>${l}</svg>`,
   cheio = 'fill="#ffc23d" stroke="none"';
 export const TECLAS = [
-  ['olhar', bicho(''), 'Olhar'],
-  ['atirar', bicho(`<path d="M11 3.2A8 8 0 0 0 4 11h7z" ${cheio}/>`), 'Atirar'],
-  ['mirar', bicho(`<path d="M13 3.2A8 8 0 0 1 20 11h-7z" ${cheio}/>`), 'Mirar de perto'],
-  ['andar', '<span class="wasd">' + T('W') + '<br>' + T('A', 'S', 'D') + '</span>', 'Andar'],
-  ['recarregar', T('R'), 'Recarregar'],
-  ['arma', bicho(`<rect x="10" y="5" width="4" height="8" rx="2" ${cheio}/>`), 'Trocar de arma'],
-  ['granada', T('G'), 'Granada: segure e solte'],
-  ['tipo', T('T'), 'Trocar de granada'],
-  ['pausa', T('Esc'), 'Pausar'],
+  ['olhar', bicho('')],
+  ['atirar', bicho(`<path d="M11 3.2A8 8 0 0 0 4 11h7z" ${cheio}/>`)],
+  ['mirar', bicho(`<path d="M13 3.2A8 8 0 0 1 20 11h-7z" ${cheio}/>`)],
+  ['andar', '<span class="wasd">' + T('W') + '<br>' + T('A', 'S', 'D') + '</span>'],
+  ['recarregar', T('R')],
+  ['arma', bicho(`<rect x="10" y="5" width="4" height="8" rx="2" ${cheio}/>`)],
+  ['granada', T('G')],
+  ['tipo', T('T')],
+  ['pausa', T('Esc')],
 ];
-export const listaTeclas = () => TECLAS.map(([k, d, t]) => `<div data-t="${k}"><i>${d}</i>${t}</div>`).join('');
+export const listaTeclas = () => TECLAS.map(([k, d]) => `<div data-k="${k}"><i>${d}</i>${TX.teclas[k]}</div>`).join('');
 const aula = {on: false, falta: null, olhou: 0};
 export function ensina() {
   if (E.entrada !== 'mouse' || guarda('visor-teclas')) return;
@@ -323,7 +324,7 @@ function usou(k, n = 0) {
   if (!aula.on) return;
   if (k === 'olhar' && (aula.olhou += n) < 400) return;
   if (!aula.falta.delete(k)) return;
-  const e = $('teclas').querySelector(`[data-t=${k}]`);
+  const e = $('teclas').querySelector(`[data-k=${k}]`);
   if (e) e.classList.add('ok');
   // Sabendo o básico, o quadro sai da frente. As teclas continuam na pausa
   if (['olhar', 'atirar', 'andar', 'recarregar'].every(q => !aula.falta.has(q))) fecha();

@@ -46,7 +46,7 @@ export function step(dt) {
       P.hp = 100;
       if (E.duel) {
         P.safe = 2;
-        say('Protegido por 2 segundos. Procure abrigo', 2);
+        say(TX.protegido, 2);
       }
       if (paiol.n === null) ARM.forEach((a, i) => (mags[i] = a.m));
       home();
@@ -143,7 +143,7 @@ export function hud(dt) {
   );
   {
     const t = P.rel ? '...' : String(mags[E.cur]),
-      u = P.rel ? 'recarga' : paiol.n === null ? 'de ' + ARM[E.cur].m : '+ ' + paiol.n;
+      u = P.rel ? TX.recarregando : paiol.n === null ? TX.pente(ARM[E.cur].m) : '+ ' + paiol.n;
     if (last.am !== t + u) {
       last.am = t + u;
       $('ammo').firstChild.data = t;

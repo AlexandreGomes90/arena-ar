@@ -2,6 +2,10 @@ import numpy as np, struct, json, sys, subprocess, math, os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 A='/home/claude/ext/tex/o/sources/materials/ambientcg/'; OUT='/home/claude/web/locais/'; os.makedirs(OUT,exist_ok=True)
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+# Placas em inglês, para a versão do portal: python3 scenes.py placas-en grava sinais-en.png e neon-en.jpg, com as peças nos mesmos lugares
+EN={'SETOR 04':'SECTOR 04','SAÍDA':'EXIT','CARGA PESADA':'HEAVY LOAD','PARE':'STOP','KARAOKÊ':'KARAOKE','LÁMEN 24H':'RAMEN 24H','CLUBE 9':'CLUB 9','FARMÁCIA':'PHARMACY','JOGOS':'GAMES','ABERTO':'OPEN','NOVA LUZ':'NEW ERA'}
+LING=''
+def tt(t): return EN.get(t,t) if LING else t
 def font(n,cond=False):
     return ImageFont.truetype(FB.replace('Sans-','SansCondensed-') if cond else FB,n)
 # material: pasta, metros por repetição (largura, altura), rugosidade, metal, multiplicador de cor, força do relevo
@@ -67,10 +71,10 @@ def atlas_dec():
         g.rectangle((0,0,w,h),fill=(214,160,24,255))
         for i in range(-h,w,64): g.polygon([(i,h),(i+32,h),(i+32+h,0),(i+h,0)],fill=(22,22,22,255))
     put('faixa',0,0,1024,64,haz);put('linha',0,72,512,40,lambda g,w,h:g.rectangle((0,0,w,h),fill=(225,222,210,255)));put('linhaa',520,72,504,40,lambda g,w,h:g.rectangle((0,0,w,h),fill=(222,170,40,255)))
-    def tx(t,sz,c): return lambda g,w,h:g.text((w/2,h/2),t,font=font(sz,True),fill=c,anchor='mm')
+    def tx(t,sz,c): return lambda g,w,h:g.text((w/2,h/2),tt(t),font=font(sz if len(tt(t))<9 else min(sz,104),True),fill=c,anchor='mm')
     W=(228,226,216,255)
     for i,(k,t) in enumerate([('A1','A1'),('B2','B2'),('C3','C3'),('n7','07')]): put(k,i*200,120,192,160,tx(t,130,W))
-    put('setor',0,290,640,140,tx('SETOR 04',118,W));put('saida',648,290,376,140,lambda g,w,h:(g.rounded_rectangle((0,0,w-1,h-1),14,fill=(12,120,70,255)),g.text((w/2,h/2),'SAÍDA',font=font(84,True),fill=(235,255,240,255),anchor='mm')))
+    put('setor',0,290,640,140,tx('SETOR 04',118,W));put('saida',648,290,376,140,lambda g,w,h:(g.rounded_rectangle((0,0,w-1,h-1),14,fill=(12,120,70,255)),g.text((w/2,h/2),tt('SAÍDA'),font=font(84,True),fill=(235,255,240,255),anchor='mm')))
     def seta(g,w,h): g.polygon([(w/2,0),(w,h*.4),(w*.64,h*.4),(w*.64,h),(w*.36,h),(w*.36,h*.4),(0,h*.4)],fill=W)
     put('seta',0,440,160,320,seta);put('carga',170,440,470,120,tx('CARGA PESADA',58,(20,20,20,235)));put('pare',650,440,300,120,tx('PARE',104,W))
     def oleo(g,w,h):
@@ -84,12 +88,13 @@ def atlas_dec():
     # desgaste: tinta velha
     a=np.array(im).astype(np.float32);rg=np.random.RandomState(5);n=np.array(Image.fromarray((rg.rand(256,256)*255).astype(np.uint8)).resize((1024,1024),Image.BICUBIC).filter(ImageFilter.GaussianBlur(1.6))).astype(np.float32);m=np.clip((n-92)/26,0,1);m[430:,160:800]=1;a[...,3]*=.25+.75*m;a[...,3]*=.93
     # cor espalhada sob a transparência, para não criar borda preta
-    Image.fromarray(a.astype(np.uint8)).save(OUT+'sinais.png',optimize=False)
+    Image.fromarray(a.astype(np.uint8)).save(OUT+'sinais'+LING+'.png',optimize=False)
 NK={}
 def atlas_neon():
     im=Image.new('RGB',(1024,1024),(0,0,0))
     items=[('hotel','HOTEL',(255,60,150),0,0,200,820,1),('bar','BAR',(255,120,30),210,0,200,520,1),('karaoke','KARAOKÊ',(60,230,255),420,0,600,170,0),('lamen','LÁMEN 24H',(255,70,60),420,180,600,160,0),('clube','CLUBE 9',(190,80,255),420,350,600,170,0),('farma','FARMÁCIA',(80,255,140),420,530,600,150,0),('jogos','JOGOS',(255,210,60),420,690,420,150,0),('aberto','ABERTO',(255,60,60),420,850,360,130,0),('seta','»»»',(255,90,170),800,850,220,130,0),('kvart','NOVA LUZ',(90,160,255),210,530,200,300,2)]
     for k,t,c,x,y,w,h,v in items:
+        t=tt(t)
         big=Image.new('L',(w,h),0);g=ImageDraw.Draw(big)
         if v==1:
             n=len(t);fs=int(min(w*.62,h/n*.8));[g.text((w/2,(i+.5)*h/n),ch,font=font(fs,True),fill=255,anchor='mm',stroke_width=0) for i,ch in enumerate(t)]
@@ -102,7 +107,7 @@ def atlas_neon():
         bx=Image.new('L',(w,h),0);ImageDraw.Draw(bx).rounded_rectangle((10,10,w-11,h-11),18,outline=255,width=6);e=np.maximum(edge,np.array(bx,np.float32)/255*.8)
         E=Image.fromarray((e*255).astype(np.uint8));gl=np.array(E.filter(ImageFilter.GaussianBlur(9)),np.float32)/255*1.5+np.array(E.filter(ImageFilter.GaussianBlur(3)),np.float32)/255*.7
         C=np.array(c,np.float32)/255;o=np.clip(gl[...,None]*C+e[...,None]*(C*.35+.65),0,1);im.paste(Image.fromarray((o*255).astype(np.uint8)),(x,y));NK[k]=(x/1024,1-(y+h)/1024,(x+w)/1024,1-y/1024,[v/255 for v in c],w/h)
-    im.save(OUT+'neon.jpg',quality=88)
+    im.save(OUT+'neon'+LING+'.jpg',quality=88)
 AX={'x':0,'y':1,'z':2}
 def faces(q):
     # devolve (origem, du, dv, normal, largura, altura) por face
@@ -316,5 +321,6 @@ def rua(spp):
     pr,g=grid(-6.5,6.5,-12.5,12.5)
     return build(s,(.05,.07,.13),(.3,1,.2),(.05,.06,.12),(.1,.08,.14),spp,pr,dict(L=[-HX+.1,HX-.1,-HZ+.1,HZ-.1,14],ini=[0,11.4,0],sonda_=g,nevoa=[.045,.04,.075,.032],exp=1.35,sol=[.3,1,.2,.25],espelho=.5,chuva=1,neon=neon,ceu=[.03,.028,.055]))
 if __name__=='__main__':
+    if sys.argv[1]=='placas-en': LING='-en';atlas_dec();atlas_neon();sys.exit()
     atlas_dec();atlas_neon();spp=int(sys.argv[2]) if len(sys.argv)>2 else 32
     for n in(sys.argv[1].split(',')): globals()[n](spp)

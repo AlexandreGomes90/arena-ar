@@ -114,3 +114,11 @@ test('Celular: trocar de aba não abre a pausa, e as teclas saem quando o toque 
   const p = await abreMouse(portal, {tela: {hasTouch: true, viewport: {width: 1216, height: 684}}}); await joga(p); await expect(p.locator('#teclas')).toBeVisible(); await p.touchscreen.tap(600, 300); await expect(p.locator('#teclas')).toBeHidden(); await p.mouse.move(610, 310); await p.mouse.down(); await p.mouse.up(); await expect(p.locator('#teclas')).toBeVisible();
   await preso(p); await some(p); await expect(p.locator('#panel')).toBeVisible();
 });
+test('A dificuldade do mouse vale só para o mouse, e nunca muda a vida dos inimigos', async ({portal}) => {
+  const p = await portal.abre({guardado: {'arena-carreira': TUDO}, parado: true, tela: {viewport: {width: 740, height: 340}}});
+  const r = await p.evaluate(() => { const A = arena, c = A.car, o = []; for (let m = 0; m < 6; m++) for (let n = 0; n < 3; n++) { c.S.nivel = n; c.sel = m; c.start(); A.E.entrada = 'toque'; const t = {...c.nivel}; A.E.entrada = 'mouse'; const q = {...c.nivel}; A.E.entrada = 'toque'; o.push({id: c.m.id + n, t, q, volta: JSON.stringify(c.nivel) === JSON.stringify(t)}); c.stop(); }
+    // Nenhum tiro sozinho tira mais que 60 de vida, nem o do atirador
+    c.S.nivel = 2; c.sel = 3; A.E.entrada = 'mouse'; c.start(); const forte = 32 * c.nivel.dano, teto = c.nivel.teto; c.stop(); return {o, forte, teto}; });
+  for (const {id, t, q, volta} of r.o) { expect(volta, id).toBe(true); expect(q.react, id).toBeLessThan(t.react); expect(q.hit, id).toBeGreaterThan(t.hit); expect(q.hit, id).toBeLessThanOrEqual(.72); expect(q.dano, id).toBeGreaterThan(t.dano); for (const k of ['hp', 'vel', 'xp', 'itens', 'max']) expect(q[k], id + k).toBe(t[k]); }
+  expect(r.forte).toBeGreaterThan(60); expect(r.teto).toBe(60);
+});

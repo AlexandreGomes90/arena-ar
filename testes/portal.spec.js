@@ -12,7 +12,7 @@ test('Portal: o pacote só tem o que o modo sem câmera usa e cabe nos limites',
   for (const s of ['8thwall', 'XR8', 'getUserMedia', 'mqtt', 'wss://', 'RTCPeer', 'jsdelivr', 'googleapis', 'DeviceMotion', 'devicemotion', 'deviceorientation', 'Worker(']) expect(texto.includes(s), s).toBe(false);
   // Caminho começando com barra quebraria dentro do endereço do portal
   expect([...texto.matchAll(/(?:src|href)=["']\/|url\(["']?\/|["'`]\/(?:m2|fp|sons|locais|fontes)\//g)].map(m => m[0])).toEqual([]);
-  const l = readFileSync(pasta + 'licencas.txt', 'utf8'); for (const s of ['Copyright (c) 2020 Microsoft', 'three.js authors', 'SIL Open Font License']) expect(l).toContain(s);
+  const l = readFileSync(pasta + 'licenses.txt', 'utf8'); for (const s of ['Copyright (c) 2020 Microsoft', 'three.js authors', 'SIL Open Font License']) expect(l).toContain(s);
 });
 test('Portal: a tela inicial só oferece carreira e treino livre, e nada fala de câmera ou rival', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, tela: {viewport: {width: 800, height: 450}}});
@@ -77,7 +77,7 @@ test('Portal: a área de acerto de cada inimigo é a mesma do jogo com câmera',
   expect(portalMede).toEqual(cameraMede);
 });
 test('Portal: textos neutros, sem nome de arma real', async () => {
-  const js = readFileSync(pasta + 'jogo.js', 'utf8') + readFileSync(pasta + 'index.html', 'utf8') + readFileSync(pasta + 'licencas.txt', 'utf8');
+  const js = readFileSync(pasta + 'jogo.js', 'utf8') + readFileSync(pasta + 'index.html', 'utf8') + readFileSync(pasta + 'licenses.txt', 'utf8');
   for (const s of ['Tiro na cabeça', 'eliminado', 'Elimine', 'abate`', 'Derrub', 'sangue', 'terrorista']) expect(js.includes(s), s).toBe(false);
   expect(js.match(/\b(AK-?47|AKM|RPG|M4A1|Glock|Mossberg|Kriss|Benelli|Walther|Tikka|Carl Gustav|Colt)\b/g)).toBeNull();
   expect(lista(pasta).filter(f => /_ak|rpg|akm/i.test(f))).toEqual([]);

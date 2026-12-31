@@ -49,6 +49,7 @@ Regras:
 - Só `entrada.js` pode ter `await` no topo: o Safari pode errar a ordem quando vários arquivos têm.
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
 - Aparência de inimigo só muda em `aparencia.js`; regra (vida, dano, tamanho), só em `TIPO`. O portal troca `aparencia.js` e `textos.js` por `portal/aparencia.js` e `portal/textos.js`: rosto coberto, nada vermelho no acerto, corpo some em até 2 s (`testes/portal.spec.js`).
+- Texto de tela novo entra em `jogo/textos.js` e nas duas línguas de `portal/textos.js`, com a mesma chave. Nunca escreva o texto direto no código usado pelos dois (`testes/portal-idioma.spec.js` confere).
 - Arquivo de câmera ou rede tem um vazio em `portal/vazios/`. Função nova usada por outro arquivo entra lá também.
 - Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 24`.
 

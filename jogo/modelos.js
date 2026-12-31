@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {soldierKit} from '../fp/soldado.js?v=24';
 import {$} from './base.js?v=24';
+import {TX} from './textos.js?v=24';
 import {ARM, armas} from './ajustes.js?v=24';
 import {R, scene, cam} from './cena.js?v=24';
 import {M, sold, fp} from './carga.js?v=24';
@@ -71,9 +72,9 @@ export const wheelArms = () =>
       const a = ARM[i];
       return {
         k: i,
-        t: a.gl ? 'Lançador' : a.n,
+        t: a.gl ? TX.lancador : a.n,
         img: thumbs[i],
-        d: a.gl ? 'explode' : (a.p > 1 ? a.p + ' × ' : '') + a.d + ' dano',
+        d: a.gl ? TX.explode : (a.p > 1 ? a.p + ' × ' : '') + TX.dano(a.d),
       };
     }),
   );

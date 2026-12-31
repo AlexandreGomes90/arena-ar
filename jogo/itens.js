@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {$, V, clamp} from './base.js?v=24';
 import {E, P, xr, liga} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {G, ARM, mags, paiol, enche} from './ajustes.js?v=24';
 import {scene, B, L} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
@@ -11,17 +12,17 @@ import {say} from './interface.js?v=24';
 import {campo} from './ambiente.js?v=24';
 
 export const ITEM = {
-  kit: {n: 'Kit de vida', cor: 0x4fd07a, d: '+40 de vida', i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},
+  kit: {n: TX.itens.kit[0], cor: 0x4fd07a, d: TX.itens.kit[1], i: '<path d="M32 16v32M16 32h32" stroke-width="11"/>'},
   colete: {
-    n: 'Colete',
+    n: TX.itens.colete[0],
     cor: 0x58a8ff,
-    d: 'segura 50 de dano',
+    d: TX.itens.colete[1],
     i: '<path d="M32 11l18 7v13c0 12-8 19-18 23-10-4-18-11-18-23V18z" stroke-width="6"/>',
   },
   municao: {
-    n: 'Munição',
+    n: TX.itens.municao[0],
     cor: 0xffb02e,
-    d: 'pente cheio e granadas',
+    d: TX.itens.municao[1],
     i: '<path d="M20 50V26c0-6 3-9 5-12 2 3 5 6 5 12v24zM35 50V26c0-6 3-9 5-12 2 3 5 6 5 12v24z" stroke-width="4.5"/>',
   },
 };
@@ -106,7 +107,7 @@ export function poe(k, p = lugar()) {
   scene.add(g);
   campoItens.item = {k, p, g, t: 0, mira: 0};
   tone(620, 930, 0.18, 'sine', 0.09, panTo(p));
-  say(ITEM[k].n + ' por perto. Aponte para pegar', 1.8);
+  say(TX.porPerto(ITEM[k].n), 1.8);
   return campoItens.item;
 }
 // A escala do lugar mudou: o item acompanha, para continuar no mesmo ponto
@@ -132,7 +133,7 @@ function pega(k) {
   }
   if (navigator.vibrate) navigator.vibrate(30);
   tone(660, 1320, 0.22, 'triangle', 0.12);
-  say(ITEM[k].n + ': ' + (k === 'municao' && paiol.n !== null ? '+' + (E.car.nivel.caixa || 15) + ' balas' : ITEM[k].d), 1.6);
+  say(ITEM[k].n + ': ' + (k === 'municao' && paiol.n !== null ? TX.balas(E.car.nivel.caixa || 15) : ITEM[k].d), 1.6);
 }
 // Vida baixa pede kit. Fora isso, sorteia entre o que faz falta
 const escolhe = () => {

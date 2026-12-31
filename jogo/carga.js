@@ -4,13 +4,14 @@ import {createFP} from '../fp/fp.js?v=24';
 import {$} from './base.js?v=24';
 import {ARM} from './ajustes.js?v=24';
 import {CORPO, VISUAL} from './aparencia.js?v=24';
+import {TX} from './textos.js?v=24';
 import {scene} from './cena.js?v=24';
 
 export const M = {};
 export let sold = null,
   fp = null;
 export async function carregar() {
-  $('ar').textContent = 'Carregando os modelos';
+  $('ar').textContent = TX.modelos;
   const corpos = [...new Set([CORPO, ...Object.values(VISUAL).map(v => v.pecas).filter(Boolean)])], // o corpo e as armaduras
     N = [...corpos, ...ARM.map(a => a.id), 'Grenade'];
   let k = 0;
@@ -23,7 +24,7 @@ export async function carregar() {
       });
       if (n === CORPO) sold = f;
       M[n] = f ? f.scene : null;
-      $('ar').textContent = `Carregando os modelos, ${++k} de ${N.length}`;
+      $('ar').textContent = TX.modelos + ', ' + TX.de(++k, N.length);
     }),
   );
   for (const n of N)

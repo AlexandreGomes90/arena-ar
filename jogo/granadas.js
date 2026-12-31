@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {V, clamp, eye, rnd} from './base.js?v=24';
 import {E, smokes, P, things, fx, bots, liga} from './estado.js?v=24';
+import {TX} from './textos.js?v=24';
 import {C, G, S, RAIO, GWAIT} from './ajustes.js?v=24';
 import {scene, cam, mat, add, L, B} from './cena.js?v=24';
 import {M, fp} from './carga.js?v=24';
@@ -353,13 +354,13 @@ export function nadeBody(k) {
 export function use(k) {
   if (P.dead || P.gcool > 0) return false;
   if (!inf() && !P.stock[k]) {
-    say('Acabou nesta vida');
+    say(TX.acabou);
     return false;
   }
   if (k === 'mi') {
     const p = minePoint();
     if (!E.duel && bots.some(b => !b.dead && Math.hypot(b.p.x - p.x, b.p.z - p.z) < 1.5)) {
-      say('Perto demais de um adversário');
+      say(TX.pertoDemais);
       return false;
     }
     const g = mineBody();

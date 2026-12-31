@@ -20,9 +20,9 @@ import {hurtBot} from './dano.js?v=24';
 
 export function pick(i) {
   if (E.duel && ARM[i].gl) i = 2;
-  if (E.car.on && !E.car.libera(i)) return say(ARM[i].n + ': liberada na patente ' + E.car.quando(i), 1.6);
+  if (E.car.on && !E.car.libera(i)) return say(TX.trancada(ARM[i].n, E.car.quando(i)), 1.6);
   if (E.car.on && E.car.so !== null && i !== E.car.so) {
-    if (i !== E.cur) return say('Nesta missão, só ' + ARM[E.car.so].n.toLowerCase(), 1.6);
+    if (i !== E.cur) return say(TX.soArma(ARM[E.car.so].n), 1.6);
   }
   if (E.nade) stow();
   if (i !== E.cur) E.prev2 = E.cur;
@@ -33,7 +33,7 @@ export function pick(i) {
   views.forEach((v, k) => (v.visible = k === i));
   $('wep').querySelector('img').src = thumbs[i];
   $('wep').querySelector('span').textContent = ARM[i].n;
-  $('wep').setAttribute('aria-label', ARM[i].n + '. Toque recarrega, segurar troca');
+  $('wep').setAttribute('aria-label', TX.ajudaArma(ARM[i].n));
   tone(500, 300, 0.08, 'square', 0.04);
 }
 const ATRASO = 0.6;
@@ -76,7 +76,7 @@ export function ativa() {
 export function reload() {
   const w = ARM[E.cur];
   if (P.rel) return ativa();
-  if (paiol.n === 0) return mags[E.cur] || say('Sem balas', 0.8);
+  if (paiol.n === 0) return mags[E.cur] || say(TX.semBalas, 0.8);
   if (mags[E.cur] < w.m) {
     P.rel = P.relT = w.r;
     P.relF = P.relOk = 0;
@@ -84,7 +84,7 @@ export function reload() {
       m = w.r * (0.45 + Math.random() * 0.12);
     P.relZ = [m - l / 2, m + l / 2];
     fp.reload(w.r);
-    if (dica-- > 0) say(TX.recarga(), 2);
+    if (dica-- > 0) say(TX.recarga(E.entrada === 'mouse'), 2);
     const i = E.cur;
     setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), w.r * 280);
     setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), w.r * 690);
@@ -260,7 +260,7 @@ export function shoot() {
   }
   if (!E.duel && E.car.on) E.car.shot(1, got.size || noAr ? 1 : 0);
   if (E.duel) send({t: 's', w: E.cur});
-  if (blocked && !got.size) say('A fumaça bloqueou o tiro', 0.8);
+  if (blocked && !got.size) say(TX.fumaca, 0.8);
   if (got.size) {
     $('cross').className = 'hit';
     setTimeout(() => ($('cross').className = ''), 90);

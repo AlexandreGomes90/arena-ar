@@ -4,8 +4,15 @@ import {P} from './estado.js?v=24';
 import {FAIXAS} from './sons.js?v=24';
 
 export let ac;
+let mudo = false;
+// O portal pode pedir o jogo sem som
+export const silencia = v => {
+  mudo = v;
+  if (geral) geral.gain.value = v ? 0 : 1;
+};
 // Tudo passa por um limitador, para tiro e explosão juntos não estourarem
-let mesa = null;
+let mesa = null,
+  geral = null;
 const saida = () => {
   if (!mesa) {
     mesa = ac.createDynamicsCompressor();
@@ -13,10 +20,14 @@ const saida = () => {
     mesa.ratio.value = 6;
     mesa.attack.value = 0.002;
     mesa.release.value = 0.12;
-    mesa.connect(ac.destination);
+    geral = ac.createGain();
+    geral.gain.value = mudo ? 0 : 1;
+    mesa.connect(geral).connect(ac.destination);
   }
   return mesa;
 };
+// O som do lugar é fraco e contínuo: não passa pelo limitador, mas obedece ao mudo
+export const direto = () => saida() && geral;
 // Gravações: carregam no primeiro toque, sem segurar a abertura. Enquanto não chegam, ou se falharem, toca o sintético
 export const gravados = {estado: 'espera', buffer: null, vozes: 0, tocados: {}, ultimo: null};
 const anterior = {};

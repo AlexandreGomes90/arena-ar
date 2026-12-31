@@ -1,4 +1,5 @@
 // Locais de combate: peças com textura real e luz calculada antes, para rodar leve no celular
+import {TX} from './jogo/textos.js?v=24';
 import * as T from 'three';
 const M = {
   piso: ['concrete036', 0.62, 0, 1, 1],
@@ -69,7 +70,7 @@ export function createPlaces(R, quality) {
       }),
       L.loadAsync(url(nome + '-luz.jpg?v=24')),
       L.loadAsync(url(nome + '-dir.jpg?v=24')),
-      tex('sinais.png?v=24', true, false),
+      tex('sinais' + TX.placas + '.png?v=24', true, false),
     ]);
     const n = new Uint32Array(buf, 0, 1)[0],
       h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))),
@@ -98,7 +99,7 @@ export function createPlaces(R, quality) {
       if (q.m === 'luz') m = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.5, 1.5, 1.5)});
       else if (q.m === 'neon')
         m = new T.MeshBasicMaterial({
-          map: await tex('neon.jpg?v=24', true, false),
+          map: await tex('neon' + TX.placas + '.jpg?v=24', true, false),
           blending: T.AdditiveBlending,
           transparent: true,
           depthWrite: false,

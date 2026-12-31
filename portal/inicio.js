@@ -4,17 +4,20 @@ import {E, P, things, bots, smokes} from '../jogo/estado.js?v=24';
 import {C, G, ARM, S, mags, paiol, TIPO} from '../jogo/ajustes.js?v=24';
 import {R, cam, scene, L, B} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
-import {ac, sound, gravados, toca} from '../jogo/som.js?v=24';
+import {ac, sound, gravados, toca, silencia} from '../jogo/som.js?v=24';
 import {say} from '../jogo/interface.js?v=24';
 import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
 import {pick, shoot, reload} from '../jogo/armas.js?v=24';
 import {use, stepThings} from '../jogo/granadas.js?v=24';
 import {ai, call, stepBots} from '../jogo/inimigos.js?v=24';
+import {TX, idioma} from './textos.js?v=24';
+import {abriu, partida, aoMudarSom} from './sdk.js?v=24';
 import {size, ritmo} from '../jogo/tela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
 import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
+import {aperta, APERTO} from './dificuldade.js?v=24';
 import {mouse, prende, preso, pausa, ensina, gira} from './mouse.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
 import {poe, campoItens} from '../jogo/itens.js?v=24';
@@ -39,12 +42,13 @@ function modo(carreira) {
 $('vc').onclick = () => modo(true);
 $('vb').onclick = () => modo(false);
 E.car.muda = previa;
+E.car.aperta = aperta;
 menuLoc();
 modo(true);
 
 let abrindo = false; // dois toques seguidos não podem começar a partida duas vezes
 $('open').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
-$('open').setAttribute('aria-label', 'Pausar');
+$('open').setAttribute('aria-label', TX.pagina.pausar);
 $('go').onclick = async () => {
   if (abrindo) return;
   abrindo = true;
@@ -60,16 +64,23 @@ $('go').onclick = async () => {
     $('hud').hidden = false;
     E.run = true;
     place();
+    conta();
     if (E.entrada === 'mouse') {
       ensina();
       // Esc durante o carregamento: começa pausado, com o mouse livre. Sem esperar aqui, para não travar o próximo clique em Jogar
       travou.then(v => v && E.run && !preso() && pausa());
-    } else if (!E.car.on) say('Toque na tela para atirar', 2.4);
+    } else if (!E.car.on) say(TX.toque, 2.4);
   } finally {
     abrindo = false;
   }
 };
 document.addEventListener('visibilitychange', () => (document.hidden ? drop() : ac && ac.resume()));
+
+// O portal quer saber quando há jogo de verdade: menu, pausa, carregamento e fim de missão não contam
+const conta = () => partida(E.run && !document.hidden && ['start', 'panel', 'fim', 'espera'].every(i => $(i).hidden));
+for (const i of ['start', 'panel', 'fim', 'espera']) new MutationObserver(conta).observe($(i), {attributes: true, attributeFilter: ['hidden']});
+document.addEventListener('visibilitychange', conta);
+aoMudarSom(silencia);
 
 // Para os testes
 window.arena = {
@@ -87,9 +98,10 @@ window.arena = {
   get cur() {
     return E.cur;
   },
-  mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  idioma, silencia, APERTO, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
+abriu();
 $('ar').hidden = true;
 $('go').disabled = false;
 requestAnimationFrame(frame);

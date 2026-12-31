@@ -7,6 +7,7 @@ import {$, V, clamp, eye, rnd} from './base.js?v=24';
 import {E, P, things, bots, xr, liga} from './estado.js?v=24';
 import {C, ARM, S, TIPO, DUEL0} from './ajustes.js?v=24';
 import {REACAO} from './aparencia.js?v=24';
+import {TX} from './textos.js?v=24';
 import {scene, cam, proj, B} from './cena.js?v=24';
 import {tone, panTo, toca} from './som.js?v=24';
 import {clear, sees, push} from './colisao.js?v=24';
@@ -304,7 +305,7 @@ function enemyShot(b, t, D, sure, noPonto) {
     w = ARM.findIndex(a => a.id === t.arma);
   bang(w, clamp(0.5 - d * 0.045, 0.16, 0.45), pan, d);
   if (noPonto) hit && ferePonto(t.dano * (D.ponto || 0.5));
-  else if (hit) hurtMe(t.dano * D.dano, b.p);
+  else if (hit) hurtMe(Math.min(t.dano * D.dano, D.teto || 1e3), b.p);
   else tone(3200, 900, 0.07, '', 0.05, -pan, true);
 }
 // Granadeiro: ergue o braço, com luz e bipe, e só depois arremessa. Uma granada por vez no jogo todo
@@ -316,7 +317,7 @@ function granadeiro(b, t, D, dt) {
     b.arr = D.aviso || 1.3;
     b.golpes = 0;
     b.bip = 0;
-    if (ensina > 0) say('Granadeiro! Acerte nele antes do arremesso', 1.8);
+    if (ensina > 0) say(TX.granadeiro, 1.8);
   }
   b.arr -= dt;
   b.bip -= dt;
@@ -347,7 +348,7 @@ function granadeiro(b, t, D, dt) {
     dono: b,
   });
   tone(300, 620, 0.25, 'sine', 0.1, panTo(b.p));
-  if (ensina-- > 0) say('Granada! Atire nela', 1.4);
+  if (ensina-- > 0) say(TX.granadaVindo, 1.4);
   return true;
 }
 const brilho = () => {
@@ -393,7 +394,7 @@ liga.voa = (o, dt) => {
   if (Math.cos(lado(o.p)) < 0.8) P.dir = [lado(o.p), 0.3];
   if (o.boom) {
     estoura(o.p);
-    say('Granada destruída', 1.1);
+    say(TX.granadaFora, 1.1);
     return true;
   }
   if (u < 1) return false;
@@ -412,7 +413,7 @@ function estoura(p) {
 liga.solta = b => {
   b.arr = 0;
   b.cool = rndR(TIPO[b.tipo].pausa);
-  say('Granada caiu perto dele', 1.2);
+  say(TX.granadaDele, 1.2);
   estoura(V(b.p.x, 0.4, b.p.z));
 };
 export function stepBots(dt) {
@@ -495,14 +496,14 @@ export function stepBots(dt) {
     if (ve && !(b.esc > 0) && !t.forte) esquiva(b, dt);
     if (b.arr && (!ve || b.blind || d)) b.arr = 0;
     if (b.blind) {
-      b.st = 'Cego';
+      b.st = TX.cego;
       sp *= 0.3;
       b.see = 0;
       b.mira = 0;
       b.rest = 0;
       low = 0.5;
     } else if (d) {
-      b.st = 'Enganado';
+      b.st = TX.enganado;
       if (b.lure !== d) {
         b.lure = d;
         S.de.efeito++;
