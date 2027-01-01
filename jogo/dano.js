@@ -18,7 +18,10 @@ export function hurtBot(b, d, src, quiet, cab, parte, lado) {
     return;
   }
   if (b.dead || d <= 0) return;
+  const T = liga.tita && liga.tita.luta(b) ? liga.tita : null; // portal: a luta do Titã (portal/tita.js)
+  if (T) d = T.dano(b, d, cab, parte, src);
   b.hp -= d;
+  if (T && b.marca && b.hp < b.marca) b.hp = b.marca; // o tiro que passa da marca para nela: é ali que ele corre para se esconder
   b.vis = E.time;
   b.ferido = E.time;
   // Perna: manca. Braço: a pontaria piora. Titã e dupla de elite aguentam

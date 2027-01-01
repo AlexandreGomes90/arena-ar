@@ -230,6 +230,7 @@ export function wake(b, at) {
     noPonto: Math.random() < 0.7, // na missão do ponto, prefere destruir o ponto a atirar no jogador
     bravo: 0,
     cima: 0, // jogando granada por cima da cobertura
+    ato: undefined, // parte da luta do Titã no portal (portal/tita.js)
     viu: false, // já viu o jogador desde que entrou
     rota: null,
     passoDe: null,
@@ -347,7 +348,7 @@ function goal(b) {
 // ---- Caminho no portal: contorna as peças em vez de empurrar contra elas
 let malha = null,
   malhaDe = null;
-const passa = (a, b) => [-0.26, 0.26].every(k => {
+export const passa = (a, b) => [-0.26, 0.26].every(k => {
   const x = b[0] - a[0],
     z = b[1] - a[1],
     l = Math.hypot(x, z) || 1,
@@ -687,11 +688,18 @@ export function stepBots(dt) {
       ve = (mira || !P.dead) && !lost && !b.fora && sees(eye(b), mira || P.p);
     b.st = '';
     b.tat = D.tat ?? 0.3;
+    const TT = liga.tita && liga.tita.luta(b) ? liga.tita : null;
+    if (TT) b.tat = Math.max(b.tat, TT.T.tatica);
     // Levou tiro: quem é esperto procura abrigo na hora
     if (b.ferido > (b.reagiu || 0)) {
       b.reagiu = b.ferido;
       b.bravo = E.time + 5;
       if (!b.dead && !t.base && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
+    }
+    if (TT && b.refugio > 0) {
+      TT.refugia(b, dt, dist);
+      sp = TT.T.foge;
+      if (b.toca && Math.hypot(b.v.x, b.v.z) > 1.5) look = b.toca; // corre olhando para onde vai, e mostra as costas
     }
     if (b.guarda) {
       b.esc = Math.max(b.esc, 0.2);
@@ -708,7 +716,8 @@ export function stepBots(dt) {
     }
     if (ve && !(b.esc > 0) && !t.forte) esquiva(b, dt);
     // Quem está parado atrás da mesma peça recebe uma granada por cima dela
-    const porCima = E.semCamera && abrigo.t > GRANADA && !mira && !t.forte && b.tipo !== 'invasor' && !b.blind && !d && !(b.esc > 0) && dist > 4 && b.born <= 0 && inf_fire() && !E.car.fim && !P.dead;
+    const porCima = (TT && !d && !b.blind && TT.porCima(b, dist)) || (E.semCamera && abrigo.t > GRANADA && !mira && !t.forte && b.tipo !== 'invasor' && !b.blind && !d && !(b.esc > 0) && dist > 4 && b.born <= 0 && inf_fire() && !E.car.fim && !P.dead),
+      avanca = TT && !d && !b.cima && !E.car.fim && TT.investe(b, dt, dist, ve);
     if (b.arr && ((!ve && !(porCima || b.cima)) || b.blind || d)) b.arr = b.cima = 0;
     if (b.blind) {
       b.cima = 0;
@@ -747,11 +756,18 @@ export function stepBots(dt) {
         b.cima = 0;
         if (!jogou) abrigo.pausa = 1; // outra granada no ar: tenta de novo daqui a pouco
       }
+    } else if (avanca) {
+      // Investida do Titã: aviso, corrida e o instante em que ele fica aberto
+      go = b.inv.go;
+      sp = b.inv.v;
+      low = b.inv.low;
+      b.rest = 0;
+      b.rota = null;
     } else if (ve) {
       b.viuEm = E.time;
       b.see += dt;
-      if (inf_fire() && b.see > D.react && b.born <= 0 && !(b.esc > 0) && !(b.carr > 0)) {
-        if (b.tipo === 'granadeiro') {
+      if (inf_fire() && b.see > D.react * (TT ? TT.T.reage : 1) && b.born <= 0 && !(b.esc > 0) && !(b.carr > 0)) {
+        if (b.tipo === 'granadeiro' || (TT && (b.arr > 0 || (b.ato > 0 && b.cool < 0 && !b.rest && Math.random() < TT.T.granada)))) {
           if (granadeiro(b, t, D, dt)) {
             go = null;
             sp = 0;
@@ -778,7 +794,7 @@ export function stepBots(dt) {
           }
         } else {
           if (b.cool < 0 && !b.rest) {
-            b.rest = t.tiros;
+            b.rest = TT ? TT.T.tiros : t.tiros;
             b.next = 0;
             b.lock = P.p.clone();
           }
@@ -789,7 +805,7 @@ export function stepBots(dt) {
               b.next = t.tiros > 4 ? 0.09 : 0.12;
               enemyShot(b, t, D, false, mira);
               if (!--b.rest) {
-                b.cool = rndR(t.pausa) * (b.furia ? 0.6 : 1);
+                b.cool = rndR(t.pausa) * (b.furia ? 0.6 : TT ? TT.T.pausa : 1);
                 b.gt = 0;
                 if (E.semCamera && !t.forte && --b.rajadas <= 0) carrega(b, dist);
                 else if (!t.base && Math.random() < 0.3 + 0.6 * b.tat) recua(b, 1.2 + Math.random() * 1.3);
@@ -816,7 +832,7 @@ export function stepBots(dt) {
     }
     if (!d && (b.gt <= 0 || (go && Math.hypot(go.x - b.p.x, go.z - b.p.z) < 0.25))) {
       const chega = b.go && b.gt > 0;
-      b.go = go = chega ? null : goal(b);
+      b.go = go = TT && b.refugio > 0 ? TT.destino(b) : chega ? null : goal(b);
       b.gt = chega ? 0.6 + Math.random() * 1.4 : 3 + Math.random() * 2;
       if (!chega && Math.random() < 0.25 && !(E.semCamera && !b.viu)) b.go = go = null;
       b.rota = null;

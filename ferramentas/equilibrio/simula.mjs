@@ -24,7 +24,7 @@ function lote({missao, nivel, de, ate, erro, giro, reage, lugar}) {
     c.S.nivel = nivel; await A.vai(c.local()); const sai = [];
     for (let s = de; s < ate; s++) {
       window.semear(s * 7919 + (sv ? 777 : missao * 101) + nivel * 13 + 1); c.S.partidas = []; A.setMode('sala'); c.start(); A.pick(2);
-      let rt = null, itv = null, quer = false, t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
+      let dor = 0, rt = null, itv = null, quer = false, t = 0, alvo = null, visto = 0, e = [0, 0], et = 0, mv = 0, mt = 0; const dt = 1 / 40;
       for (; t < (sv ? 1800 : 420) && !c.fim; t += dt) {
         if ((mt -= dt) <= 0) { mt = .8 + Math.random() * 1.6; mv = Math.random() < .5 ? 0 : Math.random() < .5 ? 1 : -1; } A.mover(mv, 0);
         if (P.rel && P.relT && !P.relF) { if (rt === null) rt = Math.random() < .6 ? (P.relZ[0] + P.relZ[1]) / 2 + G() * .13 : 99; if (P.relT - P.rel >= rt) A.reload(); } else if (!P.rel) rt = null;
@@ -46,10 +46,10 @@ function lote({missao, nivel, de, ate, erro, giro, reage, lugar}) {
             if (!m.item && visto > reage && Math.abs(d) < .12) { P.trig = true; A.shoot(); }
           } else alvo = null;
         }
-        A.cam.parent.updateMatrixWorld(true); A.step(dt);
+        A.cam.parent.updateMatrixWorld(true); const h0 = P.hp; A.step(dt); if (P.hp < h0) dor += h0 - P.hp;
       }
       if (sv) { sai.push({s: Math.round(t), onda: c.resultado && c.fim ? c.resultado.onda : 99, pontos: c.resultado ? c.resultado.pontos : 0, k: P.kills, local: A.C.local}); A.mover(0, 0); c.stop(); continue; }
-      const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills, e: p ? p.e : 0, b: A.paiol.n === null ? 0 : A.mags[2] + A.paiol.n, v: Math.round(A.ponto.hp)}); A.mover(0, 0); c.stop();
+      const p = c.S.partidas.at(-1); sai.push({ok: !!(p && p.ok), s: Math.round(t), p: p ? p.p : 0, q: P.deaths, k: P.kills, dor: Math.round(dor), e: p ? p.e : 0, b: A.paiol.n === null ? 0 : A.mags[2] + A.paiol.n, v: Math.round(A.ponto.hp)}); A.mover(0, 0); c.stop();
     }
     return sai;
   })();
@@ -70,5 +70,5 @@ if (ms === 's') {
   const l = R[ms + ns], q = (a, k, f) => a.map(x => x[k]).sort((x, y) => x - y)[Math.floor(a.length * f)], mm = s => (s / 60).toFixed(1);
   for (const [n, a] of [['todos', l], ...['galpao', 'rua', 'garagem'].map(n => [n, l.filter(x => x.local === n)])]) if (a.length) console.log(`${n}: ${a.length} partidas | minutos: 10% ${mm(q(a, 's', .1))}, 25% ${mm(q(a, 's', .25))}, mediana ${mm(q(a, 's', .5))}, 75% ${mm(q(a, 's', .75))}, 90% ${mm(q(a, 's', .9))} | onda mediana ${q(a, 'onda', .5)} (${q(a, 'onda', .1)} a ${q(a, 'onda', .9)}) | pontos ${q(a, 'pontos', .5)}`);
 } else console.log('missão, nível | vitória | duração mediana | pontaria mediana | partidas');
-if (ms !== 's') for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length} | estrelas ${[0, 1, 2, 3].map(e => l.filter(x => x.e === e).length).join('/')} | abates ${med(l, 'k')} | ponto ${med(l, 'v')} | vitória em ${med(l.filter(x => x.ok), 's')} s`); }
+if (ms !== 's') for (const m of ms.split(',')) for (const n of ns.split(',')) { const l = R[m + n]; console.log(['Primeiro contato', 'Cerco', 'Titã', 'Munição contada', 'Proteja o ponto', 'Dupla de elite'][m] + ', ' + ['Recruta', 'Soldado', 'Veterano'][n] + ` | ${Math.round(l.filter(x => x.ok).length / l.length * 100)}% | ${med(l, 's')} s | ${med(l, 'p')}% | ${l.length} | estrelas ${[0, 1, 2, 3].map(e => l.filter(x => x.e === e).length).join('/')} | abates ${med(l, 'k')} | ponto ${med(l, 'v')} | dano sofrido ${med(l, 'dor')} | vitória em ${med(l.filter(x => x.ok), 's')} s`); }
 if (erros.length) console.log('ERROS', erros.slice(0, 5)); await nav.close(); srv.kill();

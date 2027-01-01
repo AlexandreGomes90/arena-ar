@@ -30,6 +30,7 @@ import './teste.js?v=24';
 import {toque, ajusta, ganho, ajuda} from './toque.js?v=24';
 import {corpo, quer, agacha, pula, zera, firmeza} from './corpo.js?v=24';
 import {entrega} from './arma.js?v=24';
+import {TITA} from './tita.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {detalhe} from './parede.js?v=24';
 import {contorno} from './pele.js?v=24';
@@ -206,7 +207,7 @@ window.arena = {
   get cur() {
     return E.cur;
   },
-  escolhe, melhorias: MELHORIAS, idioma, silencia, APERTO, TOQUE, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  TITA, escolhe, melhorias: MELHORIAS, idioma, silencia, APERTO, TOQUE, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
 abriu();

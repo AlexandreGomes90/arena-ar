@@ -165,6 +165,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     sobreviveAberta: () => NIVEIS.some((q, n) => est('c1m1', n) > 0),
     recorde,
     tem: () => (J && J.tem) || {},
+    tita: null, // portal: as partes da luta com o Titã (portal/tita.js)
     carta: null, // portal: na tela de fim, oferece levar a arma recém-liberada (portal/arma.js)
     proximo: () => (c.on && !c.sobrevive && MISSOES[c.sel + 1]?.local) || null, // local da missão seguinte, para o portal adiantar
     oferece: null, // portal: mostra as duas melhorias e devolve a escolhida. Sem tela, uma sai no sorteio
@@ -354,6 +355,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     if (m.tipo === 'ondas') return ondas(dt, vivos);
     if (m.tipo === 'dupla') return dupla(dt, vivos);
     if (m.tipo === 'municao' && !seca(dt)) return;
+    if (m.tipo === 'chefe' && c.tita) return c.tita(J, m, dt, vivos, {spawn, barra, limite});
     if (m.tipo === 'chefe') {
       if (!J.chefe) {
         if (J.wait <= 0) {
