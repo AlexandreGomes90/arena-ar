@@ -89,9 +89,9 @@ writeFileSync(
 );
 
 // 3. Arquivos que o jogo baixa
-const copia = (pasta, f) => {
-  mkdirSync(path.join(sai, pasta), {recursive: true});
-  for (const n of readdirSync(path.join(raiz, pasta))) if (f.test(n)) cpSync(path.join(raiz, pasta, n), path.join(sai, pasta, n));
+const copia = (pasta, f, para = pasta) => {
+  mkdirSync(path.join(sai, para), {recursive: true});
+  for (const n of readdirSync(path.join(raiz, pasta))) if (f.test(n)) cpSync(path.join(raiz, pasta, n), path.join(sai, para, n));
 };
 const {CORPO} = await import('../../portal/aparencia.js'); // só o corpo em uso vai no pacote
 copia('m2', CORPO === 'soldado' ? /\.glb$/ : /^(?!soldado\.glb).*\.glb$/);
@@ -100,6 +100,8 @@ cpSync(path.join(raiz, 'fp/rifle_ak.glb'), path.join(sai, 'fp/rifle.glb'));
 copia('sons', /\.wav$/);
 copia('locais', /\.(bin|jpg|png)$/);
 copia('locais/t', /\.jpg$/);
+// Locais refeitos só para o portal entram por cima dos originais
+copia('portal/locais', /\.(bin|jpg|png)$/, 'locais');
 mkdirSync(path.join(sai, 'fontes'));
 for (const [p, n, q] of [['barlow', 'barlow', [400, 600]], ['barlow-semi-condensed', 'barlow-semi', [600, 700]]])
   for (const k of q) cpSync(path.join(raiz, `node_modules/@fontsource/${p}/files/${p}-latin-${k}-normal.woff2`), path.join(sai, `fontes/${n}-${k}.woff2`));

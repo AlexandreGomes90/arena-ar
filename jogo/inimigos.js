@@ -68,7 +68,10 @@ export const despe = calma => {
 // Só entram quando uma missão chama
 const SO_CARREIRA = ['chefe', 'granadeiro'];
 // Distância de combate: na câmera, cada tipo ocupa uma parte do espaço que o lugar tem. Sem câmera, vale a faixa fixa
+// No portal: um avança, outro segura a posição, outro atira de longe
+const COMBATE = {invasor: [2.4, 4], assalto: [4.5, 7.5], granadeiro: [6, 10], atirador: [8, 13], chefe: [3.5, 7]};
 function alcanceDe(t) {
+  if (E.semCamera && E.lugar && E.mode === 'sala') return COMBATE[t.base] || Object.entries(COMBATE).find(([k]) => TIPO[k] === t)?.[1] || t.faixa;
   if (!xr.on) return t.faixa;
   const {perto: p, alcance: a} = campo.perfil,
     k = Math.max(0, a - p),
@@ -84,8 +87,77 @@ function chegada(t) {
     ? q.alcance
     : a + Math.random() * (b - a);
 }
+// ---- Chegada no portal. Não é a distância de combate (faixa, em TIPO): ele entra longe, escondido, e vem andando até ela.
+// Metros que cada tipo prefere ao entrar: o invasor já vem de mais perto, o atirador fica no fundo
+const ENTRA = {invasor: 10, assalto: 11.5, granadeiro: 12, atirador: 14},
+  LONGE = 9, // a maioria entra daqui para trás
+  MINIMO = 6; // ninguém entra mais perto que isto
+const ultimas = []; // as chegadas mais recentes, da última para a primeira
+let grade = [],
+  gradeDe = null,
+  espera = 0; // desde quando só sobra o canto de onde veio o último
+// Pontos de meio em meio metro, para caber alguém atrás de carro, caixa e pilar
+function pontos() {
+  if (gradeDe === E.WP) return grade;
+  gradeDe = E.WP;
+  ultimas.length = 0;
+  const L = E.lugar.h.L;
+  grade = [];
+  for (let x = L[0] + 0.5; x <= L[1] - 0.5; x += 0.55)
+    for (let z = L[2] + 0.5; z <= L[3] - 0.5; z += 0.55)
+      if (!B.some(b => b[1] < 1.6 && x > b[0] - 0.42 && x < b[3] + 0.42 && z > b[2] - 0.42 && z < b[5] + 0.42)) grade.push([x, z]);
+  return grade;
+}
+function surge(b) {
+  const alvo = ENTRA[b.tipo] || ENTRA[TIPO[b.tipo].base] || 12,
+    fx = -Math.sin(P.yaw),
+    fz = -Math.cos(P.yaw),
+    ang = (x, z) => Math.atan2(x - P.p.x, z - P.p.z),
+    podePerto = ultimas.length >= 4 && ultimas.slice(0, 4).every(q => q.d >= LONGE), // no máximo 1 em cada 5
+    l = [];
+  for (const [x, z] of pontos()) {
+    const d = Math.hypot(x - P.p.x, z - P.p.z);
+    if (d < MINIMO + 0.3 || d > 21 || (d < LONGE + 0.3 && !(podePerto && d < LONGE))) continue;
+    let s = Math.abs(d - alvo) * 0.35 + (d > 16 ? 9 : 0) + (d < LONGE ? 1.2 : 0) + Math.random() * 1.6,
+      ruim = 0;
+    // Dois seguidos nunca do mesmo lado, e longe de quem já está em campo
+    const u = ultimas[0];
+    if (u) {
+      const g = entre(ang(x, z), ang(u.x, u.z)),
+        m = Math.hypot(x - u.x, z - u.z);
+      if (g < 0.7) s += 3 + (0.7 - g) * 6;
+      if (m < 5.3) {
+        s += 9 + (5.3 - m) * 2;
+        ruim = 1;
+      }
+    }
+    for (const o of bots) if (o !== b && !o.dead && !o.off && Math.hypot(o.p.x - x, o.p.z - z) < 5) s += 4;
+    l.push({x, z, d, frente: ((x - P.p.x) * fx + (z - P.p.z) * fz) / d, s, ruim});
+  }
+  l.sort((a, c) => a.s - c.s);
+  // Do melhor para o pior, o primeiro que o jogador não pode ver: coberto de ombro a ombro ou, em último caso, às costas dele
+  const coberto = (q, alturas = [1.75, 1.1, 0.4]) => {
+    const a = (-(q.z - P.p.z) / q.d) * 0.32,
+      c = ((q.x - P.p.x) / q.d) * 0.32;
+    return alturas.every(y => [0, 1, -1].every(k => !clear(V(q.x + a * k, y, q.z + c * k), P.p)));
+  };
+  const q = l.find(o => coberto(o)),
+    costas = (!q || q.ruim) && l.find(o => o.frente < -0.1 && !o.ruim),
+    r = costas || q || l.find(o => o.d >= LONGE && coberto(o, [1, 0.4])); // só mureta: chega agachado
+  if (!r) return null;
+  // Só sobrou o canto de onde veio o último: espera um pouco, porque a pessoa anda e abre outro
+  if (r.ruim) {
+    if (!espera || E.time < espera) espera = E.time;
+    if (E.time - espera < 4) return null;
+  }
+  espera = 0;
+  ultimas.unshift({x: r.x, z: r.z, d: r.d});
+  ultimas.length = Math.min(ultimas.length, 4);
+  return [r.x, r.z];
+}
 // Lugar de entrada: chão livre, na distância do tipo e, se der, fora da visão, para ninguém surgir do nada na frente do jogador
 function entry(b) {
+  if (E.semCamera && E.lugar && E.mode === 'sala') return surge(b);
   const t = TIPO[b.tipo],
     alvo = chegada(t),
     colado = xr.on ? campo.perfil.perto - 0.1 : 1.9,
@@ -156,6 +228,9 @@ export function wake(b, at) {
     furia: false, // elite que ficou sozinha
     noPonto: Math.random() < 0.7, // na missão do ponto, prefere destruir o ponto a atirar no jogador
     bravo: 0,
+    viu: false, // já viu o jogador desde que entrou
+    rota: null,
+    passoDe: null,
   });
   // Quem saiu de campo ferido, por falha de leitura, volta com a vida que tinha
   b.hp = b.max * (b.resto || 1);
@@ -169,7 +244,8 @@ export function wake(b, at) {
   b.g.rotation.y = b.yaw;
   b.g.fade(0);
   b.g.lit = -1;
-  for (let i = 0; i < 5; i++)
+  // No portal ele já chega escondido: a nuvem só entregaria o lugar
+  for (let i = 0; i < 5 && !(E.semCamera && E.mode === 'sala'); i++)
     part(
       V(b.p.x, 0.2 + i * 0.3, b.p.z).add(rnd(0.4)),
       V(0, 0.25, 0),
@@ -264,6 +340,69 @@ function goal(b) {
   }
   return best ? V(best[0], 0, best[1]) : null;
 }
+// ---- Caminho no portal: contorna as peças em vez de empurrar contra elas
+let malha = null,
+  malhaDe = null;
+const passa = (a, b) => [-0.26, 0.26].every(k => {
+  const x = b[0] - a[0],
+    z = b[1] - a[1],
+    l = Math.hypot(x, z) || 1,
+    i = (-z / l) * k,
+    j = (x / l) * k;
+  return clear(V(a[0] + i, 0.45, a[1] + j), V(b[0] + i, 0.45, b[1] + j));
+});
+function vizinhos() {
+  if (malhaDe === E.WP) return malha;
+  malhaDe = E.WP;
+  malha = E.WP.map((a, i) => E.WP.flatMap((b, j) => (i !== j && Math.hypot(a[0] - b[0], a[1] - b[1]) < 1.65 && passa(a, b) ? [j] : [])));
+  return malha;
+}
+function caminho(de, ate) {
+  const W = E.WP,
+    M = vizinhos(),
+    perto = (x, z) => {
+      let m = -1,
+        d = 1e9;
+      W.forEach((w, i) => {
+        const q = Math.hypot(w[0] - x, w[1] - z);
+        if (q < d && M[i].length) ((d = q), (m = i));
+      });
+      return m;
+    },
+    a = perto(de.x, de.z),
+    z = perto(ate.x, ate.z);
+  if (a < 0 || z < 0) return null;
+  const custo = new Float32Array(W.length).fill(1e9),
+    veio = new Int16Array(W.length).fill(-1),
+    fila = [a];
+  custo[a] = 0;
+  while (fila.length) {
+    let k = 0;
+    for (let i = 1; i < fila.length; i++) if (custo[fila[i]] < custo[fila[k]]) k = i;
+    const i = fila.splice(k, 1)[0];
+    if (i === z) break;
+    for (const j of M[i]) {
+      const c = custo[i] + Math.hypot(W[i][0] - W[j][0], W[i][1] - W[j][1]);
+      if (c < custo[j] - 1e-4) {
+        if (custo[j] > 1e8) fila.push(j);
+        custo[j] = c;
+        veio[j] = i;
+      }
+    }
+  }
+  if (custo[z] > 1e8) return null;
+  const r = [];
+  for (let i = z; i >= 0 && i !== a; i = veio[i]) r.unshift(W[i]);
+  return r;
+}
+// O ponto mais adiante do caminho que dá para alcançar em linha reta
+function rumo(b) {
+  const r = b.rota;
+  if (!r || !r.length) return null;
+  while (r.length > 1 && (Math.hypot(r[0][0] - b.p.x, r[0][1] - b.p.z) < 0.4 || passa([b.p.x, b.p.z], r[1]))) r.shift();
+  if (Math.hypot(r[0][0] - b.p.x, r[0][1] - b.p.z) < 0.3) r.shift();
+  return r.length ? V(r[0][0], 0, r[0][1]) : null;
+}
 // Esconder-se por um tempo. Devolve se começou
 function recua(b, seg) {
   if (!B.length || b.arr > 0 || b.mira || E.time < (b.livre || 0)) return false;
@@ -301,6 +440,7 @@ function esquiva(b, dt) {
   if (xr.on && Math.hypot(p.x - P.p.x, p.z - P.p.z) > campo.at(p.x, p.z)) return;
   b.go = p;
   b.gt = 0.9;
+  b.rota = null;
 }
 // Tiro do inimigo: sai da arma dele, e a chance de acertar depende do nível, da distância e de o jogador ter saído do lugar
 function enemyShot(b, t, D, sure, noPonto) {
@@ -610,8 +750,19 @@ export function stepBots(dt) {
       const chega = b.go && b.gt > 0;
       b.go = go = chega ? null : goal(b);
       b.gt = chega ? 0.6 + Math.random() * 1.4 : 3 + Math.random() * 2;
-      if (!chega && Math.random() < 0.25) b.go = go = null;
+      if (!chega && Math.random() < 0.25 && !(E.semCamera && !b.viu)) b.go = go = null;
+      b.rota = null;
+      if (go && E.semCamera && E.lugar && E.mode === 'sala' && !passa([b.p.x, b.p.z], [go.x, go.z])) {
+        b.rota = caminho(b.p, go);
+        b.gt = Math.max(b.gt, 7);
+      }
     }
+    // Com peça no meio, segue o caminho ponto a ponto até o destino
+    if (b.rota && go && go === b.go && (E.frameN + bots.indexOf(b)) % 6 === 0) b.passoDe = rumo(b);
+    if (b.rota && go && go === b.go && b.passoDe) go = b.passoDe;
+    // Entrou e ainda não viu o jogador: vem com pressa
+    if (ve) b.viu = true;
+    if (E.semCamera && !b.viu && !d && !b.blind) sp *= 1.45;
     // Aceleração suave: sem isso os inimigos patinam e mudam de direção num quadro só
     const x = go ? go.x - b.p.x : 0,
       z = go ? go.z - b.p.z : 0,

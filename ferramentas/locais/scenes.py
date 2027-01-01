@@ -1,10 +1,11 @@
 import numpy as np, struct, json, sys, subprocess, math, os, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-A='/home/claude/ext/tex/o/sources/materials/ambientcg/'; OUT='/home/claude/web/locais/'; os.makedirs(OUT,exist_ok=True)
+AQUI=os.path.dirname(os.path.abspath(__file__)); T=os.path.join(AQUI,'../../locais/t/') if os.path.isdir(os.path.join(AQUI,'../../locais/t')) else '/home/claude/arena-ar/locais/t/'; OUT=os.environ.get('SAI','/tmp/locais')+'/'; os.makedirs(OUT,exist_ok=True)
 FB='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 # Placas em inglês, para a versão do portal: python3 scenes.py placas-en grava sinais-en.png e neon-en.jpg, com as peças nos mesmos lugares
 EN={'SETOR 04':'SECTOR 04','SAÍDA':'EXIT','CARGA PESADA':'HEAVY LOAD','PARE':'STOP','KARAOKÊ':'KARAOKE','LÁMEN 24H':'RAMEN 24H','CLUBE 9':'CLUB 9','FARMÁCIA':'PHARMACY','JOGOS':'GAMES','ABERTO':'OPEN','NOVA LUZ':'NEW DAY'}
 LING=''
+PORTAL=bool(os.environ.get('PORTAL')) # peças que só a versão do portal tem
 def tt(t): return EN.get(t,t) if LING else t
 def font(n,cond=False):
     return ImageFont.truetype(FB.replace('Sans-','SansCondensed-') if cond else FB,n)
@@ -18,7 +19,7 @@ MAT={
 _avg={}
 def avg(m):
     if m not in _avg:
-        im=Image.open(next(A+MAT[m][0]+'/'+f for f in os.listdir(A+MAT[m][0]) if 'Color' in f)).convert('RGB').resize((1,1),Image.BOX);_avg[m]=(np.array(im.getpixel((0,0)))/255.)**2.2*MAT[m][4]
+        im=Image.open(T+MAT[m][0].lower()+'.jpg').convert('RGB').resize((1,1),Image.BOX);_avg[m]=(np.array(im.getpixel((0,0)))/255.)**2.2*MAT[m][4]
     return _avg[m]
 class Scene:
     def __init__(s,name,dens=11): s.n=name;s.p=[];s.d=dens;s.B=[];s.dec=[];s.rng=random.Random(7)
@@ -62,6 +63,24 @@ class Scene:
         for w,y0,y1 in((.29,0,.09),(.21,.09,.22),(.15,.22,.34),(.1,.34,.62),(.07,.62,.86)): s.p.append(dict(t=0,c=[x,(y0+y1)/2,z],h=[L/2-.02,(y1-y0)/2,w],ry=ry,m='somb',tint=(1,1,1),em=None,nohit=False,skip='',uv=None,off=(0,0)))
         ca,sa=abs(math.cos(ry)),abs(math.sin(ry));w=(L*ca+.5*sa)/2;d=(L*sa+.5*ca)/2;s.B.append([round(v,3) for v in(x-w,0,z-d,x+w,.88,z+d)])
     def decal(s,k,c,w,h,face='y',ry=0): s.dec.append(dict(k=k,c=c,w=w,h=h,f=face,ry=ry))
+    # ---- peças altas do portal: sem elas, na rua ninguém chega escondido
+    def quiosque(s,x,z,ry=0,cor=(.1,.3,.28),L=2.3,P=1.5,H=2.25):
+        c,q=math.cos(ry),math.sin(ry);g=lambda a,b:(x+a*c+b*q,z-a*q+b*c)
+        s.on(x,z,.1,(L,H-.1,P),'reboco2',ry=ry,tint=tuple(v*2.4 for v in cor),solid=True);s.on(x,z,0,(L+.1,.1,P+.1),'concreto',ry=ry);s.on(x,z,H,(L+.5,.09,P+.5),'liso',ry=ry,tint=tuple(v*.55 for v in cor));s.on(x,z,H+.09,(L+.3,.06,P+.3),'metal',ry=ry)
+        X,Z=g(0,P/2+.02);s.on(X,Z,.95,(L*.82,1.1,.05),'ripa',ry=ry,tint=(.62,.64,.66));X,Z=g(0,P/2+.1);s.on(X,Z,.88,(L*.88,.06,.24),'liso',ry=ry,tint=(.5,.5,.52))
+        X,Z=g(0,P/2+.06);s.on(X,Z,2.07,(L*.9,.16,.1),'liso',ry=ry,tint=(.78,.52,.05))
+        X,Z=g(0,P/2+.16);s.on(X,Z,2.16,(L*.7,.03,.05),'luz',ry=ry,em=(34,22,11))
+        for k in(-1,1): X,Z=g(k*(L/2-.03),P/2-.03);s.on(X,Z,0,(.1,H,.1),'liso',ry=ry,tint=tuple(v*.6 for v in cor))
+    def lona(s,x,z,ry=0,L=2.0,H=2.05,cor=(.16,.26,.4)):
+        # andaime coberto: canos e lona em gomos, para pegar luz em ângulos diferentes
+        c,q=math.cos(ry),math.sin(ry);g=lambda a,b:(x+a*c+b*q,z-a*q+b*c);n=max(6,int(L/.13))
+        for i in range(n):
+            a=(i+.5)/n*L-L/2;X,Z=g(a,.05+.02*math.sin(i*.9));s.on(X,Z,.1+.05*math.sin(i*.8),(L/n*1.16,H-.18,.02),'liso',ry=ry+(.42 if i%2 else -.36)+.12*math.sin(i*1.3),tint=tuple(v*(.94+.05*(i%3)) for v in cor))
+        for a in(-L/2,L/2):
+            for b in(-.3,.0): X,Z=g(a,b);s.cyl([X,H/2,Z],.024,H+.1,'y','liso',tint=(.55,.5,.42),seg=8)
+            X,Z=g(a,-.15);s.on(X,Z,.02,(.07,.05,.5),'liso',ry=ry,tint=(.4,.36,.3))
+        X,Z=g(0,-.01);s.on(X,Z,H-.03,(L+.1,.05,.05),'liso',ry=ry,tint=(.55,.5,.42));s.on(X,Z,.5,(L,.04,.04),'liso',ry=ry,tint=(.55,.5,.42))
+        ca,sa=abs(c),abs(q);w,d=(L*ca+.4*sa)/2,(L*sa+.4*ca)/2;s.B.append([round(v,3) for v in(x-w,0,z-d,x+w,H,z+d)])
 # ----- atlas de sinalização
 DK={}
 def atlas_dec():
@@ -312,6 +331,9 @@ def rua(spp):
     lixeira(-5.9,-1.2,math.pi/2,(.05,.17,.1));lixeira(5.9,.6,-math.pi/2,(.06,.12,.2));lixeira(5.8,-6.6,-math.pi/2,(.05,.17,.1))
     for a in[(-5.8,3.9,0,1.0,.2),(-5.7,4.95,0,.9,-.1),(-5.75,4.0,1.0,.8,.5),(5.8,6.0,0,1.1,0),(.3,-9.3,0,1.1,.3),(1.4,-9.5,0,1.0,-.1),(-.6,10.2,0,1.05,.2)]: s.caixote(a[0],a[1],a[2],a[3],a[4],solid=a[2]==0)
     for x,z,c in[(-6.1,-7.2,(.12,.26,.42)),(-6.1,-7.9,(.45,.1,.06)),(6.1,4.5,(.45,.1,.06)),(3.6,-6.0,(.5,.36,.06))]: s.tambor(x,z,c)
+    if PORTAL:
+        s.container(-2.75,-9.7,cor=(.85,.34,.18),L=3.0);s.quiosque(5.95,-10.6,-math.pi/2,cor=(.2,.34,.32));s.lona(3.3,-.5,.05,L=2.1);s.quiosque(-5.95,1.5,math.pi/2,cor=(.38,.22,.18))
+        s.quiosque(5.95,8.9,-math.pi/2,cor=(.22,.28,.38));s.lona(-5.6,6.6,-.08,L=1.9,cor=(.5,.29,.13));s.lona(-2.9,10.6,.06,L=2.0,cor=(.2,.32,.24));s.lona(-3.5,-2.6,.1,L=2.1,cor=(.42,.38,.24))
     # postes
     for x,z in((-4.55,-8.6),(4.55,-.6),(-4.55,8.4)):
         g=-1 if x<0 else 1;s.cyl([x,2.7,z],.06,5.4,'y','liso',tint=(.1,.1,.11),seg=10,solid=True);s.box([x-g*.6,5.42,z],(1.4,.07,.09),'liso',tint=(.1,.1,.11));s.box([x-g*1.15,5.37,z],(.5,.05,.18),'luz',em=(190,122,62))
