@@ -212,7 +212,7 @@ export function hud(dt) {
     const vv = v && (E.time - (b.vis ?? -9) < 2.2 || b.st) && !TIPO[b.tipo]?.forte;
     b.el.style.display = vv ? '' : 'none';
     if (vv) {
-      b.el.style.transform = `translate(${((proj.x + 1) / 2) * innerWidth}px,${((1 - proj.y) / 2) * innerHeight}px) translate(-50%,-100%)`;
+      b.el.style.transform = `translate(${((proj.x + 1) / 2) * (liga.area ? liga.area().w : innerWidth)}px,${((1 - proj.y) / 2) * (liga.area ? liga.area().h : innerHeight)}px) translate(-50%,-100%)`;
       b.el.querySelector('b').style.width = (b.hp / (b.max || 100)) * 100 + '%';
       const s = b.el.lastElementChild;
       if (s.textContent !== b.st) s.textContent = b.st;
@@ -280,7 +280,7 @@ export function draw(dt) {
     fp.step(
       dt,
       cam.quaternion,
-      innerWidth / innerHeight,
+      cam.aspect,
       E.mode === 'ar' ? E.walkE : Math.min(1, Math.hypot(E.mv.x, E.mv.y) * 0.7),
       E.mode === 'ar' ? null : {x: E.mv.x, z: E.mv.y, fase: P.andou || 0},
     );

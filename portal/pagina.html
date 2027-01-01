@@ -11,6 +11,20 @@
 @font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fontes/barlow-semi-600.woff2) format("woff2")}
 @font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fontes/barlow-semi-700.woff2) format("woff2")}
 {{estilos}}
+/* A página inteira é a área visível (portal/janela.js): o que é fixo passa a contar a partir dela */
+html{background:var(--deep2);overflow:hidden}body{position:fixed;left:var(--x,0);top:var(--y,0);width:var(--w,100%);height:var(--h,100%);transform:translateZ(0)}
+#scope{background:radial-gradient(circle at 50% 50%,#0000 0 calc(var(--h)*.41),#050807 calc(var(--h)*.43))}#scope svg{width:calc(var(--h)*.86);height:calc(var(--h)*.86)}
+#dir::after{top:max(-150px,calc(var(--h)*-.4))}.wheel{width:min(276px,calc(var(--h)*.94));height:min(276px,calc(var(--h)*.94))}
+#fps{position:fixed;left:calc(50% + 90px);top:2px;z-index:8;pointer-events:none;font:600 11px/1.3 ui-monospace,monospace;color:#fffc;text-shadow:0 1px 2px #000}
+#inicio{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff1f;font-size:15px;line-height:1.3}
+/* Toque: tudo escala com a altura da tela (--u). Esquerda anda; o canto direito age; o meio e a arma ficam livres */
+body:not(.mouse) #radar{width:calc(var(--u)*80px);height:calc(var(--u)*80px);right:0;top:8px}
+body:not(.mouse) #open{width:44px;height:44px;right:calc(var(--u)*80px + 8px);top:8px}
+body:not(.mouse) #stick{width:calc(var(--u)*116px);height:calc(var(--u)*116px);left:10px;bottom:8px}body:not(.mouse) #knob{width:calc(var(--u)*50px);height:calc(var(--u)*50px);margin:calc(var(--u)*-25px)}
+body:not(.mouse) #life{left:8px;top:12px}
+body:not(.mouse) #wep{right:auto;left:calc(var(--u)*116px + 24px);bottom:4px;width:calc(var(--u)*124px);height:calc(var(--u)*48px);background:#0b292899}
+body:not(.mouse) #gren{width:calc(var(--u)*60px);height:calc(var(--u)*60px);right:4px;bottom:calc(var(--u)*100px)}
+body:not(.mouse) #aim{width:calc(var(--u)*66px);height:calc(var(--u)*66px);left:auto!important;right:4px;bottom:calc(var(--u)*24px)}
 /* Acerto, vida do inimigo e dano no jogador: âmbar, nunca vermelho */
 #cross.hit{border-color:#ffc23d}#cross.hit::after{background:#ffc23d}.tag b{background:#ffc23d}
 #hurt{box-shadow:inset 0 0 90px 30px #ffb03a}#dir::after{border-top-color:#ffb03a}
@@ -31,6 +45,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
 </head>
 <body>
 {{partida}}
+<div id="fps" hidden></div>
 <section id="start"><div>
   <div><h1>Visor Down</h1>
   <p id="intro" data-t="intro"></p>
@@ -42,6 +57,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
     <li class="m" data-t="mouse2"></li>
     <li data-t="clarao"></li>
   </ul>
+  <p id="inicio" data-t="inicio" hidden></p>
   <p id="ar" role="status" data-t="carregando"></p></div>
   <div><div id="car"></div><div id="sob" hidden></div><div id="loc" hidden></div>
   <div class="gos"><button class="go" id="go" disabled data-t="jogar"></button></div></div>

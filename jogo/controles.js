@@ -240,15 +240,16 @@ function cancelAim() {
   s.style.touchAction = 'none';
   const at = e => {
     const r = s.getBoundingClientRect();
-    let x = (e.clientX - r.left - r.width / 2) / 46,
-      y = (e.clientY - r.top - r.height / 2) / 46;
+    const raio = E.semCamera ? r.width * 0.43 : 46; // no portal, o direcional muda de tamanho com a tela
+    let x = (e.clientX - r.left - r.width / 2) / raio,
+      y = (e.clientY - r.top - r.height / 2) / raio;
     const l = Math.hypot(x, y);
     if (l > 1) {
       x /= l;
       y /= l;
     }
     E.mv = l < 0.15 ? {x: 0, y: 0} : {x, y};
-    $('knob').style.transform = `translate(${x * 40}px,${y * 40}px)`;
+    $('knob').style.transform = `translate(${x * raio * 0.87}px,${y * raio * 0.87}px)`;
   };
   drag(
     s,

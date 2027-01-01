@@ -41,7 +41,17 @@ function lens() {
     k = Math.max(innerWidth / w, innerHeight / h);
   return (2 * Math.atan(innerHeight / k / 2 / f) * 180) / Math.PI;
 }
+// No portal, vale a área que aparece na tela (portal/janela.js), e a abertura de lado a lado tem limite: em tela larga e baixa,
+// a vertical fixa esticava a imagem para mais de 120 graus, e tudo parecia longe
+const DE_LADO = 98;
 export function size() {
+  const a = liga.area && liga.area();
+  if (a) {
+    R.setSize(a.w, a.h);
+    cam.aspect = a.w / a.h;
+    cam.fov = cam.aspect < 1 ? 76 : Math.min(62, (Math.atan(Math.tan((DE_LADO * Math.PI) / 360) / cam.aspect) * 360) / Math.PI);
+    return cam.updateProjectionMatrix();
+  }
   R.setSize(innerWidth, innerHeight);
   if (xr.on) {
     cam.aspect = innerWidth / innerHeight;

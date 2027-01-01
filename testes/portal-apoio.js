@@ -23,6 +23,8 @@ export const test = base.extend({
       await c.addInitScript(([g, q, m]) => { if (!m) Element.prototype.requestPointerLock = () => Promise.reject(new DOMException('teste', 'NotAllowedError')); if (q) window.arenaStop = 1; let a = 1; window.semear = n => { a = n; }; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
         window.pediuCamera = 0; if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => { window.pediuCamera++; return Promise.reject(Error('câmera')); };
         for (const k in g) localStorage.setItem(k, g[k]); }, [op.guardado || {}, !!op.parado, !!op.mouse]);
+      await c.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject(new DOMException('teste', 'NotAllowedError')); }); // em tela cheia, o teste não consegue girar a tela
+      if (op.antes) await c.addInitScript(op.antes);
       const p = await c.newPage(); vigia(p, erros); p.on('response', async r => { try { pedidos.set(r.url(), (await r.body()).length); } catch (e) {} });
       await p.goto(URL_PORTAL + (op.idioma === undefined ? '?lang=pt' : op.idioma && '?lang=' + op.idioma), {waitUntil: 'domcontentloaded'}); await p.waitForFunction(() => window.arenaOk, null, {timeout: 120000}); return p;
     }});

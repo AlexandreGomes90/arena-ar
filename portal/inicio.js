@@ -14,6 +14,7 @@ import {ai, call, stepBots} from '../jogo/inimigos.js?v=24';
 import {TX, idioma} from './textos.js?v=24';
 import {abriu, partida, aoMudarSom} from './sdk.js?v=24';
 import {size, ritmo} from '../jogo/tela.js?v=24';
+import {area, cheia} from './janela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
 import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
@@ -25,6 +26,7 @@ import {arsenal} from '../jogo/arsenal.js?v=24';
 import {poe, campoItens} from '../jogo/itens.js?v=24';
 import {ponto} from '../jogo/ponto.js?v=24';
 import '../jogo/turma.js?v=24';
+import './teste.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
@@ -71,6 +73,7 @@ $('go').onclick = async () => {
   if (abrindo) return;
   abrindo = true;
   try {
+    cheia(); // idem: tela cheia só sai do toque
     sound(); // direto no toque: o iPhone só libera o som assim
     const travou = prende(); // o navegador só prende o mouse se o pedido sair do clique
     manterAcesa();
@@ -103,6 +106,7 @@ aoMudarSom(silencia);
 
 // Para os testes
 window.arena = {
+  area,
   brilho,
   extra,
   CORES,
