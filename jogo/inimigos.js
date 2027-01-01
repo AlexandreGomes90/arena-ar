@@ -702,9 +702,9 @@ export function stepBots(dt) {
       b.proxInv = E.time + TT.T.folga;
     }
     if (TT && b.refugio > 0) {
-      TT.refugia(b, dt, dist);
+      TT.refugia(b, dt);
       sp = TT.T.foge;
-      if (b.toca && Math.hypot(b.v.x, b.v.z) > 1.5) look = b.toca; // corre olhando para onde vai, e mostra as costas
+      if (!ve && b.toca && Math.hypot(b.v.x, b.v.z) > 1.5) look = b.toca; // corre olhando para onde vai; se vê o jogador, corre de frente para ele, atirando
     }
     if (b.guarda) {
       b.esc = Math.max(b.esc, 0.2);
@@ -768,11 +768,16 @@ export function stepBots(dt) {
       low = b.inv.low;
       b.rest = 0;
       b.rota = null;
+      // Avisa e corre atirando
+      if (b.inv.f < 2 && ve && inf_fire() && (b.next = (b.next || 0) - dt) <= 0) {
+        b.next = TT.T.cadencia * (b.inv.f ? 1 : 2);
+        enemyShot(b, TT ? TT.tipo(t) : t, D);
+      }
     } else if (ve) {
       b.viuEm = E.time;
       b.see += dt;
-      if (inf_fire() && b.see > D.react * (TT ? TT.T.reage : 1) && b.born <= 0 && !(b.esc > 0) && !(b.carr > 0)) {
-        if (b.tipo === 'granadeiro' || (TT && (b.arr > 0 || (b.ato > 0 && b.cool < 0 && !b.rest && Math.random() < TT.T.granada)))) {
+      if (inf_fire() && b.see > D.react * (TT ? TT.T.reage : 1) && b.born <= 0 && (TT || !(b.esc > 0)) && !(b.carr > 0)) {
+        if (b.tipo === 'granadeiro' || (TT && (b.arr > 0 || !(b.refugio > 0)) && (b.arr > 0 || (b.ato > 0 && b.cool < 0 && !b.rest && Math.random() < TT.T.granada)))) {
           if (granadeiro(b, t, D, dt)) {
             go = null;
             sp = 0;
@@ -793,7 +798,7 @@ export function stepBots(dt) {
             laser(b);
             if (b.mira <= 0) {
               b.mira = 0;
-              enemyShot(b, t, D, Math.random() < D.hit * 2.6);
+              enemyShot(b, TT ? TT.tipo(t) : t, D, Math.random() < D.hit * 2.6);
               b.cool = rndR(t.pausa);
             }
           }
@@ -804,11 +809,11 @@ export function stepBots(dt) {
             b.lock = P.p.clone();
           }
           if (b.rest) {
-            sp *= 0.45;
+            sp *= TT && b.esc > 0 ? 0.85 : 0.45;
             b.next -= dt;
             if (b.next <= 0) {
               b.next = t.tiros > 4 ? 0.09 : 0.12;
-              enemyShot(b, t, D, false, mira);
+              enemyShot(b, TT ? TT.tipo(t) : t, D, false, mira);
               if (!--b.rest) {
                 b.cool = rndR(t.pausa) * (b.furia ? 0.6 : TT ? TT.T.pausa : 1);
                 b.gt = 0;
@@ -824,13 +829,13 @@ export function stepBots(dt) {
     } else {
       const f = clear(eye(b), P.p) && !P.dead;
       if (f && !lost && b.see > 0) S.fu.efeito++;
-      b.see = 0;
+      if (!(TT && E.time - (b.viuEm ?? -9) < TT.T.lembra)) b.see = 0; // o Titã acabou de ver o jogador: não precisa reagir de novo
       b.mira = 0;
       // A pessoa se abaixou no meio da rajada: o resto dela bate na cobertura
       if (E.semCamera && b.rest && !b.carr && !P.dead && E.time - (b.viuEm ?? -9) < 0.9) {
         if ((b.next -= dt) <= 0) {
           b.next = 0.12;
-          enemyShot(b, t, D);
+          enemyShot(b, TT ? TT.tipo(t) : t, D);
           if (!--b.rest) b.cool = rndR(t.pausa);
         }
       } else b.rest = 0;
