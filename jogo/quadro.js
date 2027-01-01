@@ -181,7 +181,7 @@ export function hud(dt) {
       e.lastElementChild.style.left = clamp((1 - P.rel / P.relT) * 100, 0, 100).toFixed(1) + '%';
       e.classList.toggle('errou', !!P.relF);
     }
-    $('wep').classList.toggle('agora', naFaixa());
+    $('wep').classList.toggle('agora', naFaixa() && !(E.semCamera && E.entrada === 'toque')); // no toque do portal, quem acende é o botão de recarregar
     $('wep').classList.toggle('ok', P.relOk > 0);
   }
   if (E.duel)

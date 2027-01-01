@@ -94,10 +94,10 @@ test('Dedo no tiro quando surge uma tela por cima: soltar não escolhe nada sozi
   await p.desce(1, x, y); await p.waitForTimeout(80); await p.sobe(1); await p.waitForTimeout(400); expect(await p.evaluate(() => !!window.escolheu)).toBe(true);
 });
 test('Trocar de arma com toque de verdade: a roda abre, a escolha vale, e nenhum clique sobra para o que surgiu por baixo', async ({portal}) => {
-  const p = await entra(portal), [x, y] = await p.meio('#wep'), toca = async (x, y) => { await p.desce(1, x, y); await p.waitForTimeout(80); await p.sobe(1); await p.waitForTimeout(300); };
+  const p = await entra(portal), [x, y] = await p.meio('#wep'), toca = async (x, y, t = 80) => { await p.desce(1, x, y); await p.waitForTimeout(t); await p.sobe(1); await p.waitForTimeout(300); };
   await p.evaluate(() => { window.cliques = 0; addEventListener('click', () => window.cliques++, true); arena.mags[arena.cur] = 1e3; });
-  const a = await p.evaluate(() => arena.cur); await toca(x, y); await expect(p.locator('#arms')).toBeVisible();
+  const a = await p.evaluate(() => arena.cur); await toca(x, y, 380); await expect(p.locator('#arms')).toBeVisible();
   const r = await p.locator('#arms').boundingBox(); let trocou = false;
-  for (const g of [0, 90, 180, 270, 45, 135, 225, 315]) { if (await p.locator('#arms').isHidden()) break; await toca(r.x + r.width / 2 + Math.cos(g * Math.PI / 180) * r.width * 0.36, r.y + r.height / 2 + Math.sin(g * Math.PI / 180) * r.height * 0.36); trocou = (await p.evaluate(() => arena.cur)) !== a; if (trocou) break; if (await p.locator('#arms').isHidden()) { await p.evaluate(() => (arena.mags[arena.cur] = 1e3)); await toca(x, y); } }
+  for (const g of [0, 90, 180, 270, 45, 135, 225, 315]) { if (await p.locator('#arms').isHidden()) break; await toca(r.x + r.width / 2 + Math.cos(g * Math.PI / 180) * r.width * 0.36, r.y + r.height / 2 + Math.sin(g * Math.PI / 180) * r.height * 0.36); trocou = (await p.evaluate(() => arena.cur)) !== a; if (trocou) break; if (await p.locator('#arms').isHidden()) { await p.evaluate(() => (arena.mags[arena.cur] = 1e3)); await toca(x, y, 380); } }
   expect(trocou).toBe(true); await expect(p.locator('#arms')).toBeHidden(); expect(await p.evaluate(() => window.cliques)).toBe(0);
 });

@@ -63,3 +63,12 @@ test('Roda de granadas: toque demorado ou escorregado ainda lança; segurar abre
   // A roda das armas também não fica no meio
   const a = await caixa(p, '#wep'); await d.desce((a[0] + a[2]) / 2, (a[1] + a[3]) / 2); await p.waitForTimeout(500); await expect(p.locator('#arms')).toBeVisible(); expect(toca(await caixa(p, '#arms'), await caixa(p, '#cross'))).toBe(false); await d.sobe();
 });
+
+test('Troca rápida: um toque no quadro volta à arma anterior e já dá para atirar; só com o rifle, recarrega', async ({portal}) => {
+  const p = await portal.abre(celular({guardado: {'arena-carreira': TUDO, 'visor-teclas': '1'}, parado: true})), d = await dedos(p); await joga(p); const a = await caixa(p, '#wep'), toque = async () => { await d.desce((a[0] + a[2]) / 2, (a[1] + a[3]) / 2); await p.waitForTimeout(70); await d.sobe(); await p.waitForTimeout(120); }, cur = () => p.evaluate(() => arena.cur);
+  await p.evaluate(() => { arena.pick(3); arena.pick(2); arena.mags[2] = 4; }); await toque(); expect(await cur()).toBe(3); await expect(p.locator('#arms')).toBeHidden(); expect(await p.evaluate(() => { const P = arena.P; let t = 0; while (P.cool > 0 && t < 3) { P.hp = 100; arena.step(1 / 40); t += 1 / 40; } return t; }), 'segundos até poder atirar').toBeLessThan(0.45); await toque(); expect(await cur()).toBe(2);
+  // No meio da recarga, também troca: é quando mais precisa
+  await p.evaluate(() => { arena.reload(); }); await toque(); expect(await p.evaluate(() => [arena.cur, arena.P.rel])).toEqual([3, 0]);
+  // Missão só de rifle: não há para onde trocar
+  await p.evaluate(() => { arena.car.so = 2; arena.pick(2); arena.mags[2] = 4; }); await toque(); expect(await p.evaluate(() => [arena.cur, arena.P.rel > 0])).toEqual([2, true]);
+});

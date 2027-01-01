@@ -227,15 +227,22 @@ wheelUI(
   E.semCamera ? 420 : 260,
   E.semCamera,
 );
+// Portal: um toque no quadro volta para a arma anterior, sem parar para abrir a roda no meio da luta. Recarregar tem botão próprio
+const serve = i => !E.car.on || (E.car.libera(i) && (E.car.so === null || E.car.so === i)),
+  troca = () => {
+    const i = [E.prev2, 2, 1, 0, 3, 4, 5].find(i => i !== E.cur && serve(i));
+    if (i === undefined) reload();
+    else pick(i);
+  };
 wheelUI(
   $('wep'),
   $('arms'),
   armas,
   k => pick(+k),
   // Pente cheio não tem o que recarregar: o toque abre a roda
-  abre => (P.rel || mags[E.cur] < ARM[E.cur].m ? reload() : abre()),
+  abre => E.semCamera ? troca() : (P.rel || mags[E.cur] < ARM[E.cur].m ? reload() : abre()),
   // Recarga ativa: o acerto conta quando o dedo encosta. O erro só conta quando solta, para segurar e trocar de arma continuar livre
-  () => naFaixa() && (ativa(), true),
+  () => !E.semCamera && naFaixa() && (ativa(), true),
 );
 function cancelAim() {
   E.aim = null;
