@@ -39,7 +39,7 @@ if ( uDet > 0. ) {
   ${trinca ? `{ float t = g1.b * ${piso ? '.45' : '.8'}; diffuseColor.rgb *= 1. - .62 * t; gH -= t * .006; }` : ''}
   ${piso ? 'diffuseColor.rgb *= 1. - .22 * smoothstep( .62, .9, g2.r * .5 + g1.r * .5 );' : `
   float suja = pe * ( 1. - smoothstep( 0., .6, gP.y + ( g2.r - .5 ) * .35 ) ), esc = pe * smoothstep( .6, .95, texture2D( tGas, vec2( gu.x * 1.1, gu.y * .045 ) ).r ) * smoothstep( .4, 3., gP.y );
-  diffuseColor.rgb *= ( 1. - .42 * suja ) * ( 1. - ${metal ? '.38' : '.09'} * esc ); gR += .15 * suja;`}
+  diffuseColor.rgb *= ( 1. - .42 * suja ) * ( 1. - ${metal ? '.24' : '.09'} * esc ); gR += .15 * suja;`}
   if ( gB.z > 0. ) {
     vec2 q = min( gB.xy, gB.zw - gB.xy ) * .001; float d = min( q.x, q.y ), lado = min( gB.z, gB.w ) * .001, larg = clamp( lado * .16, .008, .05 );
     float e = smoothstep( .1, .55, ( 1. - d / larg ) + ( g2.r - .62 ) * 2.1 + ( gr ) * .7 ) * step( d, larg * 1.9 );

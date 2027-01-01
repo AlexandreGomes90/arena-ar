@@ -3,6 +3,9 @@ import {E} from '../jogo/estado.js?v=24';
 import {VIEW, PEGA} from './fp.js?v=24';
 import {carregar} from '../jogo/carga.js?v=24';
 import {TX, idioma} from './textos.js?v=24';
+// Antes de qualquer local: se o local carregasse primeiro, ficava sem acabamento a partida inteira
+import './parede.js?v=24';
+import './vida.js?v=24';
 
 E.semCamera = true;
 // A página nasce em inglês. data-t: texto. data-l: nome para o leitor de tela

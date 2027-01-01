@@ -28,15 +28,19 @@ export function mostra(p) {
   sun.position.set(...p.h.sol.slice(0, 3)).multiplyScalar(6);
 }
 locais.vivos = {};
+// Carrega um local e, no portal, aplica o acabamento. Todo caminho passa por aqui: menu, partida e troca
+export async function traz(n) {
+  const p = await locais.get(n);
+  if (liga.parede) await liga.parede(p);
+  if (liga.vida) liga.vida(p);
+  return p;
+}
 export async function vai(n) {
   if (E.lugar && E.lugar.nome === n) return;
   $('espera').textContent = TX.carregando(LUG[n]);
   $('espera').hidden = false;
   try {
-    const p = await locais.get(n);
-    if (liga.parede) await liga.parede(p); // acabamento do portal
-    if (liga.vida) liga.vida(p);
-    E.lugar = p;
+    E.lugar = await traz(n);
   } catch (e) {
     console.warn(e);
     E.lugar = null;

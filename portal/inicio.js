@@ -32,7 +32,6 @@ import {corpo, quer, agacha, pula, zera, firmeza} from './corpo.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {detalhe} from './parede.js?v=24';
 import {contorno} from './pele.js?v=24';
-import './vida.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
 arsenal().catch(e => console.warn(e));

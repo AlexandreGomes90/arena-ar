@@ -53,6 +53,7 @@ for (const t of quais.split(',')) {
     await p.evaluate(async q => {
       const A = arena, P = A.P, E = A.E;
       semear(11);
+      if (A.detalhe) A.detalhe.on = A.extra.brilho = true; // sem placa de vídeo, o jogo desliga o acabamento sozinho; na foto ele aparece
       A.C.revidam = false;
       P.hp = 80; P.rel = 0; E.firing = false; E.aimOn = q === 'mira';
       P.p.set(A.lugar.h.ini[0], 1.62, A.lugar.h.ini[1]); P.yaw = A.lugar.h.ini[2]; P.pitch = -0.03;

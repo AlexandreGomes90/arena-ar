@@ -8,7 +8,7 @@ import {HX, HZ, H, R, scene, sun, L, B, room, roomB, arG, floor} from './cena.js
 import {tone} from './som.js?v=24';
 import {say, stow, menus} from './interface.js?v=24';
 import {parts} from './efeitos.js?v=24';
-import {LUG, locais, mostra, vai, ambiente, furos} from './lugares.js?v=24';
+import {traz, LUG, mostra, vai, ambiente, furos} from './lugares.js?v=24';
 import {net} from './rede.js?v=24';
 import {pick} from './armas.js?v=24';
 import {aviso, campo, semMoveis} from './ambiente.js?v=24';
@@ -182,7 +182,7 @@ export async function previa() {
   if (E.run || E.duel) return;
   const n = alvoLocal();
   try {
-    const p = await locais.get(n);
+    const p = await traz(n);
     if (E.run || E.duel || alvoLocal() !== n) return;
     E.lugar = p;
     setMode('sala');
