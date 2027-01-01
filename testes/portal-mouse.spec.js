@@ -2,7 +2,8 @@
 import {test, expect, montado, joga, TUDO} from './portal-apoio.js';
 montado();
 const abreMouse = (portal, op = {}) => portal.abre({guardado: {'arena-carreira': TUDO, ...op.guardado}, tela: {viewport: {width: 1216, height: 684}, ...op.tela}, parado: op.parado, mouse: true}),
-  preso = (p, v = true) => p.waitForFunction(v => (document.pointerLockElement === document.getElementById('view')) === v, v, {timeout: 5000}),
+  // Lê o estado direto, sem esperar quadro: sem placa de vídeo, um quadro leva até 3,5 s, e o mouse já preso parecia solto (medido em 01/01/2027)
+  preso = (p, v = true) => expect.poll(() => p.evaluate(() => document.pointerLockElement === document.getElementById('view')), {timeout: 20000, message: v ? 'mouse preso' : 'mouse solto'}).toBe(v),
   estado = p => p.evaluate(() => ({yaw: arena.P.yaw, pitch: arena.P.pitch, x: arena.P.p.x, z: arena.P.p.z, pente: arena.mags[arena.cur], cur: arena.cur, mira: arena.E.aimOn, rel: arena.P.rel, mv: arena.E.mv, fogo: arena.E.firing, pausa: !document.getElementById('panel').hidden}));
 
 // Sem tela de verdade, o navegador de teste devolve o cursor ao centro e zera o movimento: o aviso é criado aqui, como o sistema mandaria
