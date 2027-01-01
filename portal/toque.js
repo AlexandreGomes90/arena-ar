@@ -195,6 +195,17 @@ $('open').addEventListener('pointerdown', e => {
   $('open').click();
 });
 
+// Controle que vale no encostar não pode soltar clique depois: quando o dedo sai, o navegador manda o clique para o que
+// estiver embaixo, e ele fechava a pausa recém-aberta. Valeria também para a tela de fim e para as cartas de melhoria
+const CONTROLES = '#view,#stick,#tiro,#aim,#recarrega,#agacha,#pula,#open,#gren';
+document.addEventListener(
+  'touchstart',
+  e => {
+    if (E.run && E.entrada === 'toque' && e.cancelable && e.target.closest?.(CONTROLES)) e.preventDefault();
+  },
+  {capture: true, passive: false},
+);
+
 // ---- Andar: o direcional nasce onde o polegar esquerdo encostar
 const dir = $('stick'),
   nó = $('knob'),

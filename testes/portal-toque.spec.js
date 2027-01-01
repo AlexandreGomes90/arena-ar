@@ -73,3 +73,23 @@ test('Pausa no toque: sensibilidades, tamanho dos botões, ajuda e tiro automát
   await p.locator('#t-auto').check(); await p.locator('#t-ajuda').uncheck(); await p.locator('#close').tap(); expect((await p.locator('#tiro').boundingBox()).width / antes).toBeCloseTo(1.25, 1);
   expect(JSON.parse(await p.evaluate(() => localStorage.getItem('visor-toque')))).toEqual({sens: 1.6, mira: 0.7, botoes: 1.25, ajuda: false, auto: true});
 });
+test('Pausa com toque de verdade: abre e continua aberta depois de soltar o dedo, em todo tamanho de tela', async ({portal}) => {
+  test.setTimeout(400000);
+  const p = await entra(portal), pausa = p.locator('#panel');
+  for (const [width, height] of [[667, 375], [740, 340], [800, 360], [844, 390], [851, 393], [874, 290], [874, 402], [915, 412]]) {
+    await p.setViewportSize({width, height}); await p.waitForTimeout(300);
+    const q = await p.locator('#open').boundingBox();
+    for (const [fx, fy] of [[0.15, 0.5], [0.5, 0.5], [0.85, 0.5], [0.5, 0.85]]) {
+      await p.desce(1, q.x + q.width * fx, q.y + q.height * fy); await p.waitForTimeout(80); await p.sobe(1); await p.waitForTimeout(350);
+      await expect(pausa, `${width}x${height} em ${fx}, ${fy}`).toBeVisible({timeout: 1000}); await p.locator('#close').tap(); await expect(pausa).toBeHidden();
+    }
+  }
+});
+test('Dedo no tiro quando surge uma tela por cima: soltar não escolhe nada sozinho', async ({portal}) => {
+  const p = await entra(portal), [x, y] = await p.meio('#tiro');
+  // Um botão que nasce debaixo do dedo, como os da tela de fim e das cartas
+  await p.evaluate(() => { document.getElementById('tiro').addEventListener('pointerdown', () => { const b = document.createElement('button'); b.id = 'nasceu'; b.style.cssText = 'position:fixed;inset:0;z-index:99'; b.onclick = () => (window.escolheu = 1); document.body.append(b); }, {once: true}); });
+  await p.desce(1, x, y); await p.waitForTimeout(80); await p.sobe(1); await p.waitForTimeout(400); expect(await p.evaluate(() => [!!document.getElementById('nasceu'), !!window.escolheu])).toEqual([true, false]);
+  // E o toque seguinte, de propósito, vale
+  await p.desce(1, x, y); await p.waitForTimeout(80); await p.sobe(1); await p.waitForTimeout(400); expect(await p.evaluate(() => !!window.escolheu)).toBe(true);
+});
