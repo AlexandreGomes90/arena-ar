@@ -197,7 +197,7 @@ $('open').addEventListener('pointerdown', e => {
 
 // Controle que vale no encostar não pode soltar clique depois: quando o dedo sai, o navegador manda o clique para o que
 // estiver embaixo, e ele fechava a pausa recém-aberta. Valeria também para a tela de fim e para as cartas de melhoria
-const CONTROLES = '#view,#stick,#tiro,#aim,#recarrega,#agacha,#pula,#open,#gren';
+const CONTROLES = '#view,#stick,#tiro,#aim,#recarrega,#agacha,#pula,#open,#gren,#wep,#wheel,#arms';
 document.addEventListener(
   'touchstart',
   e => {
