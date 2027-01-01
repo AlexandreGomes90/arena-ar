@@ -1,4 +1,5 @@
-// A luta com o Titã, só na missão dele. A vida é a mesma de antes: ela dura mais porque ele luta melhor.
+// A luta com o Titã, só na missão dele. A vida é a mesma de antes, mas a armadura conta: tiro na cabeça tira 44% menos, e no peito, 26% menos.
+// O resto do tempo a mais vem de ele lutar melhor.
 // Ao perder cada quarto da vida, ele solta fumaça, corre para trás de uma peça alta e joga granada dali enquanto os soldados atacam.
 // Nunca some nem fica sem levar dano: dá para achar e acertar. Na sobrevivência, ele continua como era
 import {V, eye} from '../jogo/base.js?v=24';

@@ -696,6 +696,11 @@ export function stepBots(dt) {
       b.bravo = E.time + 5;
       if (!b.dead && !t.base && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
     }
+    // Distraído no meio da investida: desiste dela. Sem isso, retomava a corrida depois, sem aviso novo
+    if (TT && b.inv && (d || b.blind)) {
+      b.inv = null;
+      b.proxInv = E.time + TT.T.folga;
+    }
     if (TT && b.refugio > 0) {
       TT.refugia(b, dt, dist);
       sp = TT.T.foge;

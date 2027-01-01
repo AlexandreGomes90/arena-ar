@@ -22,3 +22,7 @@ test('Fumaça nunca tapa a tela de quem está perto, e o Titã da sobrevivência
     A.car.stop(); A.setMode('sala'); const b = A.call('chefe'); o.ato = b && b.ato; b.hp = b.max; A.hurtBot(b, 20, 'tiro', 0, true, 'cabeca'); o.cheio = b.max - b.hp; A.hurtBot(b, 400, 'tiro', 0, true, 'tronco'); o.passa = b.hp / b.max; return o; });
   console.log(JSON.stringify(r)); for (const d of r.perto) expect(d).toBeGreaterThan(1.5); expect(r.ato).toBeUndefined(); expect(r.cheio).toBe(20); expect(r.passa).toBeLessThan(0.2);
 });
+test('Isca no meio do aviso cancela a investida: a próxima avisa de novo', async ({portal}) => {
+  const p = await abre(portal), r = await p.evaluate(() => { const A = arena, P = A.P, o = []; for (let s = 1; s <= 8; s++) { nova(s * 23); const b = () => chefe(); if (anda(40, () => b().inv && b().inv.f === 0) === null) continue; const isca = {k: 'de', on: 2, p: b().p.clone(), v: b().p.clone().multiplyScalar(0), g: {position: b().p.clone(), rotation: {}, traverse() {}, children: []}, t: 0}; isca.p.x += 1; A.things.push(isca); A.stepBots(1 / 40); const parou = !b().inv; A.things.splice(A.things.indexOf(isca), 1); let semAviso = 0; anda(1.5, () => { if (b().inv && b().inv.f === 1) semAviso = 1; }); o.push([parou, semAviso]); } return o; });
+  console.log(JSON.stringify(r)); expect(r.length).toBeGreaterThan(4); for (const q of r) expect(q).toEqual([true, 0]);
+});
