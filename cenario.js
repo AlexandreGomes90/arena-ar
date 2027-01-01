@@ -20,6 +20,9 @@ const M = {
   asfalto: ['asphalt031', 0.55, 0, 0.55, 1],
   pedra: ['pavingstones150', 0.7, 0, 0.75, 1.3],
   fachada: ['facade018a', 0.6, 0, 0.75, 1],
+  // Só nos locais do portal: tinta sobre concreto e lona
+  tinta: ['paintedplaster017', 0.7, 0, 1, 0.6],
+  lona: ['paintedplaster017', 0.82, 0, 1, 0.9],
 };
 const C0 = T.ShaderChunk,
   V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
@@ -77,7 +80,7 @@ export function createPlaces(R, quality) {
       }),
       L.loadAsync(url(nome + '-luz.jpg?v=24')),
       L.loadAsync(url(nome + '-dir.jpg?v=24')),
-      tex('sinais' + TX.placas + '.png?v=24', true, false),
+      tex('sinais' + TX.placas + (TX.folha || '.png') + '?v=24', true, false),
     ]);
     const n = new Uint32Array(buf, 0, 1)[0],
       h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))),
@@ -101,6 +104,7 @@ export function createPlaces(R, quality) {
       geo.setAttribute('uv', A(q.uv, Float32Array, 2));
       geo.setAttribute('uv1', A(q.l, Float32Array, 2));
       geo.setAttribute('color', A(q.c, Uint8Array, 4, 1));
+      if (q.e !== undefined) geo.setAttribute('borda', A(q.e, Uint16Array, 4)); // milímetros até as quinas: só nos locais do portal
       geo.setIndex(new T.BufferAttribute(new Uint16Array(buf, base + q.ix, q.i), 1));
       let m;
       if (q.m === 'luz') m = new T.MeshBasicMaterial({vertexColors: true, color: new T.Color(1.5, 1.5, 1.5)});

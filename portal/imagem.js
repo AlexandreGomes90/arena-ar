@@ -6,6 +6,7 @@ import {R, scene, cam} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
 import {calmo} from '../cenario.js?v=24';
 import {BRILHA, TAPA, CORPO} from '../jogo/base.js?v=24';
+import {contorno, CONTORNO, uDet} from './pele.js?v=24';
 
 // ---- Cor: sombra e luz puxam para tons diferentes; o preto continua preto. [sombra r g b, luz r g b, contraste, saturação, ganho]
 export const CORES = {
@@ -14,11 +15,13 @@ export const CORES = {
   rua: [-0.08, 0, 0.06, 0.04, 0, 0.02, 0.2, 1.06, 1.07],
   garagem: [-0.04, 0.01, 0.05, 0.04, 0.02, -0.04, 0.22, 1.08, 1.07],
 };
+// Sombra aberta: o detalhe no escuro continua visível, e o preto continua preto. No celular, ao ar livre, um pouco mais
+const ERGUE = matchMedia('(pointer:fine)').matches ? 0.42 : 0.62;
 const cor = new Float32Array(CORES.neutro); // um só para todos os materiais: a biblioteca guarda a referência
-for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms) T.ShaderLib[k].uniforms.uCor = {value: cor};
+for (const k in T.ShaderLib) if (T.ShaderLib[k].uniforms) Object.assign(T.ShaderLib[k].uniforms, {uCor: {value: cor}, uErgue: {value: ERGUE}});
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(
   'vec3 CustomToneMapping( vec3 color ) { return color; }',
-  `uniform mat3 uCor;
+  `uniform mat3 uCor; uniform float uErgue;
 vec3 CustomToneMapping( vec3 color ) {
   vec3 s = sqrt( ACESFilmicToneMapping( color ) );
   float l = dot( s, vec3( .3, .59, .11 ) );
@@ -26,6 +29,7 @@ vec3 CustomToneMapping( vec3 color ) {
   s = mix( s, s * s * ( 3. - 2. * s ), uCor[ 2 ].x );
   s *= ( 1. + mix( uCor[ 0 ], uCor[ 1 ], l ) ) * uCor[ 2 ].z;
   s = clamp( s, 0., 1. );
+  s = mix( s, pow( s, vec3( .74 ) ), uErgue * ( 1. - l ) * ( 1. - l ) );
   return s * s;
 }`,
 );
@@ -46,6 +50,11 @@ liga.folga = m => {
   }
   if (extra.brilho) {
     extra.brilho = false;
+    return true;
+  }
+  // Por último, o acabamento das superfícies. Não conta quem está travado em 30 quadros por segundo, como o iPhone com Pouca Energia
+  if (uDet.value && m > (fino ? 0.026 : 0.038)) {
+    uDet.value = 0;
     return true;
   }
   return false;
@@ -199,5 +208,8 @@ export const brilho = {
 };
 liga.brilho = brilho;
 // Trocou de local: troca a cor
-liga.cor = n => cor.set(CORES[n] || CORES.neutro);
+liga.cor = n => {
+  cor.set(CORES[n] || CORES.neutro);
+  contorno.cor.value.setRGB(...(CONTORNO[n] || CONTORNO.neutro));
+};
 if (E.lugar) liga.cor(E.lugar.nome);

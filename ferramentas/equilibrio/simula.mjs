@@ -10,9 +10,10 @@ import {prepara, abre, LIBERADO} from '../../testes/apoio.js';
 
 const [N = 200, ms = '0,1,2', ns = '0,1,2', ajuste] = process.argv.slice(2),
   MOUSE = !!process.env.MOUSE, GIRO = MOUSE ? 9 : 3.5, REAGE = MOUSE ? 0.3 : 0.45,
-  ERRO = +(process.env.ERRO || (MOUSE ? 0.42 : 0.63)), ABAS = +(process.env.ABAS || 2), INICIO = +(process.env.INICIO || 0); // INICIO: outra faixa de sorteios, para conferir com partidas novas
+  ERRO = +(process.env.ERRO || (MOUSE ? 0.42 : process.env.PAGINA ? 0.56 : 0.63)), ABAS = +(process.env.ABAS || 2), INICIO = +(process.env.INICIO || 0); // INICIO: outra faixa de sorteios, para conferir com partidas novas
 // Jogador mediano: demora a reagir, gira em velocidade de mão, erra a pontaria, anda de lado de vez em quando e não usa granada.
 // Tenta a recarga ativa em 60% das recargas, com erro de tempo; reage a 70% das granadas; busca 60% dos itens, quando dá
+// No portal, com toque, erra 11% menos: é o que se supõe da ajuda de mira (freio perto do alvo). Também sai andando de 70% das granadas jogadas por cima do abrigo
 // MOUSE=1: quem joga no computador vira mais rápido, reage antes e erra menos. É suposição, não medida de gente
 function lote({missao, nivel, de, ate, erro, giro, reage, lugar}) {
   const A = window.arena, P = A.P, c = A.car, G = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
@@ -32,7 +33,8 @@ function lote({missao, nivel, de, ate, erro, giro, reage, lugar}) {
           let m = null, md = 1e9;
           const gb = A.things.find(o => o.k === 'gb'); if (gb && gb.vai === undefined) gb.vai = Math.random() < .7;
           for (const b of A.bots) { if (b.off || b.dead || b.fora || b.born > 0) continue; const v = {x: b.p.x - P.p.x, y: 1.05 - P.p.y, z: b.p.z - P.p.z}, livre = !A.B.some(q => dentro(P.p, v, q)), n = Math.hypot(v.x, v.z) + (livre ? 0 : 30) + (b.escudo ? 20 : 0) - (b === alvo ? 1.5 : 0) - (b.arr > 0 ? 6 : 0); if (n < md) { md = n; m = {b, v, livre}; } }
-          if (gb && gb.vai && gb.t > .45) m = {b: gb, v: {x: gb.p.x - P.p.x, y: gb.p.y - P.p.y, z: gb.p.z - P.p.z}, livre: true, ja: 1};
+          const cima = gb && gb.ate && gb.ate.y < .3; if (cima && gb.vai && gb.t > .3 && !gb.foge) { gb.foge = 1; mv = Math.random() < .5 ? 1 : -1; mt = 1.6; }
+          if (gb && gb.vai && !cima && gb.t > .45) m = {b: gb, v: {x: gb.p.x - P.p.x, y: gb.p.y - P.p.y, z: gb.p.z - P.p.z}, livre: true, ja: 1};
           else if (it && quer && it.t > .6 && (!m || !m.livre || P.hp < 45 || it.mira > .2)) m = {b: it, v: {x: it.p.x - P.p.x, y: .8 - P.p.y, z: it.p.z - P.p.z}, livre: true, item: 1};
           if (m) {
             if (m.b !== alvo) { alvo = m.b; visto = 0; } visto = m.livre ? (m.ja ? 9 : visto + dt) : 0;

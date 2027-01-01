@@ -127,7 +127,7 @@ function limpa(q, S) {
     partidas: Array.isArray(q.partidas) ? q.partidas.filter(p => p && typeof p === 'object') : [],
   };
 }
-export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, municao, ponto, clear, begin, exit, lugar = () => 'galpao', mod = {}, despe = () => {}, enche = () => {}}) {
+export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, municao, ponto, clear, begin, exit, lugar = () => 'galpao', mod = {}, despe = () => {}, enche = () => {}, canto = () => false}) {
   let S = {xp: 0, est: {}, nivel: 0, dias: [], partidas: []};
   try {
     S = limpa(JSON.parse(localStorage.getItem(KEY) || 'null'), S);
@@ -290,9 +290,10 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       J.mortos++;
       J.pts += PONTOS.queda;
       if (mod.cura) P.hp = Math.min(100, P.hp + mod.cura);
-      return say(cab ? TX.critico : TX.fora(b.n), 1);
+      return (canto(cab ? TX.critico : TX.fora(b.n)) || say(cab ? TX.critico : TX.fora(b.n), 1));
     }
-    say((cab ? TX.critico : TX.fora(b.n)) + '  +' + x + ' XP', 1.3);
+    const t = (cab ? TX.critico : TX.fora(b.n)) + '  +' + x + ' XP';
+    canto(t) || say(t, 1.3); // no portal, o aviso vai para o canto da tela
     if (b.tipo === 'chefe') return fim(true);
     if ((c.m.tipo === 'abates' || c.m.tipo === 'municao') && J.k >= c.m.meta) fim(true);
     const e = J.par && J.par.find(q => q.b === b);

@@ -1,5 +1,6 @@
 // Arma em primeira pessoa: modelos realistas, mãos com luvas, coice, clarão, cápsula, fumaça e recarga.
 import * as T from 'three';
+import {veste, quina, parafusos, manga} from './pele.js?v=24';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   Q = () => new T.Quaternion();
 // Espaço da arma: cano para -Z, origem na empunhadura. at/yaw/s: lugar na tela. mz: boca do cano. ej: janela de ejeção
@@ -242,6 +243,11 @@ Object.assign(VIEW.Sniper_1, {mag: b => b.min.y < 0.02 && b.min.z < -0.12 && b.m
 Object.assign(VIEW.Pistol_2, {mag: 'caixa', M: {...PEGA, d: [0.35, 0.8, -0.5], n: [0.8, -0.2, 0.55], p: [-0.055, -0.125, 0.075]}});
 // Cartucho na mão esquerda, entrando por baixo
 Object.assign(VIEW.AR_1, {M: {...PEGA, d: [0.35, 0.45, -0.85], n: [0.5, 0.85, 0.2], p: [-0.06, -0.03, 0.0]}, porta: [0, 0.035, -0.085]});
+// Parafusos na lateral: [altura, profundidade]
+VIEW.AR_3.pf = [[0.062, 0.02], [0.05, -0.1], [0.075, -0.03]];
+VIEW.SMG_2.pf = [[0.09, 0.03], [0.06, -0.14]];
+VIEW.AR_1.pf = [[0.06, 0.02], [0.062, -0.09]];
+VIEW.Pistol_2.pf = [[0.012, 0.018]];
 export {PEGA};
 const FING = ['Index', 'Middle', 'Ring', 'Pinky'];
 export function makeArms(gltf) {
@@ -256,7 +262,7 @@ export function makeArms(gltf) {
     if (o.isMesh) {
       o.frustumCulled = false;
       o.castShadow = o.receiveShadow = false;
-      o.material.color.setScalar(0.6);
+      o.material.color.setScalar(0.45);
       o.material.roughness = 1;
     }
   });
@@ -490,6 +496,13 @@ export async function createFP(loader, env) {
   scene.add(kick);
   const arms = makeArms(await loader.loadAsync('fp/arms_military.glb'));
   body.add(arms.root);
+  {
+    let pele = null;
+    arms.root.traverse(o => o.isSkinnedMesh && (pele = o));
+    pele.skeleton.update();
+    manga(pele);
+    veste(pele.material, 'luva');
+  }
   const hold = new T.Group();
   body.add(hold);
   const W = {},
@@ -636,6 +649,14 @@ export async function createFP(loader, env) {
       if (v.f === 'shotgun') w.part = ms.find(m => m.material.name === 'Forend');
       if (v.mag === 'part') w.mag = w.part;
       if (w.mag) w.casa = w.mag.position.clone();
+      // Quina gasta, risco, veio e parafuso. As peças soltas já foram separadas
+      const todas = [...new Set([...ms, w.part, w.mag].filter(m => m && m.geometry))];
+      for (const m of todas) {
+        m.geometry = quina(m.geometry);
+        if (!m.material.transparent) veste(m.material, 'arma');
+        for (const k of ['map', 'normalMap', 'roughnessMap']) if (m.material[k]) m.material[k].anisotropy = 8;
+      }
+      if (v.pf) parafusos(g, todas, v.pf);
       for (const m of ms) m.material.envMapIntensity = 1.25;
       w.g = g;
       g.visible = false;
@@ -750,13 +771,15 @@ export async function createFP(loader, env) {
       w.cartucho.visible = !!cart && cart[3];
       if (cart) w.cartucho.position.set(cart[0], cart[1], cart[2]);
     }
+    // Na recarga a arma vira e o indicador aparecia esticado no ar: ele se fecha com os outros
+    const fecha = re ? win(u, 0.01, 0.13, 0.84, 0.98) : 0;
     arms.pose(
       'R',
       wb([0.2, -0.3, 0.02]),
       hold.localToWorld(VV(rp)),
       D(VV(v.R.d)),
       D(VV(v.R.n)),
-      v.R.c,
+      fecha ? [v.R.c[0].map((q, i) => q + ([0.62, 1.05, 0.75][i] - q) * fecha), ...v.R.c.slice(1)] : v.R.c,
       v.R.t,
       wb([0.8, -1.2, 0.2]).sub(wb([0.2, -0.2, 0])),
     );

@@ -40,7 +40,7 @@ export function hurtBot(b, d, src, quiet, cab, parte, lado) {
     P.kills++;
     if (src !== 'tiro') S[src].abate++;
     if (E.car.on) E.car.kill(b, cab);
-    else if (!liga.abate(b, cab)) say(TX.fora(b.n));
+    else if (!liga.abate(b, cab)) liga.canto ? liga.canto(TX.fora(b.n)) : say(TX.fora(b.n));
     tone(300, 900, 0.2, 'triangle', 0.15);
   }
   // Dois tiros, uma explosão ou a queda dele interrompem o arremesso

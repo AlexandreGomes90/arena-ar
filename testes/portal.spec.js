@@ -51,7 +51,7 @@ test('Portal: treino livre nos três locais, com as seis armas e as cinco granad
 test('Portal: acerto sem vermelho, queda que some em até 2 segundos e corpo caído que não reage', async ({portal}) => {
   const p = await portal.abre({guardado: {'arena-carreira': TUDO}, parado: true}); await p.waitForFunction(() => arena.ARM.every(a => arena.fp.W[a.id]?.ok) && arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma), null, {timeout: 60000});
   await p.locator('.mi').first().click(); await joga(p); await p.waitForFunction(() => arena.som.gravados.estado === 'pronto');
-  const r = await p.evaluate(() => { const A = arena, P = A.P, o = {}, msg = document.getElementById('msg');
+  const r = await p.evaluate(() => { const A = arena, P = A.P, o = {}, msg = document.getElementById('abates');
     for (const t of ['assalto', 'invasor', 'atirador', 'granadeiro', 'chefe', 'martelo', 'raio']) {
       for (const b of A.ai) Object.assign(b, {off: true, dead: 1, wait: 1e9}); A.car.stop(); A.car.on = false;
       const b = A.call(t), q = o[t] = {cores: [], sons: []}; b.born = 0; b.p.set(6.6, 0, -3.65); b.g.position.copy(b.p); for (let i = 0; i < 30; i++) b.g.step(1 / 30, 0, {}); b.g.updateMatrixWorld(true); P.p.set(7.5, 1.3, -1.8); P.hp = 100; b.hp = 1e4; b.g.lit = -1;

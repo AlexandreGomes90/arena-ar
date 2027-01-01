@@ -20,7 +20,7 @@ import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/f
 import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
 import {MELHORIAS} from '../sobrevive.js?v=24';
 import {oferece, larga, escolhe} from './melhorias.js?v=24';
-import {aperta, APERTO} from './dificuldade.js?v=24';
+import {aperta, APERTO, TOQUE} from './dificuldade.js?v=24';
 import {mouse, prende, preso, pausa, ensina, gira} from './mouse.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
 import {poe, campoItens, stepItens} from '../jogo/itens.js?v=24';
@@ -30,6 +30,9 @@ import './teste.js?v=24';
 import {toque, ajusta, ganho, ajuda} from './toque.js?v=24';
 import {corpo, quer, agacha, pula, zera, firmeza} from './corpo.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
+import {detalhe} from './parede.js?v=24';
+import {contorno} from './pele.js?v=24';
+import './vida.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
 arsenal().catch(e => console.warn(e));
@@ -123,6 +126,8 @@ window.arena = {
   brilho,
   extra,
   CORES,
+  detalhe,
+  contorno,
   E, R, cam, scene, L, B, P, C, G, S, ARM, TIPO, mags, paiol, bots, ai, things, smokes, fp, locais, ritmo,
   som: {gravados, toca, resposta, espaco},
   car: E.car,
@@ -138,7 +143,7 @@ window.arena = {
   get cur() {
     return E.cur;
   },
-  escolhe, melhorias: MELHORIAS, idioma, silencia, APERTO, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
+  escolhe, melhorias: MELHORIAS, idioma, silencia, APERTO, TOQUE, mouse, gira, vai, setMode, call, falta, aquece, stepThings, stepBots, pick, reload, shoot, use, poe, hurtMe, hurtBot, step, hud, draw,
 };
 window.arenaOk = 1;
 abriu();

@@ -44,6 +44,7 @@ E.car = createCareer({
   $,
   P,
   say: (...a) => say(...a),
+  canto: t => !!liga.canto && liga.canto(t),
   tone: (...a) => tone(...a),
   spawn: t => call(t),
   sai,

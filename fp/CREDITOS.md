@@ -9,6 +9,8 @@ Os arquivos GLB vieram do projeto [mini-cry](https://github.com/vvanghelue/mini-
 - smg.glb e shotgun.glb: 3D Model Haven gun pack, Rajil Jose Macatangay, CC0. https://archive.org/details/gun_models.7z
 - rpg.glb: "RPG-7", Tactical_Gamer, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), adaptado: escala, rotação e texturas. https://sketchfab.com/3d-models/rpg-7-01c0fa7bb9e0439cac27264b3119a3fd
 - lancador.glb: lança-granadas próprio, modelado por código em ferramentas/pecas/lancador.py. Substitui o rpg.glb na versão do portal, que não leva nome de arma real.
+- portal/fp/lancador.glb: lança-granadas de tambor próprio, modelado por código em ferramentas/pecas/lancador2.py. Entra no lugar do lancador.glb no portal.
+- portal/locais: os três locais refeitos para o portal com as mesmas texturas do ambientCG. gasto.jpg (manchas, grão e trincas) sai de ferramentas/locais/gasto.py; cartazes, pinturas, plantas e papéis, de ferramentas/locais/scenes.py. Tudo feito para este jogo; nomes e cartazes são inventados.
 - m2/AR_1.glb, m2/AR_3.glb, m2/Pistol_2.glb, m2/SMG_2.glb, m2/Sniper_1.glb, m2/Grenade_1.glb e m2/Grenade.glb: pacote Modular Sci Fi Guns (nov. 2021), Quaternius, CC0 1.0. https://quaternius.com
 - m2/tita.glb, m2/granadeiro.glb e m2/elite.glb: armaduras próprias do Arena AR, modeladas por código em ferramentas/pecas/pecas.py.
 

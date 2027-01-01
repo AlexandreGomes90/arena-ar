@@ -18,6 +18,6 @@ for (const local of ['galpao', 'rua', 'garagem']) test('Chegada: ' + local, asyn
   expect(r.dist.invasor).toBeLessThan(6); expect(r.dist.atirador).toBeGreaterThan(r.dist.assalto + 1.5);
 });
 test('O jogo com câmera continua com os locais, a chegada e a distância de antes', async () => {
-  const {readFileSync, readdirSync} = await import('node:fs'), {execFileSync} = await import('node:child_process'); for (const f of readdirSync('portal/locais')) expect(readFileSync('portal/locais/' + f).equals(readFileSync('locais/' + f)), f).toBe(false);
+  const {readFileSync, readdirSync} = await import('node:fs'), {execFileSync} = await import('node:child_process'); for (const f of readdirSync('portal/locais').filter(f => /^(galpao|rua|garagem)/.test(f))) expect(readFileSync('portal/locais/' + f).equals(readFileSync('locais/' + f)), f).toBe(false);
   const s = readFileSync('jogo/inimigos.js', 'utf8'); for (const t of ['if (E.semCamera && E.lugar && E.mode === \'sala\') return surge(b);', 'if (E.semCamera && E.lugar && E.mode === \'sala\') return COMBATE']) expect(s).toContain(t);
 });

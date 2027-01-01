@@ -92,12 +92,12 @@ test('Brilho: só em volta do neon, nunca na tela toda, e a cena volta como esta
 test('Aparelho fraco: os extras saem um por vez, antes de cortar o resto; aparelho bom fica com tudo', async ({portal}) => {
   const p = await entra(portal);
   const r = await p.evaluate(() => {
-    const A = arena, l = [], roda = (dt, s) => { for (let t = 0; t < s; t += dt) A.ritmo.step(dt); l.push([A.extra.nitidez, A.extra.brilho, A.ritmo.nv, +A.R.getPixelRatio().toFixed(2)]); };
+    const A = arena, l = [], roda = (dt, s) => { for (let t = 0; t < s; t += dt) A.ritmo.step(dt); l.push([A.extra.nitidez, A.extra.brilho, A.detalhe.on, A.ritmo.nv, +A.R.getPixelRatio().toFixed(2)]); };
     roda(1 / 60, 6); roda(0.022, 1.6); roda(0.022, 1.6); roda(0.022, 6); roda(0.034, 1.8);
     return l;
   });
   console.log(JSON.stringify(r));
-  expect(r).toEqual([[true, true, 0, 1.4], [false, true, 0, 1], [false, false, 0, 1], [false, false, 0, 1], [false, false, expect.any(Number), 1]]);
+  expect(r).toEqual([[true, true, true, 0, 1.4], [false, true, true, 0, 1], [false, false, true, 0, 1], [false, false, true, 0, 1], [false, false, false, 0, 1]]);
 });
 
 test('Som: cada local tem o seu eco, e ele acompanha o local da partida', async ({portal}) => {

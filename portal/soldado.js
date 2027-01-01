@@ -3,6 +3,7 @@ import * as T from 'three';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {makeArms, VIEW, ADD} from './fp.js?v=24';
+import {veste} from './pele.js?v=24';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z),
   clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // Como cada arma fica no corpo: posição da empunhadura e do ombro
@@ -138,6 +139,7 @@ export function soldierKit(gltf, fp) {
       m.envMapIntensity = 0.75;
       if (/head/.test(n)) m.normalScale.setScalar(0.55);
       mats.push([m, m.color.clone(), 0.75]);
+      veste(m, 'farda', true);
     });
     const bone = n => rig.scene.getObjectByName(n),
       chest = bone('Chest'),
@@ -166,7 +168,7 @@ export function soldierKit(gltf, fp) {
       }
       m.pecas.envMapIntensity = 0.9;
       m.luz.emissive.set(luz);
-      m.luz.emissiveIntensity = 1.6;
+      m.luz.emissiveIntensity = 2;
       mats.push([m.pecas, m.pecas.color.clone(), 0.9]);
       acesas.push(m.luz);
       luzes = m.luz;
@@ -203,7 +205,7 @@ export function soldierKit(gltf, fp) {
             roughness: 0.12,
             metalness: 0.5,
             emissive: luz,
-            emissiveIntensity: 0.7,
+            emissiveIntensity: 1.5,
           }),
         ),
         rim = new T.Mesh(

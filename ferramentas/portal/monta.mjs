@@ -72,7 +72,7 @@ const index = le('index.html'),
     .replace('aria-label="Ajustar"', 'data-l="pausar"')
     .replace('aria-label="Mirar"', 'data-l="mirar"')
     .replace('aria-label="Lançar granada. Segure para trocar"', 'data-l="granada"')
-    .replace('<button id="gren"', '<button id="tiro" data-l="atirar"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M13 28V13c0-4 1-8 3-10 2 2 3 6 3 10v15zM7 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9zM21 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9z"/></svg></button>\n  <button id="recarrega" data-l="recarregar"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16a10 10 0 1 1-3-7.1M24 4v6h-6"/></svg></button>\n  <button id="agacha" data-l="agachar" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="6.5" r="2.6" fill="currentColor" stroke="none"/><path d="M17 12l-5 6 7 3-2 7M12 18l-5 3v6M17 12l6 5"/></svg></button>\n  <button id="pula" data-l="pular"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="5" r="2.6" fill="currentColor" stroke="none"/><path d="M16 10v8l5 4M16 18l-5 4M9 11l7 1 6-3M10 28h12"/></svg></button>\n  <div id="licao" hidden></div>\n  <button id="gren"')
+    .replace('<button id="gren"', '<button id="tiro" data-l="atirar"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M13 28V13c0-4 1-8 3-10 2 2 3 6 3 10v15zM7 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9zM21 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9z"/></svg></button>\n  <button id="recarrega" data-l="recarregar"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16a10 10 0 1 1-3-7.1M24 4v6h-6"/></svg></button>\n  <button id="agacha" data-l="agachar" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="6.5" r="2.6" fill="currentColor" stroke="none"/><path d="M17 12l-5 6 7 3-2 7M12 18l-5 3v6M17 12l6 5"/></svg></button>\n  <button id="pula" data-l="pular"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="5" r="2.6" fill="currentColor" stroke="none"/><path d="M16 10v8l5 4M16 18l-5 4M9 11l7 1 6-3M10 28h12"/></svg></button>\n  <div id="licao" hidden></div>\n  <div id="abates" aria-live="polite"></div>\n  <button id="gren"')
     .replace('<div id="stick">', '<div id="teclas" hidden></div>\n  <div id="escolha" hidden></div>\n  <div id="stick">'),
   virar = corta('<div id="turn"', '<section id="panel"').replace(/<h2>.*?<\/h2><p>.*?<\/p>/, '<h2 data-t="vire"></h2><p data-t="vire2"></p>');
 // Código novo, endereço novo: ninguém fica com o arquivo antigo guardado
@@ -95,13 +95,14 @@ const copia = (pasta, f, para = pasta) => {
 };
 const {CORPO} = await import('../../portal/aparencia.js'); // só o corpo em uso vai no pacote
 copia('m2', CORPO === 'soldado' ? /\.glb$/ : /^(?!soldado\.glb).*\.glb$/);
-copia('fp', /^(?!rpg|rifle_ak).*\.glb$/);
+copia('fp', /^(?!rpg|rifle_ak|lancador).*\.glb$/);
+copia('portal/fp', /\.glb$/, 'fp');
 cpSync(path.join(raiz, 'fp/rifle_ak.glb'), path.join(sai, 'fp/rifle.glb'));
 copia('sons', /\.wav$/);
-copia('locais', /\.(bin|jpg|png)$/);
+copia('locais', /^(?!sinais).*\.(bin|jpg|png)$/);
 copia('locais/t', /\.jpg$/);
 // Locais refeitos só para o portal entram por cima dos originais
-copia('portal/locais', /\.(bin|jpg|png)$/, 'locais');
+copia('portal/locais', /\.(bin|jpg|webp)$/, 'locais');
 mkdirSync(path.join(sai, 'fontes'));
 for (const [p, n, q] of [['barlow', 'barlow', [400, 600]], ['barlow-semi-condensed', 'barlow-semi', [600, 700]]])
   for (const k of q) cpSync(path.join(raiz, `node_modules/@fontsource/${p}/files/${p}-latin-${k}-normal.woff2`), path.join(sai, `fontes/${n}-${k}.woff2`));

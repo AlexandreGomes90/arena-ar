@@ -33,7 +33,10 @@ export async function vai(n) {
   $('espera').textContent = TX.carregando(LUG[n]);
   $('espera').hidden = false;
   try {
-    E.lugar = await locais.get(n);
+    const p = await locais.get(n);
+    if (liga.parede) await liga.parede(p); // acabamento do portal
+    if (liga.vida) liga.vida(p);
+    E.lugar = p;
   } catch (e) {
     console.warn(e);
     E.lugar = null;

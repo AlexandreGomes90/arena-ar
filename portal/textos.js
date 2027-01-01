@@ -121,6 +121,7 @@ const EN = {
   modelos: 'Loading models',
   sem3d: 'This browser could not start 3D',
   placas: '-en', // final do nome das imagens com as placas do cenário
+  folha: '.webp', // a folha de pinturas do portal é maior e vem neste formato
   // Só no portal
   toque: 'Left thumb moves, right thumb looks. The big button shoots',
   numero: v => v.toFixed(1),
@@ -298,6 +299,7 @@ const PT = {
   modelos: 'Carregando os modelos',
   sem3d: 'Este navegador não abriu o 3D',
   placas: '',
+  folha: '.webp',
   // Só no portal
   toque: 'Polegar esquerdo anda, direito olha. O botão grande atira',
   numero: v => v.toFixed(1).replace('.', ','),
