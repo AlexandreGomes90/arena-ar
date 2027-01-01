@@ -115,6 +115,7 @@ function desenha({k, o, camera, arma, faz}) {
     R.setScissorTest(true);
     R.shadowMap.needsUpdate = !arma;
     R.autoClear = false;
+    if (o.fade) o.fade(1); // arma recém-trocada pode estar transparente, e o programa opaco dela ficava para o meio da partida
     R.render(sc, arma ? fp.cam : cam);
     // O inimigo nasce e some aos poucos: transparente, ele usa outro programa
     if (o.fade) {

@@ -91,6 +91,7 @@ test('Portal: desligar os tiros no treino livre não desarma a carreira', async 
   await p.locator('#vc').click(); await p.locator('.mi').first().click(); await joga(p); expect((await roda()).menor).toBeLessThan(100);
 });
 test('Portal: depois de começar, nenhum programa gráfico novo', async ({portal}) => {
+  test.setTimeout(560000); // sem placa de vídeo, os 600 quadros levam de 2 a 8 minutos
   const p = await portal.abre({guardado: {'arena-carreira': LIBERADO}, parado: true});
   await p.waitForFunction(() => arena.ai.every(b => b.g.weapon === arena.TIPO[b.tipo].arma) && !arena.falta(), null, {timeout: 60000});
   await p.locator('.mi').nth(1).click(); await joga(p);
