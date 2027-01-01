@@ -22,6 +22,11 @@ Lista de 12 técnicas de um vídeo (28/12/2026), conferidas no código do Arena 
 | Inertialization | Um gesto derrete no outro | Já tem | `derrete()`, em `portal/fp.js`: guarda a diferença no corte e a apaga em menos de meio segundo |
 | Foot locking | Pé que não patina | Já tem | `prende()` e `perna()`, em `portal/soldado.js`; só a menos de 14 m |
 | Reação ao tiro | Corpo que sente o lugar atingido | Já tem | Molas em `g.flinch()` e `g.cai()`, em `portal/soldado.js` |
+| Paredes em camadas | Reboco que descasca e mostra o tijolo, trinca, escorrido, sujeira no pé | Só no portal | `portal/parede.js`: uma textura só (`gasto.jpg`) misturada no desenho da parede. Nenhum triângulo a mais |
+| Quina gasta | Metal e madeira usados, não recém-saídos da loja | Só no portal | Nas peças, a distância até a quina vem gravada por `scenes.py`. Nas armas, `quina()`, em `portal/pele.js`, calcula ao carregar |
+| Trama e costura | Pano que parece pano | Só no portal | `veste()` e `manga()`, em `portal/pele.js`. A trama some de longe, para não tremer |
+| Luz de contorno | Inimigo que não some no escuro | Só no portal | `contorno`, em `portal/pele.js`: mais forte de longe e no celular |
+| Poeira na luz | Ar com corpo | Só no portal | `portal/vida.js`: 110 pontos no computador e 60 no celular, só onde bate luz |
 
 ## Regras
 - Nome de técnica no pedido não basta: diga onde, quanto pode custar e como conferir.

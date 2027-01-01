@@ -18,7 +18,9 @@ No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o 
 | `cenario.js` | Modo sem câmera: carrega os locais, luz, reflexo, chuva e o clarão do tiro nas paredes |
 | `locais/` | `galpao`, `rua`, `garagem`: geometria (`.bin`), luz pronta (`-luz.jpg`, `-dir.jpg`), texturas em `t/` |
 | `ferramentas/locais/` | Gera os locais: `scenes.py` descreve as peças, `bake.c` calcula a luz, `tex.py` prepara texturas |
-| `ferramentas/equilibrio/` | Mede a dificuldade: joga cada missão centenas de vezes com um jogador mediano simulado |
+| `ferramentas/equilibrio/` | Mede a dificuldade: joga cada missão centenas de vezes com um jogador mediano simulado. `afina.mjs` acha os números do portal |
+| `ferramentas/medida/` | Fotos do mesmo ângulo, telas de celular, custo por quadro e mapa das chegadas dos inimigos |
+| `ferramentas/teste/` | Página de teste do dono: `publica.mjs` monta o portal e envia ao ramo `pagina-teste` |
 | `fp/fp.js` | Arma em primeira pessoa: mãos, coice, recarga, mira |
 | `fp/soldado.js` | Inimigos: corpo, animação, arma, luz |
 | `sons/` | Gravações em um arquivo só. `jogo/sons.js` diz onde está cada uma; os dois saem de `ferramentas/sons/monta.py` |
@@ -51,7 +53,7 @@ Regras:
 - Som novo: use `toca(nome)` e deixe um `tone` de reserva para quando a gravação falhar.
 - Aparência de inimigo só muda em `aparencia.js`; regra (vida, dano, tamanho), só em `TIPO`. O portal troca `aparencia.js` e `textos.js` por `portal/aparencia.js` e `portal/textos.js`: rosto coberto, nada vermelho no acerto, corpo some em até 2 s (`testes/portal.spec.js`).
 - Texto de tela novo entra em `jogo/textos.js` e nas duas línguas de `portal/textos.js`, com a mesma chave. Nunca escreva o texto direto no código usado pelos dois (`testes/portal-idioma.spec.js` confere).
-- O que só o portal tem entra por `liga` (`liga.brilho`, `liga.cor`, `liga.folga`) ou por `E.semCamera`: recarga e cerco dos inimigos, eco, tremor maior e imagem. `portal/fp.js` (mãos e arma) e `portal/soldado.js` (corpo dos inimigos) entram no lugar dos de `fp/`. O jogo com câmera não muda: para levar algo de lá para cá, só com o OK do dono.
+- O que só o portal tem entra por `liga` (`liga.brilho`, `liga.cor`, `liga.folga`) ou por `E.semCamera`: recarga e cerco dos inimigos, eco, tremor maior e imagem. `portal/fp.js` (mãos e arma) e `portal/soldado.js` (corpo dos inimigos) entram no lugar dos de `fp/`. O movimento (`portal/corpo.js`), o toque (`portal/toque.js`) e o acabamento (`portal/pele.js`, `portal/parede.js`) entram do mesmo jeito. Os locais do portal ficam em `portal/locais/`. O jogo com câmera não muda: para levar algo de lá para cá, só com o OK do dono.
 - Arquivo de câmera ou rede tem um vazio em `portal/vazios/`. Função nova usada por outro arquivo entra lá também.
 - Todo import leva `?v=`. Para trocar a versão: `node ferramentas/versao.js 24`.
 
