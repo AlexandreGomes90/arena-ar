@@ -1,9 +1,10 @@
 // O corpo do jogador no portal: andar, correr, agachar, pular e deslizar, com colisão que leva a altura em conta.
 // A resposta ao comando vem na hora; o peso aparece depois dela (joelho na queda, arma que atrasa, passo que pesa)
-import {$, clamp} from '../jogo/base.js?v=24';
-import {E, P, liga} from '../jogo/estado.js?v=24';
+import {$, clamp, eye, chest} from '../jogo/base.js?v=24';
+import {E, P, things, bots, liga} from '../jogo/estado.js?v=24';
 import {C} from '../jogo/ajustes.js?v=24';
 import {L, B} from '../jogo/cena.js?v=24';
+import {clear} from '../jogo/colisao.js?v=24';
 import {shoot} from '../jogo/armas.js?v=24';
 import {tone} from '../jogo/som.js?v=24';
 import {passo} from '../jogo/efeitos.js?v=24';
@@ -244,41 +245,99 @@ liga.passada = () => {
   return {x: (corpo.x * c - corpo.z * s) / b, z: (corpo.x * s + corpo.z * c) / b, fase: P.andou || 0, corre: corpo.corre, baixo: corpo.baixo, vh: corpo.vh, ar: corpo.ar, desliza: corpo.desliza};
 };
 
-// ---- Ensina cada movimento uma vez, na primeira missão. Some assim que a pessoa faz
-const PASSOS = ['correr', 'agachar', 'pular'];
+// ---- Ensina cada movimento, um por vez, no capítulo 1. Só quem fez aprendeu: quem não fez vê de novo depois.
+// Nunca no meio da luta nem por cima de outro aviso, e agachar e pular só ao lado de uma cobertura que sirva para isso
+const PASSOS = ['correr', 'agachar', 'pular'],
+  CALMA = 0.8, // segundos sem inimigo à vista antes de falar
+  DURA = 7, // na tela, no máximo, de cada vez
+  PARA = 0.4, // segundos ao lado da cobertura: quem só passa por ela não recebe um aviso que pisca
+  VEZES = 2, // lidas por missão
+  TENTA = 4; // aparições por missão, contando as que saíram cedo porque veio alguém
 let aula = null;
-const sabe = v => {
-  try {
-    if (v === undefined) return (localStorage.getItem('visor-corpo') || '').split(',').filter(Boolean);
-    localStorage.setItem('visor-corpo', v.join(','));
-  } catch (e) {}
-  return v || [];
+const GUARDA = 'visor-movimento', // a chave antiga, visor-corpo, contava como aprendido o que a pessoa só tinha visto
+  sabe = v => {
+    try {
+      if (v === undefined) return (localStorage.getItem(GUARDA) || '').split(',').filter(Boolean);
+      localStorage.setItem(GUARDA, v.join(','));
+    } catch (e) {}
+    return v || [];
+  };
+// Peça baixa e comprida à frente, a até tantos metros
+function cobertura(ate, teto, lado) {
+  const fx = -Math.sin(P.yaw),
+    fz = -Math.cos(P.yaw);
+  return B.some(b => {
+    if (b[1] > 0.3 || b[4] < 0.75 || b[4] > teto || Math.max(b[3] - b[0], b[5] - b[2]) < 1.2) return false;
+    const x = clamp(P.p.x, b[0], b[3]) - P.p.x,
+      z = clamp(P.p.z, b[2], b[5]) - P.p.z,
+      d = Math.hypot(x, z);
+    return d < ate && (lado || d < 0.5 || (x * fx + z * fz) / d > 0.5);
+  });
+}
+const ONDE = {
+  correr: () => true,
+  // ja: o aviso está na tela. Aí basta continuar por perto, mesmo olhando para outro lado
+  agachar: ja => cobertura(ja ? 3.4 : 1.8, SOBE, ja),
+  pular: ja => !corpo.ar && !quer.baixo && cobertura(ja ? 3.4 : 1.8, 0.95, ja), // mureta: dá para passar por cima
 };
+// Ninguém à vista, nada vindo, nenhum tiro há pouco e nenhum outro aviso na tela
+const quieto = () =>
+  !P.dead &&
+  !E.firing &&
+  !E.aim &&
+  !E.nade &&
+  E.time - (P.last || -9) > 3 &&
+  !(+$('msg').style.opacity > 0) &&
+  !things.some(o => o.k === 'gb') &&
+  !bots.some(b => !b.off && !b.dead && !b.fora && (clear(P.p, eye(b)) || clear(P.p, chest(b))));
 function licao(dt) {
-  const e = $('licao');
-  if (!E.car.on || E.car.sobrevive || E.car.m?.id !== 'c1m1') {
+  const e = $('licao'),
+    m = E.car.on && !E.car.sobrevive && !E.car.fim && E.car.m;
+  if (!m || (m.cap || 1) !== 1) {
     aula = null;
     if (!e.hidden) e.hidden = true;
     return;
   }
-  if (!aula) aula = {t: 7, qual: '', feitos: sabe(), ok: 0};
-  if (aula.fim) return;
-  if (!aula.qual) {
-    // Espera o começo passar, o quadro de teclas sair e nenhum aviso estar na tela
-    if ((aula.t -= dt) > 0 || !$('teclas').hidden && E.entrada === 'mouse') return;
-    aula.qual = PASSOS.find(k => !aula.feitos.includes(k));
-    if (!aula.qual) return void (aula.fim = true);
-    aula.t = 16;
-    e.innerHTML = TX.licao[aula.qual][E.entrada === 'mouse' ? 0 : 1];
-    e.className = '';
-    e.hidden = false;
-  } else if (aula.ok ? (aula.ok -= dt) <= 0 : (aula.t -= dt) <= 0) {
-    if (!aula.feitos.includes(aula.qual)) sabe(aula.feitos.concat(aula.qual).filter((v, i, l) => l.indexOf(v) === i)), aula.feitos.push(aula.qual); // ensinou uma vez: não insiste
+  if (!aula || aula.m !== m.id) {
+    aula = {m: m.id, t: 5, qual: '', feitos: sabe(), ok: 0, calma: 0, vezes: {}, tentou: {}, perto: {}};
     e.hidden = true;
-    aula.qual = '';
-    aula.ok = 0;
-    aula.t = 4;
   }
+  if (aula.ok) {
+    if ((aula.ok -= dt) > 0 && !(+$('msg').style.opacity > 0)) return;
+    return some(4);
+  }
+  if (!aula.qual && PASSOS.every(k => aula.feitos.includes(k))) return;
+  const bom = quieto();
+  aula.calma = bom ? aula.calma + dt : 0;
+  aula.t -= dt;
+  if (aula.qual) {
+    // Apareceu alguém, veio outro aviso ou a mureta ficou para trás: sai da frente na hora
+    if (!bom || !ONDE[aula.qual](true)) return some(5);
+    if (aula.t <= 0) return some(6);
+    return;
+  }
+  const faltam = PASSOS.filter(k => !aula.feitos.includes(k));
+  for (const k of faltam) aula.perto[k] = ONDE[k](false) ? (aula.perto[k] || 0) + dt : 0;
+  if (aula.t > 0 || aula.calma < CALMA || (!$('teclas').hidden && E.entrada === 'mouse')) return;
+  // O menos visto primeiro: quem ignora um aviso não deixa de receber os outros
+  const n = k => aula.tentou[k] || 0,
+    q = faltam.filter(k => (aula.vezes[k] || 0) < VEZES && n(k) < TENTA && aula.perto[k] >= (k === 'correr' ? 0 : PARA)).sort((a, b) => n(a) - n(b))[0];
+  if (!q) return;
+  aula.tentou[q] = n(q) + 1;
+  aula.qual = q;
+  aula.t = DURA;
+  aula.desde = E.time;
+  e.innerHTML = TX.licao[q][E.entrada === 'mouse' ? 0 : 1];
+  e.className = '';
+  e.hidden = false;
+}
+// Some da tela. Só conta como vista quando deu tempo de ler
+function some(espera) {
+  if (aula.qual && E.time - aula.desde > 2.5) aula.vezes[aula.qual] = (aula.vezes[aula.qual] || 0) + 1;
+  aula.qual = '';
+  aula.ok = 0;
+  aula.t = espera;
+  $('licao').hidden = true;
 }
 function aprendeu(k) {
   if (!aula) return;

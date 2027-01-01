@@ -141,7 +141,7 @@ export function toca(nome, {vol = 1, pan = 0, dist = 0, atraso = 0, tom = 1, var
 }
 // Ligação ou alarme param o áudio do iPhone com o jogo na tela: o próximo toque o traz de volta
 const acorda = () => {
-  if (ac && ac.state !== 'running') ac.resume().catch(() => {});
+  if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
 };
 export const tone = (f, f2, d, type, vol, pan = 0, noise) => {
   if (!ac) return;

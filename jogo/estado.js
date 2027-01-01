@@ -41,6 +41,7 @@ export const E = {
   foe: null,
   car: null,
   turma: null,
+  abrindo: false, // portal: trocando de local entre duas missões, com a tela de carregamento por cima
   escolha: false, // portal: cartão de melhoria aberto entre duas ondas
   entrada: 'toque', // portal: 'mouse' ou 'toque', o último que mexeu
   mouse: false, // portal: o mouse já ficou preso na tela uma vez

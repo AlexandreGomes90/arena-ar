@@ -137,7 +137,8 @@ drag(
   },
 );
 // Rodas: tocar e escolher, ou segurar o botão e deslizar na direção do item
-function wheelUI(btn, el, keys, choose, tap, antes) {
+// demora: ms com o dedo parado até abrir. firme: arrastar não abre antes dessa hora
+function wheelUI(btn, el, keys, choose, tap, antes, demora = 260, firme = false) {
   const mark = k => el.querySelectorAll('svg>g').forEach(g => g.classList.toggle('on', g.dataset.g === k)),
     dir = (x, y, min) => {
       const K = keys();
@@ -166,13 +167,13 @@ function wheelUI(btn, el, keys, choose, tap, antes) {
       const was = !el.hidden;
       menus();
       o = P.dead || was ? null : {x: e.clientX, y: e.clientY, t: performance.now()};
-      if (o) to = setTimeout(open, 260);
+      if (o) to = setTimeout(open, demora);
     },
     (a, b, e) => {
       if (!o) return;
       const x = e.clientX - o.x,
         y = e.clientY - o.y;
-      if (!o.open && Math.hypot(x, y) > 24) {
+      if (!o.open && !firme && Math.hypot(x, y) > 24) {
         clearTimeout(to);
         open();
       }
@@ -189,10 +190,10 @@ function wheelUI(btn, el, keys, choose, tap, antes) {
       }
       if (!q.open) return tap(mostra);
       // Deslize rápido só abre a roda. Do canto da tela o dedo vai sempre para o mesmo lado, e escolhia sempre a mesma arma
-      if (k !== null && performance.now() - q.t > 450) {
+      if (k !== null && performance.now() - q.t > demora + 190) {
         el.hidden = true;
         choose(k);
-      }
+      } else if (firme) to = setTimeout(() => (el.hidden = true), 2500); // sem escolha, sai sozinha
       mark((k = null));
     },
   );
@@ -221,6 +222,10 @@ wheelUI(
     tone(420, 640, 0.09, 'sine', 0.09);
   },
   () => lob(E.gk),
+  null,
+  // No portal, na pressa da luta o dedo demora ou escorrega no botão: isso ainda é lançar, não trocar de granada
+  E.semCamera ? 420 : 260,
+  E.semCamera,
 );
 wheelUI(
   $('wep'),

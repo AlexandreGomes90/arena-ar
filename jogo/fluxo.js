@@ -76,6 +76,7 @@ E.car = createCareer({
       }
   },
   begin: async () => {
+    if (E.semCamera && alvoLocal() !== (E.lugar && E.lugar.nome)) return outroLocal();
     if (E.mode === 'sala' && alvoLocal() !== (E.lugar && E.lugar.nome)) {
       await vai(alvoLocal());
       $('fim').hidden = true;
@@ -151,10 +152,11 @@ export const place = () => {
     b.wait = 0.4 + ai.indexOf(b) * 0.9;
   });
   $('hud').classList.toggle('ms', E.car.want);
-  if (E.run) {
+  if (E.run && !E.abrindo) {
     if (E.car.want) {
       E.car.start();
       if (!E.car.libera(E.cur) || E.car.so !== null) pick(2);
+      if (liga.comecou) liga.comecou();
     } else E.car.stop();
     refill();
     E.firing = false;
@@ -163,6 +165,24 @@ export const place = () => {
   }
 };
 const roomWP = E.WP;
+// No portal, a próxima missão pode ser em outro local: uma tela só, com a barra andando, até estar tudo pronto.
+// A partida só começa depois: antes, o preparo rodava escondido e a tela congelava no fim
+export async function outroLocal() {
+  if (E.abrindo) return;
+  E.abrindo = true;
+  try {
+    await vai(alvoLocal());
+    setMode('sala');
+    await pronto();
+  } finally {
+    E.abrindo = false;
+  }
+  $('fim').hidden = true;
+  place();
+  ambiente(true);
+  $('espera').hidden = true;
+  if (liga.abriu) liga.abriu();
+}
 export const alvoLocal = () => (E.car.want ? E.car.local() : C.local);
 export function menuLoc() {
   $('loc').innerHTML = Object.entries(LUG)

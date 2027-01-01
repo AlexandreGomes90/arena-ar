@@ -3,6 +3,7 @@ import * as T from 'three';
 import {$, V} from './base.js?v=24';
 import {E, P, xr, bots, fx, liga} from './estado.js?v=24';
 import {TX} from './textos.js?v=24';
+import {carga, carregado} from './interface.js?v=24';
 import {C, G} from './ajustes.js?v=24';
 import {R, scene, cam, sun, room} from './cena.js?v=24';
 import {fp} from './carga.js?v=24';
@@ -10,7 +11,7 @@ import {glowT, fireT, smokeT, nevoaT, puff, line, tracer, part, parts} from './e
 import {kit, ghostM} from './modelos.js?v=24';
 import {moveis, campo, sabe, fita, regua} from './ambiente.js?v=24';
 import {cartoes} from './pessoas.js?v=24';
-import {furos, locais} from './lugares.js?v=24';
+import {furos, locais, LUG} from './lugares.js?v=24';
 import {nadeBody, mira} from './granadas.js?v=24';
 import {ITEM, corpo} from './itens.js?v=24';
 import {antena} from './ponto.js?v=24';
@@ -98,6 +99,11 @@ function desenha({k, o, camera, arma, faz}) {
             guardaEstado(q);
             q.visible = false;
           });
+    // Peça de um local ainda guardado: o grupo em volta dela aparece só durante este desenho
+    for (let a = o.parent; a && a !== sc; a = a.parent) {
+      guardaEstado(a);
+      a.visible = true;
+    }
     semLuz(o, q => {
       guardaEstado(q);
       q.visible = true;
@@ -129,6 +135,22 @@ function desenha({k, o, camera, arma, faz}) {
     q.frustumCulled = b;
   }
 }
+// O local, um material por vez: tudo junto travava a tela de uma vez só
+const doLugar = p => {
+  const l = [];
+  p.g.traverse(o => (o.isMesh || o.isPoints || o.isLine || o.isSprite) && l.push({k: p.nome + o.uuid, o}));
+  return l;
+};
+// Enquanto a pessoa lê o resultado da missão, prepara o próximo local, com a partida parada
+export function adianta(p) {
+  if (!p.g.parent) {
+    p.g.visible = false;
+    scene.add(p.g);
+  }
+  const l = doLugar(p).filter(q => !feitas.has(q.k) && !fila.some(o => o.k === q.k));
+  fila.push(...l);
+  anda();
+}
 // Põe na fila o que ainda não foi preparado. Pode ser chamada quantas vezes for preciso
 export function aquece() {
   am = am || amostras();
@@ -141,18 +163,21 @@ export function aquece() {
     local = E.lugar && !E.duel ? E.lugar.nome : 'sala',
     modos = E.mode === 'ar' ? ['cam'] : E.semCamera ? [local] : ['cam', local],
     l = [];
-  for (const m of modos) for (const [k, o] of pe) l.push({k: m + k, o, camera: m === 'cam'});
+  // No portal, os programas das peças soltas são os mesmos em todo local: uma vez basta. O jogo com câmera tem dois jeitos de desenhar
+  for (const m of modos) for (const [k, o] of pe) l.push({k: (E.semCamera && E.lugar ? 'local' : m) + k, o, camera: m === 'cam'});
   // Cada peça é desenhada sem o resto da cena: o local precisa da vez dele
-  if (E.semCamera && E.lugar) l.push({k: local + 'lugar', o: E.lugar.g});
+  if (E.semCamera && E.lugar) l.push(...doLugar(E.lugar));
   l.push({k: 'arma', o: fp.scene, arma: 1});
   for (const id in fp.W) if (fp.W[id].ok) l.push({k: 'arma' + id, o: fp.W[id].g, arma: 1});
   if (liga.brilho && E.lugar && E.lugar.g.parent && E.lugar.g.visible) l.push({k: local + 'brilho', faz: liga.brilho.prepara});
   fila = l.filter(q => !feitas.has(q.k));
   aquece.total = fila.length;
-  if (fila.length && !rodando) {
-    rodando = true;
-    requestAnimationFrame(passo);
-  }
+  anda();
+}
+function anda() {
+  if (!fila.length || rodando) return;
+  rodando = true;
+  requestAnimationFrame(passo);
 }
 aquece.total = 0;
 export const falta = () => fila.length;
@@ -176,11 +201,18 @@ export async function pronto() {
   if (!fila.length) return;
   const e = $('espera');
   e.hidden = false;
-  const t = setInterval(() => (e.textContent = TX.preparando(Math.round((1 - fila.length / aquece.total) * 100))), 100);
-  e.textContent = TX.preparando(0);
+  // No portal, a barra continua de onde o download parou
+  const de = E.abrindo ? carregado() : 0,
+    mostra = () => {
+      const f = 1 - fila.length / aquece.total;
+      if (E.semCamera && E.lugar) carga(TX.carregando(LUG[E.lugar.nome]), de + (1 - de) * f);
+      else carga(TX.preparando(Math.round(f * 100)), f);
+    };
+  mostra();
+  const t = setInterval(mostra, 100);
   await new Promise(f => espera.push(f));
   clearInterval(t);
-  e.hidden = true;
+  if (!E.abrindo) e.hidden = true;
 }
 
 // Medidor: quadros por segundo, pior travada e o que o jogo fez para acompanhar. Liga em Ajustes ou abrindo o link com #medir

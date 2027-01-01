@@ -318,7 +318,7 @@ function tick(t) {
   const real = (t - prev) / 1000 || 0,
     dt = Math.min(0.05, real);
   prev = t;
-  if (window.arenaStop || (E.semCamera && esperando())) return; // no portal, a tela de espera cobre tudo: não desenha por baixo
+  if (window.arenaStop || (E.semCamera && (E.abrindo || esperando()))) return; // no portal, a tela de espera cobre tudo: não desenha por baixo
   if (E.run && E.cal !== 0 && !paused()) ritmo.step(real);
   mede(real);
   netTick(t);

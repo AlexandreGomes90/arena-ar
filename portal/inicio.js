@@ -1,12 +1,12 @@
 // Liga os botões da versão do portal e inicia o jogo: carreira e treino livre, sem câmera
 import {$} from '../jogo/base.js?v=24';
-import {E, P, things, bots, smokes} from '../jogo/estado.js?v=24';
+import {E, P, things, bots, smokes, liga} from '../jogo/estado.js?v=24';
 import {C, G, ARM, S, mags, paiol, TIPO} from '../jogo/ajustes.js?v=24';
 import {R, cam, scene, L, B} from '../jogo/cena.js?v=24';
 import {fp} from '../jogo/carga.js?v=24';
 import {ac, sound, gravados, toca, silencia, resposta, espaco} from '../jogo/som.js?v=24';
 import {say, paused} from '../jogo/interface.js?v=24';
-import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
+import {locais, vai, traz, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
 import {pick, shoot, reload} from '../jogo/armas.js?v=24';
 import {use, stepThings} from '../jogo/granadas.js?v=24';
@@ -16,8 +16,8 @@ import {abriu, partida, aoMudarSom} from './sdk.js?v=24';
 import {size, ritmo} from '../jogo/tela.js?v=24';
 import {area, cheia} from './janela.js?v=24';
 import {gshow, drop} from '../jogo/controles.js?v=24';
-import {manterAcesa, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
-import {aquece, pronto, falta} from '../jogo/aquece.js?v=24';
+import {manterAcesa, outroLocal, place, alvoLocal, menuLoc, previa, setMode} from '../jogo/fluxo.js?v=24';
+import {aquece, adianta, pronto, falta} from '../jogo/aquece.js?v=24';
 import {MELHORIAS} from '../sobrevive.js?v=24';
 import {oferece, larga, escolhe} from './melhorias.js?v=24';
 import {aperta, APERTO, TOQUE} from './dificuldade.js?v=24';
@@ -29,6 +29,7 @@ import '../jogo/turma.js?v=24';
 import './teste.js?v=24';
 import {toque, ajusta, ganho, ajuda} from './toque.js?v=24';
 import {corpo, quer, agacha, pula, zera, firmeza} from './corpo.js?v=24';
+import {entrega} from './arma.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {detalhe} from './parede.js?v=24';
 import {contorno} from './pele.js?v=24';
@@ -70,6 +71,34 @@ E.car.aperta = aperta;
 menuLoc();
 modo();
 
+// No silencioso, o iPhone cala o som de jogo em página. Dizendo que é som principal, como o de um vídeo, ele toca (Safari 16.4 em diante).
+// Em troca, para a música de outro aplicativo. Só ao tocar em Jogar, nunca ao abrir a página
+function tocaSempre() {
+  try {
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+  } catch (e) {}
+}
+// A missão seguinte costuma ser em outro local. Os arquivos dele baixam durante a partida; montar e preparar, só com o resultado na tela
+let baixando = 0;
+const seguinte = () => {
+  const n = E.car.proximo();
+  return n && n !== E.lugar?.nome ? n : null;
+};
+liga.comecou = () => {
+  entrega();
+  clearTimeout(baixando);
+  baixando = setTimeout(() => seguinte() && locais.baixa(seguinte()).catch(() => {}), 5000);
+};
+liga.abriu = () => E.entrada === 'mouse' && E.mouse && !preso() && pausa(); // Esc durante o carregamento: começa pausado
+new MutationObserver(() => {
+  if ($('fim').hidden || !seguinte()) return;
+  const n = seguinte();
+  setTimeout(() => {
+    if ($('fim').hidden || E.abrindo) return;
+    traz(n).then(p => $('fim').hidden || E.abrindo || adianta(p), () => {});
+  }, 500);
+}).observe($('fim'), {attributes: true, attributeFilter: ['hidden']});
+
 let abrindo = false; // dois toques seguidos não podem começar a partida duas vezes
 $('open').innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 $('open').setAttribute('aria-label', TX.pagina.pausar);
@@ -78,18 +107,25 @@ $('go').onclick = async () => {
   abrindo = true;
   try {
     cheia(); // idem: tela cheia só sai do toque
+    tocaSempre();
     sound(); // direto no toque: o iPhone só libera o som assim
     const travou = prende(); // o navegador só prende o mouse se o pedido sair do clique
     manterAcesa();
-    await vai(alvoLocal());
-    setMode('sala');
-    await pronto();
+    E.abrindo = true; // uma barra só, do download ao fim do preparo
+    try {
+      await vai(alvoLocal());
+      setMode('sala');
+      await pronto();
+    } finally {
+      E.abrindo = false;
+    }
     ambiente(true);
     $('start').hidden = true;
     $('hud').hidden = false;
     E.run = true;
     zera();
     place();
+    $('espera').hidden = true;
     conta();
     if (E.entrada === 'mouse') {
       ensina();
@@ -100,7 +136,11 @@ $('go').onclick = async () => {
     abrindo = false;
   }
 };
-document.addEventListener('visibilitychange', () => (document.hidden ? drop() : ac && ac.resume()));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) drop();
+  // Som principal continuaria tocando com o jogo fora da tela
+  if (ac) document.hidden ? ac.suspend() : ac.resume();
+});
 
 // O portal quer saber quando há jogo de verdade: menu, pausa, carregamento e fim de missão não contam
 const conta = () => partida(E.run && !paused() && $('start').hidden && $('espera').hidden);

@@ -36,6 +36,19 @@ export const say = (t, s = 1.4) => {
   clearTimeout(say.t);
   say.t = setTimeout(() => ($('msg').style.opacity = 0), s * 1000);
 };
+// Tela de carregamento. No portal, com barra: f vai de 0 a 1 e nunca volta atrás no mesmo carregamento
+let cheio = 0;
+export function carga(t, f) {
+  const e = $('espera');
+  if (!E.semCamera) return void (e.textContent = t);
+  if (!e.firstElementChild) e.innerHTML = '<div><span></span><i><b></b></i><em></em></div>';
+  cheio = f ? Math.max(cheio, Math.min(1, f)) : 0;
+  const [s, i, n] = e.firstElementChild.children;
+  if (s.textContent !== t) s.textContent = t;
+  i.firstElementChild.style.transform = `scaleX(${Math.max(0.02, cheio).toFixed(3)})`;
+  n.textContent = Math.round(cheio * 100) + '%';
+}
+export const carregado = () => cheio;
 export let last = {};
 export const put = (i, v) => {
   if (last[i] !== v) $(i).textContent = last[i] = v;

@@ -165,6 +165,8 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     sobreviveAberta: () => NIVEIS.some((q, n) => est('c1m1', n) > 0),
     recorde,
     tem: () => (J && J.tem) || {},
+    carta: null, // portal: na tela de fim, oferece levar a arma recém-liberada (portal/arma.js)
+    proximo: () => (c.on && !c.sobrevive && MISSOES[c.sel + 1]?.local) || null, // local da missão seguinte, para o portal adiantar
     oferece: null, // portal: mostra as duas melhorias e devolve a escolhida. Sem tela, uma sai no sorteio
     aperta: null, // portal: números dos inimigos contra quem joga com mouse (portal/dificuldade.js)
     nv: null,
@@ -179,6 +181,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     quando: i => LIBERA[i],
   };
   let J = null;
+  const liberou = (de, ate) => LIBERA.flatMap((l, i) => (l > de && l <= ate ? [i] : [])); // armas liberadas entre duas patentes
   const estrelas = k =>
     '<span class="st" aria-label="' +
     TX.estrelas(k) +
@@ -471,7 +474,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
     c.resultado = {onda: j.num, pontos: j.pts, t: j.t, novo};
     setTimeout(() => {
       if (!c.on || !c.fim || J !== j) return;
-      $('fim').innerHTML = `<div><h2>${TX.sobrevive.fim(j.num)}</h2><p class="pts"><b>${TX.sobrevive.pontos(j.pts)}</b>${novo ? `<em>${TX.sobrevive.novo}</em>` : ''}</p><p>${r.pontos ? TX.sobrevive.antes(r.pontos, r.onda) + '. ' : ''}<b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}</p><div class="ln"><button data-f="r" class="main">${TX.sobrevive.denovo}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
+      $('fim').innerHTML = `<div><h2>${TX.sobrevive.fim(j.num)}</h2><p class="pts"><b>${TX.sobrevive.pontos(j.pts)}</b>${novo ? `<em>${TX.sobrevive.novo}</em>` : ''}</p><p>${r.pontos ? TX.sobrevive.antes(r.pontos, r.onda) + '. ' : ''}<b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}</p>${c.carta ? c.carta(liberou(antes, dep)) : ''}<div class="ln"><button data-f="r" class="main">${TX.sobrevive.denovo}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
       $('fim').hidden = false;
       tone(novo ? 420 : 300, novo ? 880 : 140, 0.5, 'triangle', 0.14);
     }, 900);
@@ -655,7 +658,7 @@ export function createCareer({$, P, say, tone, spawn, sai, limite = () => 9, mun
       () => {
         if (!c.on || !c.fim) return;
         $('fim').innerHTML =
-          `<div><h2>${ok ? TX.fim.sim : TX.fim.nao}</h2>${estrelas(e)}${ok && m.h ? `<p class="hist">${m.h[1]}</p>` : ''}<ul><li class="${ok ? 'on' : ''}">${TX.fim.concluir}</li>${crit.map(q => `<li class="${ok && q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p><b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}${sobe ? TX.fim.nivel(NIVEIS[S.nivel + 1].n) : ''}</p><div class="ln">${prox ? `<button data-f="p" class="main">${ultima ? CAPS[1] : TX.fim.proxima}</button>` : ''}${sobe ? `<button data-f="s" class="${prox ? '' : 'main'}">${TX.fim.jogar(NIVEIS[S.nivel + 1].n)}</button>` : ''}<button data-f="r" class="${prox || sobe ? '' : 'main'}">${TX.fim.repetir}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
+          `<div><h2>${ok ? TX.fim.sim : TX.fim.nao}</h2>${estrelas(e)}${ok && m.h ? `<p class="hist">${m.h[1]}</p>` : ''}<ul><li class="${ok ? 'on' : ''}">${TX.fim.concluir}</li>${crit.map(q => `<li class="${ok && q[0] ? 'on' : ''}">${q[1]}</li>`).join('')}</ul><p><b>+${g} XP</b>${dep > antes ? TX.fim.patente(PATENTES[dep - 1]) : ''}${arma.length ? TX.fim.arma(arma) : ''}${sobe ? TX.fim.nivel(NIVEIS[S.nivel + 1].n) : ''}</p>${c.carta ? c.carta(liberou(antes, dep), prox && !!MISSOES[i + 1].balas) : ''}<div class="ln">${prox ? `<button data-f="p" class="main">${ultima ? CAPS[1] : TX.fim.proxima}</button>` : ''}${sobe ? `<button data-f="s" class="${prox ? '' : 'main'}">${TX.fim.jogar(NIVEIS[S.nivel + 1].n)}</button>` : ''}<button data-f="r" class="${prox || sobe ? '' : 'main'}">${TX.fim.repetir}</button><button data-f="i">${TX.fim.inicio}</button></div></div>`;
         $('fim').hidden = false;
         tone(ok ? 420 : 300, ok ? 880 : 140, 0.5, 'triangle', 0.14);
       },

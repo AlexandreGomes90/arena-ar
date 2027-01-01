@@ -71,20 +71,66 @@ export function createPlaces(R, quality) {
       if (rep) t.wrapS = t.wrapT = T.RepeatWrapping;
       t.anisotropy = an;
       return t;
+    }).catch(e => {
+      delete cache[f]; // falhou a rede: a próxima tentativa baixa de novo
+      throw e;
     }));
+  // Arquivos de cada local, todos ao mesmo tempo. Um de cada vez, a rua levava uma ida e volta à rede por material
+  const baixas = {};
+  // O arquivo maior conta aos poucos, para a barra andar também em rede lenta
+  async function aosPoucos(r, conta) {
+    const total = +r.headers.get('content-length');
+    if (!total || !r.body || !r.body.getReader) return r.arrayBuffer();
+    const le = r.body.getReader(),
+      partes = [];
+    let n = 0;
+    for (let q; !(q = await le.read()).done; conta(Math.min(0.95, n / total))) {
+      partes.push(q.value);
+      n += q.value.length;
+    }
+    conta(0); // daqui em diante ele entra na conta dos prontos
+    const b = new Uint8Array(n);
+    partes.reduce((i, p) => (b.set(p, i), i + p.length), 0);
+    return b.buffer;
+  }
+  function baixa(nome) {
+    if (baixas[nome]) return baixas[nome].tudo;
+    const q = (baixas[nome] = {feitos: 0, total: 0, bin: 0}),
+      conta = p => {
+        q.total++;
+        return p.then(v => (q.feitos++, v));
+      };
+    q.tudo = (async () => {
+      const resto = [
+          conta(L.loadAsync(url(nome + '-luz.jpg?v=24'))),
+          conta(L.loadAsync(url(nome + '-dir.jpg?v=24'))),
+          conta(tex('sinais' + TX.placas + (TX.folha || '.png') + '?v=24', true, false)),
+        ],
+        bin = conta(
+          fetch(url(nome + '.bin?v=24')).then(r => {
+            if (!r.ok) throw Error('local ' + nome);
+            return aosPoucos(r, v => (q.bin = v));
+          }),
+        );
+      resto.forEach(p => p.catch(() => {})); // se o primeiro falhar, os outros não viram erro solto
+      const buf = await bin,
+        n = new Uint32Array(buf, 0, 1)[0],
+        h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+      for (const {m} of h.grupos) {
+        if (m === 'neon') resto.push(conta(tex('neon' + TX.placas + '.jpg?v=24', true, false)));
+        if (M[m]) resto.push(conta(tex('t/' + M[m][0] + '.jpg', true)), conta(tex('t/' + M[m][0] + '-n.jpg', false)));
+        if (m === 'fachada') resto.push(conta(tex('t/janelas.jpg', true)));
+      }
+      const [luz, dir, sinais] = await Promise.all(resto);
+      return {buf, base: 4 + n, h, luz, dir, sinais};
+    })().catch(e => {
+      delete baixas[nome];
+      throw e;
+    });
+    return q.tudo;
+  }
   async function load(nome) {
-    const [buf, luz, dir, sinais] = await Promise.all([
-      fetch(url(nome + '.bin?v=24')).then(r => {
-        if (!r.ok) throw Error('local ' + nome);
-        return r.arrayBuffer();
-      }),
-      L.loadAsync(url(nome + '-luz.jpg?v=24')),
-      L.loadAsync(url(nome + '-dir.jpg?v=24')),
-      tex('sinais' + TX.placas + (TX.folha || '.png') + '?v=24', true, false),
-    ]);
-    const n = new Uint32Array(buf, 0, 1)[0],
-      h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))),
-      base = 4 + n,
+    const {buf, base, h, luz, dir, sinais} = await baixa(nome),
       g = new T.Group(),
       gls = new T.Group(),
       uEsp = {value: h.espelho ? 2.2 : 1.1};
@@ -434,6 +480,12 @@ export function createPlaces(R, quality) {
     },
     use(p) {
       now = p;
+    },
+    // Só os arquivos, sem montar nada: pode rodar no meio de uma partida. quanto: de 0 a 1
+    baixa,
+    quanto: n => {
+      const q = baixas[n];
+      return q ? (q.feitos + q.bin) / Math.max(q.total, 16) : 0; // antes de ler o arquivo maior, não se sabe quantos são
     },
     all,
   };

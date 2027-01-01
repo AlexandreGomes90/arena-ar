@@ -6,6 +6,7 @@ import {E, liga} from './estado.js?v=24';
 import {TX} from './textos.js?v=24';
 import {R, scene, sun, L, B} from './cena.js?v=24';
 import {ac, direto, eco} from './som.js?v=24';
+import {carga} from './interface.js?v=24';
 import {part, parts, puff, glowT} from './efeitos.js?v=24';
 
 // Locais de combate do modo sem câmera
@@ -35,17 +36,21 @@ export async function traz(n) {
   if (liga.vida) liga.vida(p);
   return p;
 }
+export const BAIXAR = 0.7; // no portal, a parte da barra que é baixar; o resto é preparar a placa de vídeo
 export async function vai(n) {
   if (E.lugar && E.lugar.nome === n) return;
-  $('espera').textContent = TX.carregando(LUG[n]);
+  const mostra = () => carga(TX.carregando(LUG[n]), locais.quanto(n) * BAIXAR);
+  mostra();
   $('espera').hidden = false;
+  const t = E.semCamera && setInterval(mostra, 100);
   try {
     E.lugar = await traz(n);
   } catch (e) {
     console.warn(e);
     E.lugar = null;
   }
-  $('espera').hidden = true;
+  clearInterval(t);
+  if (!E.abrindo) $('espera').hidden = true;
 }
 // Som do lugar, gerado na hora: chuva na rua, zumbido na garagem, vento no galpão
 let amb = null;

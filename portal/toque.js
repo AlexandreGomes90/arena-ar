@@ -247,7 +247,12 @@ function pegaEsquerda(e) {
     // Perto do lugar de sempre, fica parado: só vai até o dedo quando ele encosta longe
     longe = Math.hypot(e.clientX - cx, e.clientY - cy) > raio * 1.25;
   anda = {id: e.pointerId, x: longe ? e.clientX : cx, y: longe ? e.clientY : cy, raio};
-  if (longe) dir.style.transform = `translate(${e.clientX - cx}px,${e.clientY - cy}px)`;
+  if (longe) {
+    // O desenho para antes do quadro da arma. O comando continua contando de onde o dedo encostou
+    const q = $('wep').getBoundingClientRect(),
+      baixo = e.clientY + r.height / 2 > q.top - 4;
+    dir.style.transform = `translate(${Math.min(e.clientX, baixo ? q.left - 6 - r.width / 2 : 1e4) - cx}px,${e.clientY - cy}px)`;
+  }
   dir.classList.add('apertado');
   move(e);
 }
