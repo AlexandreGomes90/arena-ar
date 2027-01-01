@@ -110,6 +110,7 @@ body:not(.mouse) #aim{width:calc(var(--u)*60px);height:calc(var(--u)*60px);left:
 #recarrega{width:calc(var(--u)*46px);height:calc(var(--u)*46px);right:calc(var(--u)*128px);bottom:calc(var(--u)*120px);background:#0b2928a6;border:2px solid #fff6}#recarrega svg{width:60%;height:60%}#recarrega.anda svg{opacity:.45}#recarrega.agora{background:var(--sun);color:#1b1300;transform:scale(1.2)}
 body:not(.mouse) #gren{width:calc(var(--u)*52px);height:calc(var(--u)*52px);right:calc(var(--u)*70px);bottom:calc(var(--u)*124px)}body:not(.mouse) #gren svg{width:62%;height:62%}
 #agacha,#pula{position:absolute;display:grid;place-items:center;border-radius:50%;touch-action:none;width:calc(var(--u)*52px);height:calc(var(--u)*52px);right:2px;background:#0b2928a6;border:2px solid #fff6}#agacha{bottom:calc(var(--u)*2px)}#pula{bottom:calc(var(--u)*124px)}#agacha svg,#pula svg{width:64%;height:64%}#agacha[aria-pressed=true]{background:#fff6e6;color:#0b2928}#pula.apertado{background:var(--sun);color:#1b1300}body.mouse #agacha,body.mouse #pula{display:none}
+#abates{position:absolute;left:14px;top:calc(var(--h)*.11);pointer-events:none;font:600 14px/1.35 Barlow,sans-serif}#abates div{width:max-content;margin-bottom:4px;padding:3px 10px;border-left:3px solid var(--sun);border-radius:4px;background:#0b2928b3;animation:cai 2.4s both}@keyframes cai{0%{opacity:0;transform:translateX(-10px)}7%,80%{opacity:1;transform:none}100%{opacity:0}}@media (prefers-reduced-motion:reduce){#abates div{animation:none}}
 #licao{position:absolute;left:50%;top:calc(var(--h)*.2);transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:#0b2928d9;font:600 16px/1.3 Barlow,sans-serif;white-space:nowrap;pointer-events:none}#licao[hidden]{display:none}#licao.ok{background:var(--sun);color:#1b1300}
 body:not(.mouse) #stick.apertado{background:#0b292899}
 /* Mirando no toque: um ponto claro no lugar da alça da arma, que desce */
@@ -152,6 +153,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
   <button id="agacha" data-l="agachar" aria-label="Crouch" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="6.5" r="2.6" fill="currentColor" stroke="none"/><path d="M17 12l-5 6 7 3-2 7M12 18l-5 3v6M17 12l6 5"/></svg></button>
   <button id="pula" data-l="pular" aria-label="Jump"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="5" r="2.6" fill="currentColor" stroke="none"/><path d="M16 10v8l5 4M16 18l-5 4M9 11l7 1 6-3M10 28h12"/></svg></button>
   <div id="licao" hidden></div>
+  <div id="abates" aria-live="polite"></div>
   <button id="gren" data-l="granada" aria-label="Throw grenade. Hold to switch"></button>
   <p id="fix" role="status" hidden></p>
   <button id="wep"><img alt=""><span></span><b id="ammo">25<small></small></b></button>
@@ -184,6 +186,6 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
   <p id="cred">Onça Rajada Games. <a href="licenses.txt" target="_blank" rel="noopener" data-t="creditos">Credits and licenses</a></p>
 </div></section>
 <script>addEventListener('error',e=>{if(!window.arenaOk&&!/crazygames/.test(e.target.src||''))document.getElementById('ar').textContent={"en":"Something did not load. Please reload the page","pt":"Algo não carregou. Recarregue a página"}[/^pt/i.test(window.IDIOMA||'')?'pt':'en']},true)</script>
-<script type="module" src="jogo.js?v=c2563d99"></script>
+<script type="module" src="jogo.js?v=670ac513"></script>
 </body>
 </html>
