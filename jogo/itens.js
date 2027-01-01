@@ -169,7 +169,9 @@ export function stepItens(dt, olhar) {
   const f = o.t > VIDA - 3 ? 0.35 + 0.65 * Math.abs(Math.cos(o.t * 5)) : Math.min(1, o.t * 3);
   o.g.caixa.material.opacity = f;
   o.g.anel.material.opacity = 0.8 * f;
-  if (o.mira >= SEGURA) {
+  // No portal, também basta passar perto
+  const passou = E.semCamera && !P.dead && Math.hypot(alvo.x, alvo.z) < 1.15;
+  if (o.mira >= SEGURA || passou) {
     pega(o.k);
     some();
   } else if (o.t > VIDA && !o.mira) some();

@@ -56,6 +56,7 @@ export function step(dt) {
   } else {
     const s = Math.sin(P.yaw),
       c = Math.cos(P.yaw);
+    if (liga.toque) liga.toque(dt);
     const an = C.andar * E.mod.andar * (E.lugar && E.mode === 'sala' ? 2.15 : 1);
     P.p.x += (E.mv.x * c + E.mv.y * s) * an * dt;
     P.p.z += (-E.mv.x * s + E.mv.y * c) * an * dt;
@@ -220,6 +221,7 @@ export function hud(dt) {
   }
   radar();
   hudItens();
+  if (liga.hudToque) liga.hudToque();
   {
     const o = P.dir && P.dir[1] > 0 ? Math.min(1, P.dir[1] * 2) : 0,
       e = $('dir');

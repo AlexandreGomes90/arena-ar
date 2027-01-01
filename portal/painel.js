@@ -5,6 +5,7 @@ import {C, refill} from '../jogo/ajustes.js?v=24';
 import {TX} from './textos.js?v=24';
 import {drop} from '../jogo/controles.js?v=24';
 import {mouse, prende, solta, listaTeclas} from './mouse.js?v=24';
+import {toque, ajusta} from './toque.js?v=24';
 
 const OPCOES = [
   ['escuro'],
@@ -24,6 +25,12 @@ $('form').addEventListener('change', e => {
   save();
 });
 $('form').addEventListener('input', e => {
+  const t = e.target.dataset.t;
+  if (t) {
+    ajusta(t, e.target.type === 'checkbox' ? e.target.checked : e.target.value);
+    if (e.target.type === 'range') $('o-' + t).textContent = TX.numero(toque[t]);
+    return;
+  }
   if (e.target.id !== 'c-sens') return;
   mouse.ajusta(e.target.value);
   $('o-sens').textContent = TX.numero(mouse.sens);
@@ -38,6 +45,13 @@ $('open').onclick = () => {
     $('form').innerHTML +=
       `<div class="row"><label for="c-sens">${TX.sensibilidade}</label><output id="o-sens">${TX.numero(mouse.sens)}</output><input type="range" id="c-sens" min="0.2" max="3" step="0.1" value="${mouse.sens}"></div>` +
       `<div class="lista">${listaTeclas()}</div>`;
+  else
+    $('form').innerHTML =
+      [['sens', 0.3, 3], ['mira', 0.3, 3], ['botoes', 0.8, 1.25]]
+        .map(([k, a, b]) => `<div class="row"><label for="t-${k}">${TX.toques[k]}</label><output id="o-${k}">${TX.numero(toque[k])}</output><input type="range" id="t-${k}" data-t="${k}" min="${a}" max="${b}" step="${k === 'botoes' ? 0.05 : 0.1}" value="${toque[k]}"></div>`)
+        .join('') +
+      ['ajuda', 'auto'].map(k => `<label class="row" for="t-${k}">${TX.toques[k]}<input type="checkbox" id="t-${k}" data-t="${k}" ${toque[k] ? 'checked' : ''}></label>`).join('') +
+      $('form').innerHTML;
   $('close').textContent = TX.voltar;
   $('panel').hidden = false;
 };

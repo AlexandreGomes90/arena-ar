@@ -37,7 +37,15 @@ export function pick(i) {
   tone(500, 300, 0.08, 'square', 0.04);
 }
 const ATRASO = 0.6;
-let dica = 2; // quantas vezes ainda explica a recarga ativa
+// Quantas vezes ainda explica a recarga ativa. No portal são duas ao todo, e não duas por visita
+let dica = 2;
+const guardaDica = v => {
+  if (!E.semCamera) return;
+  try {
+    if (v === undefined) dica = Math.min(dica, +(localStorage.getItem('visor-recarga') ?? 2));
+    else localStorage.setItem('visor-recarga', Math.max(0, v));
+  } catch (e) {}
+};
 // Recarga em duas partes: tirar e pôr. Na escopeta, cartucho e bomba
 const RECARGA = [
   ['tirarp', 'porp'],
@@ -65,6 +73,7 @@ export function ativa() {
     return;
   }
   dica = 0;
+  guardaDica(0);
   P.rel = 0;
   P.relOk = 0.35;
   enche(E.cur);
@@ -85,7 +94,9 @@ export function reload() {
       m = r * (0.45 + Math.random() * 0.12);
     P.relZ = [m - l / 2, m + l / 2];
     fp.reload(r);
+    guardaDica();
     if (dica-- > 0) say(TX.recarga(E.entrada === 'mouse'), 2);
+    guardaDica(dica);
     const i = E.cur;
     setTimeout(() => P.rel && (toca(RECARGA[i][0], {vol: 0.6}) || tone(1800, 600, 0.05, '', 0.18, 0, true)), r * 280);
     setTimeout(() => P.rel && (toca(RECARGA[i][1], {vol: 0.7}) || tone(2600, 500, 0.06, '', 0.25, 0, true)), r * 690);

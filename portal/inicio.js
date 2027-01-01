@@ -23,10 +23,11 @@ import {oferece, larga, escolhe} from './melhorias.js?v=24';
 import {aperta, APERTO} from './dificuldade.js?v=24';
 import {mouse, prende, preso, pausa, ensina, gira} from './mouse.js?v=24';
 import {arsenal} from '../jogo/arsenal.js?v=24';
-import {poe, campoItens} from '../jogo/itens.js?v=24';
+import {poe, campoItens, stepItens} from '../jogo/itens.js?v=24';
 import {ponto} from '../jogo/ponto.js?v=24';
 import '../jogo/turma.js?v=24';
 import './teste.js?v=24';
+import {toque, ajusta, ganho, ajuda} from './toque.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
@@ -107,6 +108,10 @@ aoMudarSom(silencia);
 // Para os testes
 window.arena = {
   area,
+  toque,
+  ajusta,
+  ganho,
+  ajuda,
   brilho,
   extra,
   CORES,
@@ -114,6 +119,7 @@ window.arena = {
   som: {gravados, toca, resposta, espaco},
   car: E.car,
   itens: campoItens,
+  stepItensTeste: dt => stepItens(dt, cam.getWorldDirection(P.p.clone())),
   ponto,
   mover(x, y) {
     E.mv = {x, y};

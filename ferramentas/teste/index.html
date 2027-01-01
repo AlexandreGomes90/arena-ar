@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Visor Down</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Visor Down">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="{{BASE}}icone-180.png">
+<style>html{background:#113b3a;color:#fff;font:600 18px/1.4 system-ui,sans-serif}body{margin:0;height:100vh;display:grid;place-items:center;text-align:center}</style>
+</head>
+<body>
+<p id="aviso">Carregando o jogo...</p>
+<script>
+// Os arquivos do jogo ficam no GitHub, ramo pagina-teste. Para trocar de versão: node ferramentas/teste/publica.mjs
+const BASE = '{{BASE}}', AQUI = new URL('.', location.href).href;
+if (!/lang=/.test(location.search)) history.replaceState(null, '', '?lang=pt' + location.hash);
+const cabeca = [...document.head.querySelectorAll('meta[name*=web-app],meta[name=robots],link')].map(e => { if (e.rel === 'manifest') e.setAttribute('href', AQUI + 'manifest.json'); return e.outerHTML; }).join('\n');
+fetch(BASE + 'index.html')
+  .then(r => { if (!r.ok) throw Error(r.status); return r.text(); })
+  .then(t => { document.open(); document.write(t.replace('<head>', '<head>\n<base href="' + BASE + '">\n' + cabeca + '\n<script>window.PAGINA_TESTE=1<\/script>')); document.close(); })
+  .catch(() => { document.getElementById('aviso').textContent = 'O jogo não carregou. Confira a internet e abra a página de novo.'; });
+</script>
+</body>
+</html>

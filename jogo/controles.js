@@ -1,6 +1,6 @@
 // Toque, rodas, direcional e teclado
 import {$, clamp} from './base.js?v=24';
-import {E, P} from './estado.js?v=24';
+import {E, P, liga} from './estado.js?v=24';
 import {TX} from './textos.js?v=24';
 import {C, G, ARM, kinds, armas, mags} from './ajustes.js?v=24';
 import {tone} from './som.js?v=24';
@@ -28,7 +28,7 @@ $('aim').onclick = () => {
 };
 const turn = (dx, dy, e) => {
   const k = 0.0052;
-  if (E.mode === 'ar') return;
+  if (E.mode === 'ar' || (liga.gira && liga.gira(dx, dy, e))) return;
   P.yaw -= dx * k;
   P.pitch = clamp(P.pitch - dy * k, -1.35, 1.35);
 };
@@ -96,6 +96,7 @@ drag(
       }
       return;
     }
+    if (E.semCamera && e.pointerType !== 'mouse') return void (t.skip = 1); // no portal, quem atira é o botão
     if (E.mode === 'ar') {
       t.fire = 1;
       E.firing = P.trig = true;
@@ -300,6 +301,7 @@ export const drop = () => {
   cancelAim();
   menus();
   $('knob').style.transform = '';
+  if (liga.soltaToque) liga.soltaToque();
 };
 addEventListener('blur', drop);
 document.addEventListener('contextmenu', e => e.preventDefault());

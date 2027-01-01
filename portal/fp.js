@@ -495,6 +495,7 @@ export async function createFP(loader, env) {
   const W = {},
     st = {
       ads: 0,
+      peq: 0,
       adsT: 0,
       wp: 0,
       wa: 0,
@@ -868,6 +869,10 @@ export async function createFP(loader, env) {
     aim(v) {
       st.adsT = v ? 1 : 0;
     },
+    // Tela pequena: mirando, a arma desce e encolhe, para não tapar o inimigo. Quem marca o tiro é o ponto na tela
+    pequena(v) {
+      st.peq = v ? 1 : 0;
+    },
     get ads() {
       return ease(st.ads);
     },
@@ -947,8 +952,8 @@ export async function createFP(loader, env) {
       const A = ease(st.ads);
       hold.position.set(
         w.v.at[0] * (1 - A),
-        w.v.at[1] * (1 - A) - (w.v.sy * w.v.s + 0.004) * A,
-        w.v.at[2] - 0.02 * A,
+        w.v.at[1] * (1 - A) - (w.v.sy * w.v.s + 0.004 + (w.v.scope ? 0 : 0.034 * st.peq)) * A,
+        w.v.at[2] - (0.02 + (w.v.scope ? 0 : 0.07 * st.peq)) * A,
       );
       hold.rotation.y = w.v.yaw * (1 - A);
       if (st.ads > 0 && st.ads < 1) dirty = true;
