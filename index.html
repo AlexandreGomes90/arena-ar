@@ -109,6 +109,8 @@ body:not(.mouse) #wep{right:auto;left:calc(var(--u)*116px + 24px);bottom:4px;wid
 body:not(.mouse) #aim{width:calc(var(--u)*60px);height:calc(var(--u)*60px);left:auto!important;right:2px;bottom:calc(var(--u)*58px);touch-action:none}body:not(.mouse) #aim svg{width:58%;height:58%}
 #recarrega{width:calc(var(--u)*46px);height:calc(var(--u)*46px);right:calc(var(--u)*128px);bottom:calc(var(--u)*120px);background:#0b2928a6;border:2px solid #fff6}#recarrega svg{width:60%;height:60%}#recarrega.anda svg{opacity:.45}#recarrega.agora{background:var(--sun);color:#1b1300;transform:scale(1.2)}
 body:not(.mouse) #gren{width:calc(var(--u)*52px);height:calc(var(--u)*52px);right:calc(var(--u)*70px);bottom:calc(var(--u)*124px)}body:not(.mouse) #gren svg{width:62%;height:62%}
+#agacha,#pula{position:absolute;display:grid;place-items:center;border-radius:50%;touch-action:none;width:calc(var(--u)*52px);height:calc(var(--u)*52px);right:2px;background:#0b2928a6;border:2px solid #fff6}#agacha{bottom:calc(var(--u)*2px)}#pula{bottom:calc(var(--u)*124px)}#agacha svg,#pula svg{width:64%;height:64%}#agacha[aria-pressed=true]{background:#fff6e6;color:#0b2928}#pula.apertado{background:var(--sun);color:#1b1300}body.mouse #agacha,body.mouse #pula{display:none}
+#licao{position:absolute;left:50%;top:calc(var(--h)*.2);transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:#0b2928d9;font:600 16px/1.3 Barlow,sans-serif;white-space:nowrap;pointer-events:none}#licao[hidden]{display:none}#licao.ok{background:var(--sun);color:#1b1300}
 body:not(.mouse) #stick.apertado{background:#0b292899}
 /* Mirando no toque: um ponto claro no lugar da alça da arma, que desce */
 body:not(.mouse) #cross.ads{opacity:1;border-color:#0000;transform:none}body:not(.mouse) #cross.ads::after{inset:8.5px;background:#ffef9c;box-shadow:0 0 0 1.5px #000c,0 0 8px #ffc23d}body:not(.mouse) #cross.ads.hit::after{background:#ff8a1f;inset:6px}
@@ -147,6 +149,9 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
   <button id="aim" data-l="mirar" aria-label="Aim" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="16" cy="16" r="9"/><path d="M16 3v8M16 21v8M3 16h8M21 16h8"/></svg></button>
   <button id="tiro" data-l="atirar" aria-label="Shoot. Drag to look"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M13 28V13c0-4 1-8 3-10 2 2 3 6 3 10v15zM7 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9zM21 28v-9c0-3 1-5 2-6 1 1 2 3 2 6v9z"/></svg></button>
   <button id="recarrega" data-l="recarregar" aria-label="Reload"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16a10 10 0 1 1-3-7.1M24 4v6h-6"/></svg></button>
+  <button id="agacha" data-l="agachar" aria-label="Crouch" aria-pressed="false"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="19" cy="6.5" r="2.6" fill="currentColor" stroke="none"/><path d="M17 12l-5 6 7 3-2 7M12 18l-5 3v6M17 12l6 5"/></svg></button>
+  <button id="pula" data-l="pular" aria-label="Jump"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17" cy="5" r="2.6" fill="currentColor" stroke="none"/><path d="M16 10v8l5 4M16 18l-5 4M9 11l7 1 6-3M10 28h12"/></svg></button>
+  <div id="licao" hidden></div>
   <button id="gren" data-l="granada" aria-label="Throw grenade. Hold to switch"></button>
   <p id="fix" role="status" hidden></p>
   <button id="wep"><img alt=""><span></span><b id="ammo">25<small></small></b></button>
@@ -179,6 +184,6 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
   <p id="cred">Onça Rajada Games. <a href="licenses.txt" target="_blank" rel="noopener" data-t="creditos">Credits and licenses</a></p>
 </div></section>
 <script>addEventListener('error',e=>{if(!window.arenaOk&&!/crazygames/.test(e.target.src||''))document.getElementById('ar').textContent={"en":"Something did not load. Please reload the page","pt":"Algo não carregou. Recarregue a página"}[/^pt/i.test(window.IDIOMA||'')?'pt':'en']},true)</script>
-<script type="module" src="jogo.js?v=9043910f"></script>
+<script type="module" src="jogo.js?v=c2563d99"></script>
 </body>
 </html>
