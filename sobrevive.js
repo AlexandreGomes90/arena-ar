@@ -5,15 +5,15 @@ import {TX} from './jogo/textos.js?v=24';
 export const SV = {id: 'sv', tipo: 'ondas', n: TX.sobrevive.nome, d: TX.sobrevive.meta, max: 4};
 export const PONTOS = {acerto: 10, critico: 25, queda: 50, onda: 100}; // onda: vezes o número dela
 const mix = (a, b, t) => a + (b - a) * t,
-  // Onde há menos abrigo, cada tiro tira menos: sem isso, a partida na rua durava metade da do galpão
-  LUGAR = {galpao: 0.95, rua: 0.41, garagem: 0.65},
+  // Cada local protege de um jeito: o dano por tiro iguala a duração das partidas
+  LUGAR = {galpao: 0.95, rua: 0.85, garagem: 0.74},
   CHEIA = 14; // onda em que os inimigos chegam ao máximo de reação, pontaria e esperteza. Daí em diante só o dano cresce
 // Números dos inimigos em cada onda. Nunca com mais vida
 export function onda(n, lugar) {
   const t = Math.min(1, (n - 1) / (CHEIA - 1));
   return {
     hit: mix(0.26, 0.54, t),
-    dano: mix(0.46, 1.08, t) * (LUGAR[lugar] || 1) * (1 + 0.09 * Math.max(0, n - CHEIA)),
+    dano: mix(0.46, 1.08, t) * (LUGAR[lugar] || 1) * (1 + 0.13 * Math.max(0, n - CHEIA)),
     react: mix(1.7, 0.65, t),
     hp: 1,
     vel: mix(0.85, 1.18, t),
