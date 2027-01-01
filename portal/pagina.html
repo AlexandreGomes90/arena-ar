@@ -16,7 +16,7 @@ html{background:var(--deep2);overflow:hidden}body{position:fixed;left:var(--x,0)
 #scope{background:radial-gradient(circle at 50% 50%,#0000 0 calc(var(--h)*.41),#050807 calc(var(--h)*.43))}#scope svg{width:calc(var(--h)*.86);height:calc(var(--h)*.86)}
 #dir::after{top:max(-150px,calc(var(--h)*-.4))}.wheel{width:min(276px,calc(var(--h)*.94));height:min(276px,calc(var(--h)*.94))}
 #fps{position:fixed;left:calc(50% + 90px);top:2px;z-index:8;pointer-events:none;font:600 11px/1.3 ui-monospace,monospace;color:#fffc;text-shadow:0 1px 2px #000}
-#inicio{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff1f;font-size:15px;line-height:1.3}
+#inicio:not([hidden])~#dicas{display:none}#inicio{margin:0!important;padding:8px 12px;border:2px solid var(--sun);border-radius:12px;background:#ffffff1f;font-size:15px;line-height:1.3}
 /* Toque: tudo escala com a altura da tela (--u). Esquerda anda; o canto direito age; o meio e a arma ficam livres */
 body:not(.mouse) #radar{width:calc(var(--u)*80px);height:calc(var(--u)*80px);right:0;top:8px}
 body:not(.mouse) #open{width:44px;height:44px;right:calc(var(--u)*80px + 8px);top:8px}
@@ -57,6 +57,7 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
 <section id="start"><div>
   <div><h1>Visor Down</h1>
   <p id="intro" data-t="intro"></p>
+  <p id="inicio" data-t="inicio" hidden></p>
   <div id="seg"><button id="vc" aria-pressed="true" data-t="carreira"></button><button id="vs" aria-pressed="false" data-t="sobrevive"></button><button id="vb" aria-pressed="false" data-t="treino"></button></div>
   <ul id="dicas">
     <li class="t" data-t="toque1"></li>
@@ -65,7 +66,6 @@ kbd{display:inline-block;min-width:24px;height:24px;margin:1px;padding:0 6px;bor
     <li class="m" data-t="mouse2"></li>
     <li data-t="clarao"></li>
   </ul>
-  <p id="inicio" data-t="inicio" hidden></p>
   <p id="ar" role="status" data-t="carregando"></p></div>
   <div><div id="car"></div><div id="sob" hidden></div><div id="loc" hidden></div>
   <div class="gos"><button class="go" id="go" disabled data-t="jogar"></button></div></div>
