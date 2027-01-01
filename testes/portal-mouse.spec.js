@@ -38,7 +38,7 @@ test('Perder o mouse pausa tudo; voltar prende de novo; a sensibilidade muda o g
   const p = await abreMouse(portal, {guardado: {'visor-teclas': '1'}}); await joga(p); await preso(p); await expect(p.locator('#teclas')).toBeHidden();
   await p.keyboard.down('KeyW'); await p.evaluate(() => document.exitPointerLock()); await expect(p.locator('#panel')).toBeVisible(); // é o que o navegador faz no Esc
   const a = await p.evaluate(() => arena.E.time); await p.waitForTimeout(700); expect(await p.evaluate(() => arena.E.time)).toBe(a); expect((await estado(p)).mv).toEqual({x: 0, y: 0}); await p.keyboard.up('KeyW');
-  await expect(p.locator('#form .lista > div')).toHaveCount(9); const y0 = (await estado(p)).yaw; await move(p, 200); expect((await estado(p)).yaw).toBe(y0);
+  await expect(p.locator('#form .lista > div')).toHaveCount(12); const y0 = (await estado(p)).yaw; await move(p, 200); expect((await estado(p)).yaw).toBe(y0);
   await p.locator('#close').click(); await preso(p); await expect(p.locator('#panel')).toBeHidden();
   const gira = async () => { const b = (await estado(p)).yaw; await move(p, 100); return Math.abs((await estado(p)).yaw - b); };
   const g1 = await gira(); await p.keyboard.press('KeyP'); await expect(p.locator('#panel')).toBeVisible(); await p.locator('#c-sens').fill('2'); await expect(p.locator('#o-sens')).toHaveText('2,0'); await p.locator('#close').click(); await preso(p); const g2 = await gira(); expect(g2 / g1).toBeCloseTo(2, 1);

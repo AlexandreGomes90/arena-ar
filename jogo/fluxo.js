@@ -14,7 +14,7 @@ import {pick} from './armas.js?v=24';
 import {aviso, campo, semMoveis} from './ambiente.js?v=24';
 import {limpaItens, campoItens, poe} from './itens.js?v=24';
 import {ponto, poePonto, tiraPonto} from './ponto.js?v=24';
-import {rest, call, sai, despe, ai} from './inimigos.js?v=24';
+import {rest, call, sai, despe, ai, zeraAbrigo} from './inimigos.js?v=24';
 import {size, stopXR} from './camera.js?v=24';
 import {limpaPessoas} from './pessoas.js?v=24';
 import {aquece, termina, pronto} from './aquece.js?v=24';
@@ -22,6 +22,7 @@ import {save} from './painel.js?v=24';
 import {spawn} from './duelo.js?v=24';
 
 export const home = () => {
+  zeraAbrigo();
   if (E.duel && E.mode === 'sala') {
     const s = spawn();
     P.p.set(s[0], 1.6, s[1]);

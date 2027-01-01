@@ -69,6 +69,15 @@ for (const t of quais.split(',')) {
       if (q === 'recarga') A.reload();
       passa(40, () => { P.cool = 0; });
       if (q === 'recarga') P.rel = P.relT * 0.55;
+      // Movimento: simula alguns quadros de verdade
+      if (['correr', 'agachar', 'pular', 'deslizar'].includes(q)) {
+        const R = A.R, r = R.render; R.render = () => {};
+        const anda = (n, f) => { for (let i = 0; i < n; i++) { if (f) f(i); A.step(1 / 60); A.draw(1 / 60); } };
+        A.agacha(false); anda(3); E.entrada = 'mouse'; E.mv = {x: 0, y: q === 'agachar' ? 0 : -1}; A.quer.corre = q !== 'pular' && q !== 'agachar';
+        if (q === 'agachar') A.agacha(true); if (q === 'pular') A.pula();
+        anda(q === 'pular' ? 14 : q === 'correr' ? 34 : 24); if (q === 'deslizar') { A.agacha(true); anda(14); }
+        R.render = r; E.mv = {x: 0, y: 0}; A.quer.corre = false; E.entrada = document.body.classList.contains('mouse') ? 'mouse' : 'toque';
+      }
       if (q === 'pausa') document.getElementById('open').click();
       document.getElementById('msg').style.opacity = 0;
       A.hud(1 / 60); A.draw(1e-4);

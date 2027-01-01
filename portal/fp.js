@@ -989,6 +989,10 @@ export async function createFP(loader, env) {
       if (st.act < 1) {
         st.act = Math.min(1, st.act + dt / st.actT);
       }
+      // Correndo, a arma desce atravessada no corpo; agachado, fecha um pouco; no pulo, atrasa
+      st.co = (andar && andar.corre ? ease(andar.corre) : 0) * (1 - A) * (1 - (u ? win(u, 0.02, 0.15, 0.85, 1) : 0) * 0.8);
+      st.ba = andar && andar.baixo ? ease(andar.baixo) * (1 - A) : 0;
+      st.voo = (st.voo || 0) + ((andar && andar.ar ? clamp(-andar.vh * 0.0075, -0.03, 0.034) : 0) - (st.voo || 0)) * (1 - Math.exp(-dt * 14));
       const tilt = u ? win(u, 0.02, 0.2, 0.78, 0.98) : 0,
         jolt = u ? win(u, 0.635, 0.665, 0.67, 0.78) - 0.5 * win(u, 0.2, 0.24, 0.26, 0.34) : 0,
         work = st.act < 1 && st.actT > 0.5 ? win(st.act, 0.1, 0.35, 0.65, 1) : 0,
@@ -998,12 +1002,12 @@ export async function createFP(loader, env) {
         rl = w.v.f === 'pistol' ? 0.95 : w.v.rl === 'pente' ? 1 : 0.7,
         x = corpoA.passa(
           [
-            piv.x + Math.sin(st.t * 1.1) * 0.0015 * (1 - A) + bx - st.px * 0.012 * leve - tilt * 0.055 * rl,
-            piv.y + Math.sin(st.t * 1.7) * 0.0018 * (1 - A * 0.8) + by - dn * 0.26 + tilt * 0.03 * rl - thr * 0.16 + jolt * 0.009 - Math.abs(st.qz) * 0.0012 * leve,
+            piv.x + Math.sin(st.t * 1.1) * 0.0015 * (1 - A) + bx * (1 + 2.6 * st.co) - st.px * 0.012 * leve - tilt * 0.055 * rl + st.co * 0.015 - st.ba * 0.012,
+            piv.y + Math.sin(st.t * 1.7) * 0.0018 * (1 - A * 0.8) + by * (1 + 1.5 * st.co) + st.co * 0.02 + st.ba * 0.008 + st.voo * leve - dn * 0.26 + tilt * 0.03 * rl - thr * 0.16 + jolt * 0.009 - Math.abs(st.qz) * 0.0012 * leve,
             piv.z + st.z + st.pz * -0.012 * leve,
-            st.x * (1 - A * 0.55) - st.ly * leve - dn * 0.7 + tilt * 0.24 * rl - thr * 0.5 + jolt * 0.035 + work * 0.04 + st.qz * 0.0035 * leve,
-            -st.lx * leve + tilt * -0.12,
-            st.r - st.lx * 0.7 * leve - st.px * 0.05 * leve + Math.sin(st.wp) * 0.02 * wb1 - tilt * 0.4 * rl + work * 0.1,
+            st.x * (1 - A * 0.55) - st.ly * leve - dn * 0.7 + tilt * 0.24 * rl - thr * 0.5 + jolt * 0.035 + work * 0.04 + st.qz * 0.0035 * leve - st.co * 0.11 - st.voo * 1.6 * leve,
+            -st.lx * leve + tilt * -0.12 + st.co * 0.46 + Math.sin(st.wp) * 0.05 * st.co,
+            st.r - st.lx * 0.7 * leve - st.px * 0.05 * leve + Math.sin(st.wp) * 0.02 * wb1 - tilt * 0.4 * rl + work * 0.1 + st.co * 0.3 + st.ba * 0.07,
           ],
           dt,
         );

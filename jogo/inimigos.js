@@ -10,9 +10,10 @@ import {REACAO} from './aparencia.js?v=24';
 import {TX} from './textos.js?v=24';
 import {scene, cam, proj, B} from './cena.js?v=24';
 import {tone, panTo, toca} from './som.js?v=24';
-import {clear, sees, push} from './colisao.js?v=24';
+import {clear, sees, push, wallDist} from './colisao.js?v=24';
+import {casca, furo} from './lugares.js?v=24';
 import {say} from './interface.js?v=24';
-import {tracer, bang, part, smokeT, glowT, passo} from './efeitos.js?v=24';
+import {tracer, bang, part, smokeT, glowT, passo, batida} from './efeitos.js?v=24';
 import {kit} from './modelos.js?v=24';
 import {M} from './carga.js?v=24';
 import {stepFoe} from './reconhecimento.js?v=24';
@@ -228,6 +229,7 @@ export function wake(b, at) {
     furia: false, // elite que ficou sozinha
     noPonto: Math.random() < 0.7, // na missão do ponto, prefere destruir o ponto a atirar no jogador
     bravo: 0,
+    cima: 0, // jogando granada por cima da cobertura
     viu: false, // já viu o jogador desde que entrou
     rota: null,
     passoDe: null,
@@ -293,7 +295,8 @@ const baixo = (x, z) => !clear(V(x, 0.7, z), P.p); // agachado, some da vista?
 function cob(b, w) {
   const v = clear(V(w[0], 1.5, w[1]), P.p),
     anda = clear(V(b.p.x, 0.45, b.p.z), V(w[0], 0.45, w[1]));
-  let s = v ? 0 : 1.3;
+  // No portal, quem acabou de se esconder ganha alguns segundos antes de eles darem a volta
+  let s = v || (E.semCamera && abrigo.t > 0 && abrigo.t < ANGULO && P.p.y < 1.2) ? 0 : 1.3;
   if (b.esc > 0) s = !v ? -1.6 : baixo(w[0], w[1]) ? -1 : 3.2;
   // Espia por outro lado: volta a aparecer em um ponto diferente daquele de onde atirou
   else if (b.tat > 0.35 && b.deOnde && Math.hypot(w[0] - b.deOnde.x, w[1] - b.deOnde.z) < 1.2) s += 1.6 * b.tat;
@@ -328,6 +331,7 @@ function goal(b) {
         m * (b.esc > 0 ? 0.45 : 0.15) +
         Math.random() * 1.4 +
         (abriga ? cob(b, w) : 0) +
+        (E.semCamera && abrigo.t > ANGULO && b.esc <= 0 ? (clear(V(w[0], 1.5, w[1]), P.p) ? -2.4 : 1.4) : 0) +
         (ponto.on && b.noPonto && !clear(V(w[0], 1.5, w[1]), alvoPonto()) ? 2.5 : 0) +
         outros.reduce((n, a) => n + Math.max(0, 0.9 - entre(g, a)) * 2 * b.tat, 0) +
         (bots.some(o => o !== b && !o.dead && o.go && Math.hypot(o.go.x - w[0], o.go.z - w[1]) < 0.9)
@@ -442,6 +446,43 @@ function esquiva(b, dt) {
   b.gt = 0.9;
   b.rota = null;
 }
+// No portal o tiro tem caminho: bate na caixa em que a pessoa se abaixou, com marca, lasca e som, e não passa
+function tiroPara(b, t, D, m, e, d, hit) {
+  if (!hit) e.add(V((Math.random() < 0.5 ? -1 : 1) * (0.35 + Math.random() * 0.6), (Math.random() - 0.3) * 0.5, (Math.random() - 0.5) * 0.6));
+  const q = e.clone().sub(m),
+    l = q.length();
+  q.divideScalar(l);
+  const para = Math.min(wallDist(m, q, l + 6), casca(m, q)),
+    pan = panTo(b.p);
+  if (para < l - 0.12 || !hit) {
+    hit = hit && para >= l - 0.12;
+    e.copy(m).addScaledVector(q, Math.min(para, l + 6));
+    if (!hit && para < l + 6) {
+      const feito = furo(e, q, null, 2),
+        longe = e.distanceTo(P.p);
+      if (longe < 7) batida(feito, longe, 0.34);
+    }
+  }
+  tracer(m, e, t.luz);
+  bang(ARM.findIndex(a => a.id === t.arma), clamp(0.5 - d * 0.045, 0.16, 0.45), pan, d);
+  if (hit) hurtMe(Math.min(t.dano * D.dano, D.teto || 1e3), b.p);
+  else tone(3200, 900, 0.07, '', 0.05, -pan, true);
+}
+// Parado no mesmo abrigo: o lugar fica marcado. Depois de alguns segundos eles procuram ângulo, e depois vem granada
+const abrigo = {t: 0, x: 0, z: 0, pausa: 0};
+function marcaAbrigo(dt) {
+  const perto = B.some(b => b[1] < 0.5 && b[4] > 0.6 && Math.hypot(P.p.x - clamp(P.p.x, b[0], b[3]), P.p.z - clamp(P.p.z, b[2], b[5])) < 0.9);
+  abrigo.pausa = Math.max(0, abrigo.pausa - dt);
+  if (P.dead || !perto || Math.hypot(P.p.x - abrigo.x, P.p.z - abrigo.z) > 1.3) {
+    abrigo.t = 0;
+    abrigo.x = P.p.x;
+    abrigo.z = P.p.z;
+  } else abrigo.t += dt;
+}
+export const zeraAbrigo = () => void (abrigo.t = abrigo.pausa = 0);
+const DESCE = 0.185, // quanto os olhos baixam ao agachar: cresce com o quadrado de low (medido no corpo)
+  ANGULO = 5,
+  GRANADA = 9;
 // Tiro do inimigo: sai da arma dele, e a chance de acertar depende do nível, da distância e de o jogador ter saído do lugar
 function enemyShot(b, t, D, sure, noPonto) {
   const m = b.g.muzzle(V()),
@@ -452,6 +493,7 @@ function enemyShot(b, t, D, sure, noPonto) {
     e = (noPonto || P.p).clone();
   b.g.fire();
   clarao(1, m, 5);
+  if (E.semCamera && E.lugar && !noPonto) return tiroPara(b, t, D, m, e, d, hit);
   if (!hit)
     e.add(
       V(
@@ -471,7 +513,7 @@ function enemyShot(b, t, D, sure, noPonto) {
 // Granadeiro: ergue o braço, com luz e bipe, e só depois arremessa. Uma granada por vez no jogo todo
 let ensina = 3;
 const lado = q => Math.atan2(q.x - P.p.x, -(q.z - P.p.z)) + P.yaw;
-function granadeiro(b, t, D, dt) {
+function granadeiro(b, t, D, dt, porCima) {
   if (!b.arr) {
     if (b.cool > 0 || things.some(o => o.k === 'gb') || bots.some(o => o.arr > 0)) return false;
     b.arr = D.aviso || 1.3;
@@ -490,6 +532,7 @@ function granadeiro(b, t, D, dt) {
   if (b.arr > 0) return true;
   b.arr = 0;
   b.cool = rndR(t.pausa);
+  if (porCima) abrigo.pausa = 11 - 4 * b.tat; // uma de cada vez, com folga para a pessoa voltar
   const de = b.g.mao(V()),
     f = V(P.p.x - de.x, 0, P.p.z - de.z).normalize(),
     g = nadeBody('ex');
@@ -500,7 +543,7 @@ function granadeiro(b, t, D, dt) {
     k: 'gb',
     p: de.clone(),
     de,
-    ate: P.p.clone().addScaledVector(f, -0.55).add(V(0, -0.2, 0)),
+    ate: porCima ? V(P.p.x + f.x * 0.25, 0.25, P.p.z + f.z * 0.25) : P.p.clone().addScaledVector(f, -0.55).add(V(0, -0.2, 0)),
     g,
     t: 0,
     voo: D.voo || 1.5,
@@ -526,7 +569,7 @@ bola.visible = false;
 bola.name = 'granada-na-mao';
 scene.add(bola);
 function naMao(b) {
-  if (b.tipo !== 'granadeiro') return;
+  if (b.tipo !== 'granadeiro' && !(E.semCamera && b.arr > 0)) return;
   bola.visible = b.arr > 0 && b.g.visible;
   if (bola.visible) {
     b.g.mao(bola.position);
@@ -582,6 +625,7 @@ export function stepBots(dt) {
     for (const b of bots) stepFoe(b, dt);
     return;
   }
+  if (E.semCamera && E.lugar) marcaAbrigo(dt);
   const D = E.car.on ? E.car.nivel : E.turma ? E.turma.nivel : DUEL0,
     lost = xr.on && xr.st === 'LIMITED';
   let vivos = 0;
@@ -663,8 +707,11 @@ export function stepBots(dt) {
       }
     }
     if (ve && !(b.esc > 0) && !t.forte) esquiva(b, dt);
-    if (b.arr && (!ve || b.blind || d)) b.arr = 0;
+    // Quem está parado atrás da mesma peça recebe uma granada por cima dela
+    const porCima = E.semCamera && abrigo.t > GRANADA && !mira && !t.forte && b.tipo !== 'invasor' && !b.blind && !d && !(b.esc > 0) && dist > 4 && b.born <= 0 && inf_fire() && !E.car.fim && !P.dead;
+    if (b.arr && ((!ve && !(porCima || b.cima)) || b.blind || d)) b.arr = b.cima = 0;
     if (b.blind) {
+      b.cima = 0;
       b.st = TX.cego;
       sp *= 0.3;
       b.see = 0;
@@ -687,7 +734,21 @@ export function stepBots(dt) {
         tracer(b.g.muzzle(V()), V(d.p.x, 1.2, d.p.z), t.luz);
         tone(700, 200, 0.09, 'sawtooth', 0.035, panTo(b.p));
       }
+    } else if (b.cima || (porCima && !abrigo.pausa && !b.rest && !b.mira && b.viu)) {
+      if (!b.cima) b.cool = 0;
+      b.cima = 1;
+      b.see += ve ? dt : 0;
+      const jogou = b.arr > 0;
+      if (granadeiro(b, t, D, dt, true)) {
+        go = null;
+        sp = 0;
+      }
+      if (!b.arr) {
+        b.cima = 0;
+        if (!jogou) abrigo.pausa = 1; // outra granada no ar: tenta de novo daqui a pouco
+      }
     } else if (ve) {
+      b.viuEm = E.time;
       b.see += dt;
       if (inf_fire() && b.see > D.react && b.born <= 0 && !(b.esc > 0) && !(b.carr > 0)) {
         if (b.tipo === 'granadeiro') {
@@ -744,7 +805,14 @@ export function stepBots(dt) {
       if (f && !lost && b.see > 0) S.fu.efeito++;
       b.see = 0;
       b.mira = 0;
-      b.rest = 0;
+      // A pessoa se abaixou no meio da rajada: o resto dela bate na cobertura
+      if (E.semCamera && b.rest && !b.carr && !P.dead && E.time - (b.viuEm ?? -9) < 0.9) {
+        if ((b.next -= dt) <= 0) {
+          b.next = 0.12;
+          enemyShot(b, t, D);
+          if (!--b.rest) b.cool = rndR(t.pausa);
+        }
+      } else b.rest = 0;
     }
     if (!d && (b.gt <= 0 || (go && Math.hypot(go.x - b.p.x, go.z - b.p.z) < 0.25))) {
       const chega = b.go && b.gt > 0;
@@ -906,9 +974,16 @@ export function stepBots(dt) {
     if (b.esc > 0 && b.v.length() < 0.5 && baixo(b.p.x, b.p.z)) low = 1.8;
     // Elite se protegendo onde não há abrigo: agacha e não atira, mas leva dano normal. Escudo não existe neste jogo
     else if (b.guarda && b.v.length() < 0.5) low = 1.8;
+    // No portal, quem segura a posição se ajoelha entre um tiro e outro, quando dali ainda vê o jogador
+    else if (E.semCamera && !t.forte && !b.arr && b.tipo !== 'invasor' && ve && dist > 5 && b.v.length() < 0.35 && E.time > (b.treme || 0)) {
+      b.ajoelha = (b.ajoelha || 0) + dt;
+      if (b.ajoelha > 0.5 && clear(V(b.p.x, 1.02 * b.hk, b.p.z), P.p)) low = Math.max(low, 1.5);
+    }
     // Lugar apertado: parado, luta agachado e ocupa menos a tela
     else if (xr.on && !b.arr && !t.forte && campo.perfil.tipo === 'pequeno' && dist < campo.vista && b.v.length() < 0.5) low = Math.max(low, 1.5);
+    if (b.v.length() >= 0.35) b.ajoelha = 0;
     b.low = (b.low || 0) + (low - (b.low || 0)) * (1 - Math.exp(-dt * 8));
+    if (E.semCamera) b.desce = DESCE * b.low * b.low * b.hk;
     b.g.position.set(b.p.x, 0, b.p.z);
     b.g.rotation.set(0, b.yaw, 0);
     b.g.step(dt, Math.hypot(b.v.x, b.v.z), {

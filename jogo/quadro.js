@@ -57,10 +57,13 @@ export function step(dt) {
     const s = Math.sin(P.yaw),
       c = Math.cos(P.yaw);
     if (liga.toque) liga.toque(dt);
-    const an = C.andar * E.mod.andar * (E.lugar && E.mode === 'sala' ? 2.15 : 1);
-    P.p.x += (E.mv.x * c + E.mv.y * s) * an * dt;
-    P.p.z += (-E.mv.x * s + E.mv.y * c) * an * dt;
-    if (E.mode === 'sala' && E.lugar) {
+    const corpo = liga.anda && liga.anda(dt), // no portal, portal/corpo.js cuida de andar, correr, agachar e pular
+      an = C.andar * E.mod.andar * (E.lugar && E.mode === 'sala' ? 2.15 : 1);
+    if (!corpo) {
+      P.p.x += (E.mv.x * c + E.mv.y * s) * an * dt;
+      P.p.z += (-E.mv.x * s + E.mv.y * c) * an * dt;
+    }
+    if (!corpo && E.mode === 'sala' && E.lugar) {
       P.passo = (P.passo || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt;
       P.andou = ((P.andou || 0) + Math.hypot(E.mv.x, E.mv.y) * an * dt) % 2500;
       if (P.passo > 1.25) {
@@ -68,7 +71,7 @@ export function step(dt) {
         passo(0.14) || tone(E.lugar.h.chuva ? 1900 : 900, 160, 0.09, '', 0.05, 0, true);
       }
     }
-    if (E.mode === 'sala') push(P.p, 0.28);
+    if (!corpo && E.mode === 'sala') push(P.p, 0.28);
     if (P.hp < 100 && E.time - P.last > (E.car.on ? 5 : 4))
       P.hp = Math.min(100, P.hp + (E.car.on ? 7 : 12) * dt);
     if (E.firing) shoot();
@@ -284,7 +287,7 @@ export function draw(dt) {
       cam.quaternion,
       cam.aspect,
       E.mode === 'ar' ? E.walkE : Math.min(1, Math.hypot(E.mv.x, E.mv.y) * 0.7),
-      E.mode === 'ar' ? null : {x: E.mv.x, z: E.mv.y, fase: P.andou || 0},
+      E.mode === 'ar' ? null : liga.passada && E.lugar ? liga.passada() : {x: E.mv.x, z: E.mv.y, fase: P.andou || 0},
     );
   const sc = hold && fp.scope;
   // O clarão do tiro também ilumina quem está perto

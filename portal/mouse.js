@@ -8,6 +8,7 @@ import {icon, say, paused, menus} from '../jogo/interface.js?v=24';
 import {pick, reload, shoot} from '../jogo/armas.js?v=24';
 import {escolhe, desliza} from './melhorias.js?v=24';
 import {inf, use} from '../jogo/granadas.js?v=24';
+import {quer, agacha, baixa, pula} from './corpo.js?v=24';
 
 const view = $('view'),
   BASE = 0.0022, // giro por ponto do mouse, em radianos, com sensibilidade 1
@@ -240,15 +241,34 @@ function anda() {
   E.mv = {x: x / l, y: y / l};
 }
 function limpa() {
+  quer.corre = false;
+  baixa(false);
+  ctrl = 0;
   for (const k in em) em[k] = 0;
   E.mv = {x: 0, y: 0};
   E.firing = false;
   E.aim = null;
   if (E.aimOn) mira(false);
 }
+// Agachar: toque curto na tecla troca e fica; segurar vale enquanto segura
+let desde = 0,
+  ctrl = 0; // Ctrl apertado para agachar
+const AGACHA = ['KeyC', 'ControlLeft', 'ControlRight'];
+// Ctrl+W fecha a aba, e página nenhuma pode impedir. Com o Ctrl apertado, o navegador pelo menos pergunta antes de sair
+addEventListener('beforeunload', e => {
+  if (!ctrl || !E.run || paused()) return;
+  e.preventDefault();
+  e.returnValue = '';
+});
+// Em tela cheia, alguns navegadores deixam o jogo ficar com essas teclas
+document.addEventListener('fullscreenchange', () => {
+  try {
+    if (document.fullscreenElement && navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['KeyW', 'KeyT', 'KeyN']).catch(() => {});
+  } catch (e) {}
+});
 addEventListener('blur', () => E.entrada === 'mouse' && limpa());
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; // atalhos do navegador
+  if (e.metaKey || e.altKey || (e.ctrlKey && !ctrl && !AGACHA.includes(e.code))) return; // atalhos do navegador
   if (!$('fim').hidden && E.run && (e.code === 'Enter' || e.code === 'NumpadEnter')) {
     if (e.repeat) return e.preventDefault(); // Enter que já vinha apertado não escolhe
     const b = $('fim').querySelector('.main');
@@ -257,7 +277,7 @@ addEventListener('keydown', e => {
   }
   if (!E.run || paused()) return rolaCaixa(e);
   const c = e.code;
-  if (ANDA[c] || c === 'Space') e.preventDefault(); // a página do portal não pode rolar
+  if (ANDA[c] || c === 'Space' || ctrl) e.preventDefault(); // a página do portal não pode rolar, e Ctrl com letra não pode abrir nada do navegador
   if (e.repeat) return;
   if (E.escolha && /^(Digit[12]|Numpad[12]|Enter)$/.test(c)) return escolhe(c === 'Enter' ? undefined : c.at(-1) - 1);
   if (ANDA[c]) {
@@ -268,7 +288,18 @@ addEventListener('keydown', e => {
     if (!preso()) pausa(); // preso, quem solta é o navegador, e a pausa vem daí
   } else if (c === 'KeyP') preso() ? document.exitPointerLock() : pausa();
   else if (P.dead) return;
-  else if (c === 'KeyR') {
+  else if (c === 'ShiftLeft' || c === 'ShiftRight') {
+    quer.corre = true;
+    usou('correr');
+  } else if (AGACHA.includes(c)) {
+    if (c !== 'KeyC') ctrl = 1;
+    desde = quer.baixo ? 0 : performance.now();
+    agacha();
+    usou('agachar');
+  } else if (c === 'Space') {
+    pula();
+    usou('pular');
+  } else if (c === 'KeyR') {
     reload();
     usou('recarregar');
   } else if (c === 'KeyQ') {
@@ -288,6 +319,12 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => {
+  if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') quer.corre = false;
+  if (AGACHA.includes(e.code)) {
+    if (e.code !== 'KeyC') ctrl = 0;
+    if (desde && performance.now() - desde > 260) agacha(false);
+    desde = 0;
+  }
   if (em[e.code]) {
     em[e.code] = 0;
     anda();
@@ -308,20 +345,24 @@ export const TECLAS = [
   ['atirar', bicho(`<path d="M11 3.2A8 8 0 0 0 4 11h7z" ${cheio}/>`)],
   ['mirar', bicho(`<path d="M13 3.2A8 8 0 0 1 20 11h-7z" ${cheio}/>`)],
   ['andar', '<span class="wasd">' + T('W') + '<br>' + T('A', 'S', 'D') + '</span>'],
+  ['correr', T('Shift')],
+  ['agachar', T('C')],
+  ['pular', T(TX.espaco)],
   ['recarregar', T('R')],
   ['arma', bicho(`<rect x="10" y="5" width="4" height="8" rx="2" ${cheio}/>`)],
   ['granada', T('G')],
   ['tipo', T('T')],
   ['pausa', T('Esc')],
 ];
-export const listaTeclas = () => TECLAS.map(([k, d]) => `<div data-k="${k}"><i>${d}</i>${TX.teclas[k]}</div>`).join('');
+const CORPO = ['correr', 'agachar', 'pular']; // estas a aula da primeira missão ensina, uma por vez (portal/corpo.js)
+export const listaTeclas = (tudo = true) => TECLAS.filter(([k]) => tudo || !CORPO.includes(k)).map(([k, d]) => `<div data-k="${k}"><i>${d}</i>${TX.teclas[k]}</div>`).join('');
 const aula = {on: false, falta: null, olhou: 0};
 export function ensina() {
   if (E.entrada !== 'mouse' || guarda('visor-teclas')) return;
   aula.on = true;
   aula.olhou = 0;
   aula.falta = new Set(TECLAS.map(t => t[0]));
-  $('teclas').innerHTML = listaTeclas();
+  $('teclas').innerHTML = listaTeclas(false);
   $('teclas').hidden = false;
 }
 function usou(k, n = 0) {

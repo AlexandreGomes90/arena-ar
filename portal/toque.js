@@ -8,6 +8,7 @@ import {menus, paused} from '../jogo/interface.js?v=24';
 import {shoot, reload, naFaixa, ativa} from '../jogo/armas.js?v=24';
 import {clear, inSmoke, raioParte, wallDist} from '../jogo/colisao.js?v=24';
 import {tone} from '../jogo/som.js?v=24';
+import {agacha, pula, baixa} from './corpo.js?v=24';
 import {area, tamanhoBotoes} from './janela.js?v=24';
 
 // ---- Opções, guardadas no aparelho
@@ -185,6 +186,8 @@ segura($('aim'), () => {
   tone(700, 900, 0.05, 'sine', 0.05);
 });
 segura($('recarrega'), () => (P.rel ? ativa() : reload()));
+segura($('agacha'), () => agacha());
+segura($('pula'), () => pula());
 // Pausa, pelo mesmo motivo
 $('open').addEventListener('pointerdown', e => {
   if (!pode(e)) return;
@@ -247,6 +250,7 @@ liga.soltaToque = () => {
     delete quem[k];
   }
   if (anda) solta();
+  baixa(false);
 };
 // Botão de recarregar: acende quando a recarga ativa está na faixa
 let era = '';

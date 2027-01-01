@@ -10,7 +10,7 @@ import {locais, vai, ambiente} from '../jogo/lugares.js?v=24';
 import {hurtMe, hurtBot} from '../jogo/dano.js?v=24';
 import {pick, shoot, reload} from '../jogo/armas.js?v=24';
 import {use, stepThings} from '../jogo/granadas.js?v=24';
-import {ai, call, stepBots} from '../jogo/inimigos.js?v=24';
+import {ai, call, stepBots, zeraAbrigo} from '../jogo/inimigos.js?v=24';
 import {TX, idioma} from './textos.js?v=24';
 import {abriu, partida, aoMudarSom} from './sdk.js?v=24';
 import {size, ritmo} from '../jogo/tela.js?v=24';
@@ -28,6 +28,7 @@ import {ponto} from '../jogo/ponto.js?v=24';
 import '../jogo/turma.js?v=24';
 import './teste.js?v=24';
 import {toque, ajusta, ganho, ajuda} from './toque.js?v=24';
+import {corpo, quer, agacha, pula, zera, firmeza} from './corpo.js?v=24';
 import {brilho, extra, CORES} from './imagem.js?v=24';
 import {step, hud, draw, frame} from '../jogo/quadro.js?v=24';
 
@@ -85,6 +86,7 @@ $('go').onclick = async () => {
     $('start').hidden = true;
     $('hud').hidden = false;
     E.run = true;
+    zera();
     place();
     conta();
     if (E.entrada === 'mouse') {
@@ -108,6 +110,12 @@ aoMudarSom(silencia);
 // Para os testes
 window.arena = {
   area,
+  corpo,
+  quer,
+  agacha,
+  pula,
+  firmeza,
+  zeraAbrigo,
   toque,
   ajusta,
   ganho,

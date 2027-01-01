@@ -112,6 +112,7 @@ const ALC = 32;
 export function shoot() {
   const w = ARM[E.cur];
   if (P.dead || P.rel || P.cool > 0 || E.aim || (!w.a && !P.trig)) return;
+  if (liga.pronta && !liga.pronta()) return; // no portal, correndo a arma está abaixada
   P.trig = false;
   if (!mags[E.cur]) return reload();
   // No portal, o resto do quadro conta para o próximo tiro: sem isso, monitor de 144 Hz atirava mais que um de 60
@@ -156,7 +157,8 @@ export function shoot() {
     return;
   }
 
-  const zs = 1 - 0.6 * fp.ads,
+  const fi = liga.firmeza ? liga.firmeza() : null, // no portal: agachado firma, no ar espalha
+    zs = w.s * (1 - 0.6 * fp.ads) * (fi ? fi.k : 1) + (fi ? fi.mais : 0),
     corpos = new Map(), // partes do corpo de cada inimigo neste tiro
     got = new Map(),
     ends = [];
@@ -168,9 +170,9 @@ export function shoot() {
       .clone()
       .add(
         V(
-          (Math.random() - 0.5) * 2 * w.s * zs,
-          (Math.random() - 0.5) * 2 * w.s * zs,
-          (Math.random() - 0.5) * 2 * w.s * zs,
+          (Math.random() - 0.5) * 2 * zs,
+          (Math.random() - 0.5) * 2 * zs,
+          (Math.random() - 0.5) * 2 * zs,
         ),
       )
       .normalize();
