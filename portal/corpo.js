@@ -248,7 +248,7 @@ liga.passada = () => {
 // ---- Ensina cada movimento, um por vez, no capítulo 1. Só quem fez aprendeu: quem não fez vê de novo depois.
 // Nunca no meio da luta nem por cima de outro aviso, e agachar e pular só ao lado de uma cobertura que sirva para isso
 const PASSOS = ['correr', 'agachar', 'pular'],
-  CALMA = 0.8, // segundos sem inimigo à vista antes de falar
+  CALMA = 1.2, // segundos sem inimigo à vista antes de falar
   DURA = 7, // na tela, no máximo, de cada vez
   PARA = 0.4, // segundos ao lado da cobertura: quem só passa por ela não recebe um aviso que pisca
   VEZES = 2, // lidas por missão
@@ -289,7 +289,7 @@ const quieto = () =>
   E.time - (P.last || -9) > 3 &&
   !(+$('msg').style.opacity > 0) &&
   !things.some(o => o.k === 'gb') &&
-  !bots.some(b => !b.off && !b.dead && !b.fora && (clear(P.p, eye(b)) || clear(P.p, chest(b))));
+  !bots.some(b => !b.off && !b.dead && !b.fora && (Math.hypot(b.p.x - P.p.x, b.p.z - P.p.z) < (aula.qual ? 4 : 7) || clear(P.p, eye(b)) || clear(P.p, chest(b))));
 function licao(dt) {
   const e = $('licao'),
     m = E.car.on && !E.car.sobrevive && !E.car.fim && E.car.m;
@@ -319,11 +319,11 @@ function licao(dt) {
   const faltam = PASSOS.filter(k => !aula.feitos.includes(k));
   for (const k of faltam) aula.perto[k] = ONDE[k](false) ? (aula.perto[k] || 0) + dt : 0;
   if (aula.t > 0 || aula.calma < CALMA || (!$('teclas').hidden && E.entrada === 'mouse')) return;
-  // O menos visto primeiro: quem ignora um aviso não deixa de receber os outros
-  const n = k => aula.tentou[k] || 0,
-    q = faltam.filter(k => (aula.vezes[k] || 0) < VEZES && n(k) < TENTA && aula.perto[k] >= (k === 'correr' ? 0 : PARA)).sort((a, b) => n(a) - n(b))[0];
+  // O menos visto primeiro: quem ignora um aviso não deixa de receber os outros. Agachar e pular passam na frente, porque dependem do lugar
+  const n = k => (aula.tentou[k] || 0) + (k === 'correr' ? 1.5 : 0),
+    q = faltam.filter(k => (aula.vezes[k] || 0) < VEZES && (aula.tentou[k] || 0) < TENTA && aula.perto[k] >= (k === 'correr' ? 0 : PARA)).sort((a, b) => n(a) - n(b))[0];
   if (!q) return;
-  aula.tentou[q] = n(q) + 1;
+  aula.tentou[q] = (aula.tentou[q] || 0) + 1;
   aula.qual = q;
   aula.t = DURA;
   aula.desde = E.time;

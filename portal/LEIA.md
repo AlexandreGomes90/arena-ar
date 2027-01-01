@@ -25,6 +25,6 @@ Os locais do portal ficam em `portal/locais/` e entram por cima dos de `locais/`
 
 Montar: `npm run portal`. Sai em `dist/portal/`, que não entra no Git. Conferir: `npx playwright test -c testes/playwright.config.js portal`. Dificuldade: `PAGINA=/dist/portal/index.html node ferramentas/equilibrio/simula.mjs`, com `MOUSE=1` para quem joga no computador. Sobrevivência: `... simula.mjs 90 s 0` diz quanto dura cada partida. Fotos do mesmo ângulo e custo por quadro: `node ferramentas/medida/fotos.mjs pasta`.
 
-Som: ao tocar em Jogar, a página pede ao iPhone a sessão `playback`, que toca mesmo no silencioso (`tocaSempre`, em `inicio.js`). Em troca, para a música de outro aplicativo. Fora da tela, o som é suspenso.
+Som: ao tocar em Jogar, a página pede ao iPhone a sessão `playback`, que toca mesmo no silencioso (`tocaSempre`, em `inicio.js`). Dentro de outra página, como no portal, o iPhone pode ignorar o pedido: aí entra um áudio vazio em repetição (`?som=2` força esse caminho, para teste). Em troca, para a música de outro aplicativo. Fora da tela, o som é suspenso.
 
 Carregamento entre missões: os arquivos do próximo local baixam 5 s depois de a partida começar (`locais.baixa`); montar e preparar, só com o resultado na tela (`adianta`). Se a pessoa for mais rápida, uma barra só mostra o que falta (`carga`, em `jogo/interface.js`). Um local novo precisa passar por `outroLocal`, em `jogo/fluxo.js`.

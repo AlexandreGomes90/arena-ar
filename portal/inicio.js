@@ -71,12 +71,35 @@ E.car.aperta = aperta;
 menuLoc();
 modo();
 
-// No silencioso, o iPhone cala o som de jogo em página. Dizendo que é som principal, como o de um vídeo, ele toca (Safari 16.4 em diante).
-// Em troca, para a música de outro aplicativo. Só ao tocar em Jogar, nunca ao abrir a página
+// No silencioso, o iPhone cala o som de jogo em página, mas não o de vídeo e música. Dois caminhos, só ao tocar em Jogar:
+// 1. Dizer que é som principal (Safari 16.4 em diante). Dentro de outra página, como no portal, ele pode ignorar o pedido sem avisar.
+// 2. Aí, um áudio vazio tocando sem parar: com um elemento de áudio ativo, o resto do som da página também sai. ?som=2 força este, para teste.
+// Nos dois casos, para a música de outro aplicativo
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+let vazio = null;
 function tocaSempre() {
+  const forca = new URLSearchParams(location.search).get('som') === '2';
   try {
-    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    if (!forca && navigator.audioSession) {
+      if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+      if (navigator.audioSession.type === 'playback' && self === top) return;
+    }
   } catch (e) {}
+  if (!IOS && !forca) return;
+  if (!vazio) {
+    // Meio segundo de silêncio, em WAV de 8 bits
+    const n = 4000,
+      b = new Uint8Array(44 + n).fill(128),
+      v = new DataView(b.buffer),
+      t = (i, q) => [...q].forEach((c, k) => (b[i + k] = c.charCodeAt(0)));
+    t(0, 'RIFF'), t(8, 'WAVEfmt '), t(36, 'data');
+    for (const [i, q] of [[4, 36 + n], [16, 16], [24, 8000], [28, 8000], [40, n]]) v.setUint32(i, q, true);
+    for (const [i, q] of [[20, 1], [22, 1], [32, 1], [34, 8]]) v.setUint16(i, q, true);
+    vazio = new Audio(URL.createObjectURL(new Blob([b], {type: 'audio/wav'})));
+    vazio.loop = true;
+    vazio.setAttribute('playsinline', '');
+  }
+  vazio.play().catch(() => {});
 }
 // A missão seguinte costuma ser em outro local. Os arquivos dele baixam durante a partida; montar e preparar, só com o resultado na tela
 let baixando = 0;
@@ -140,6 +163,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) drop();
   // Som principal continuaria tocando com o jogo fora da tela
   if (ac) document.hidden ? ac.suspend() : ac.resume();
+  if (vazio) document.hidden ? vazio.pause() : vazio.play().catch(() => {});
 });
 
 // O portal quer saber quando há jogo de verdade: menu, pausa, carregamento e fim de missão não contam
