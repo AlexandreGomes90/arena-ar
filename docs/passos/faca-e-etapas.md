@@ -1,0 +1,63 @@
+# Faca e sobrevivência por etapas
+
+Situação em 02/01/2027: **plano à espera do sim do dono. Nenhum código mudou.** Vale só para o portal, no ramo `visual`. Base: `b044fee`.
+
+## Perguntas para o dono
+
+1. **Aprova o plano?**
+2. **Onde a faca vale?**
+   - **Só na sobrevivência e no treino (recomendado).** As missões ficam exatamente como estão.
+   - **Também nas missões.** Elas podem ficar mais fáceis, e isso bate com a regra de não mudar a dificuldade delas. O caso mais claro é Munição contada: uma faca que mata sem bala muda a missão. Seria medido antes de guardar.
+
+O teste do Titã no iPhone: o dono disse que ele melhorou. Não há conserto dele neste plano.
+
+## Parte 1: faca
+
+1. Tecla F no computador. No toque, um botão acima do direcional, longe da mira, do tiro e da munição.
+2. Só aparece com inimigo vivo a até 2,5 m, na frente e sem parede no meio.
+3. O golpe dá um passo à frente, sem atravessar parede nem móvel. Funciona sem munição e durante a recarga. Intervalo de 1,2 s.
+4. Mata soldado comum. No Titã, no Martelo e no Raio, tira o mesmo que uns 3 tiros de rifle no peito (perto de 80).
+5. Sem sangue. Som e movimento de mão próprios, preparados antes da partida (`amostras()`, em `jogo/aquece.js`).
+
+## Parte 2: sobrevivência por etapas
+
+| Ondas | Local | Chefes |
+| --- | --- | --- |
+| 1 a 3 | Galpão | Nenhum, só soldados |
+| 4 a 7 | Rua | Titã na 5 e na 7 |
+| 8 a 10 | Garagem | Titã na 8 e na 9, Martelo e Raio na 10 |
+| 11 em diante | Galpão, rua, garagem, trocando a cada 3 ondas | Tudo misturado, cada vez mais difícil |
+
+1. Depois da última onda da etapa, uma porta abre. Um aviso e uma seta mostram para onde ir.
+2. Ao chegar na porta, uma tela escura curta cobre a troca de local.
+3. Os arquivos do próximo local baixam durante a etapa. Ele é montado depois que o último inimigo cai, para não travar a luta.
+4. Vida, munição, melhorias e pontos continuam de um local para o outro.
+5. O recorde vira um só e começa do zero, porque o jogo muda. Os antigos ficam guardados no aparelho, e o melhor deles aparece no menu como "Antes das etapas".
+6. A escolha de local sai do menu da sobrevivência. No treino, continua.
+7. Sem drone.
+
+## O que pode dar errado
+
+- **A faca pode aparecer pouco.** Em teste com o jogador parado, só 32 de 252 inimigos chegaram a 2,5 m (galpão 15, rua 11, garagem 6, de 84 em cada). Quem anda até eles vai usar mais. Fazer os inimigos chegarem mais perto não está no plano.
+- **Classificação 12 anos.** O PEGI 12 aceita violência não realista contra personagens com forma humana. O golpe precisa ser simples, sem sangue e sem cena de execução.
+- **A passagem pode demorar** em internet lenta ou iPhone antigo. Se o próximo local não estiver pronto, aparece a barra de carregamento.
+- **Três locais na memória** pesam mais no iPhone. Os testes automáticos não provam isso, só o aparelho.
+- **Dois Titãs em ondas seguidas** (8 e 9) podem criar um pico de dificuldade. A medição mostra se muita gente cai ali.
+
+## Medida de antes
+
+`simula.mjs 90 s 0` no portal: 90 partidas em cada, 30 por local. Valores medianos.
+
+| | Duração | Onda | Duração de 10% a 90% |
+| --- | --- | --- | --- |
+| Toque | 6,5 min | 11 | 3,8 a 11,1 min |
+| Mouse | 6,2 min | 13 | 3,8 a 9,2 min |
+
+Meta: mediana perto de 10 min nos dois. O ajuste é na pontaria, no dano e no ritmo dos inimigos, nunca na vida. O simulador precisa aprender a ir até a porta, e esse tempo entra na conta. Ele joga como um jogador suposto, não como gente: o teste das 10 pessoas é que confirma.
+
+## Ordem, depois do sim
+
+1. Parte 1: fazer, rodar os testes, chamar o juiz uma vez, enviar ao GitHub e atualizar a "Situação" no `CLAUDE.md`.
+2. Parte 2: o mesmo, com a medida de antes e depois.
+3. Se o juiz reprovar, parar e avisar o dono.
+4. A página de teste só muda com outro sim do dono. Nada vai ao CrazyGames sem o sim dele.
