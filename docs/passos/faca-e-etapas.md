@@ -1,19 +1,19 @@
 # Faca e sobrevivência por etapas
 
-Situação em 02/01/2027: **plano à espera do sim do dono. Nenhum código mudou.** Vale só para o portal, no ramo `visual`. Base: `b044fee`.
+Situação em 02/01/2027: **plano aprovado pelo dono, com os ajustes abaixo.** Vale só para o portal, no ramo `visual`. Base: `b044fee`.
 
-## Perguntas para o dono
+## Ajustes do dono (valem no lugar de qualquer resposta anterior)
 
-1. **Aprova o plano?**
-2. **Onde a faca vale?**
-   - **Só na sobrevivência e no treino (recomendado).** As missões ficam exatamente como estão.
-   - **Também nas missões.** Elas podem ficar mais fáceis, e isso bate com a regra de não mudar a dificuldade delas. O caso mais claro é Munição contada: uma faca que mata sem bala muda a missão. Seria medido antes de guardar.
-
-O teste do Titã no iPhone: o dono disse que ele melhorou. Não há conserto dele neste plano.
+1. Faca em todos os modos do portal: carreira, sobrevivência e treino. O jogo com câmera não muda.
+2. Medir as seis missões antes e depois da faca, nos três níveis, no toque e no mouse, com o simulador usando a faca quando o inimigo estiver ao alcance. Se a vitória em alguma mudar mais de 5 pontos, compensar com pontaria, reação ou dano dos inimigos, nunca com vida. Em Munição contada, a faca ajuda, mas não pode dispensar a munição.
+3. No toque, dois botões de faca iguais: à esquerda, acima do direcional; à direita, no lugar do botão de recarregar. Só aparecem com inimigo ao alcance, e qualquer um dá o golpe. Nada no meio da tela. Conferir nos tamanhos de celular dos testes.
+4. No máximo dois locais na memória: o atual e o próximo. Depois da passagem, liberar o anterior, inclusive na placa de vídeo. Um teste passa por 5 trocas e confere que a memória não cresce.
+5. Se a medição mostrar um pico de quedas na onda 9, tirar o Titã dela sem perguntar e anotar.
+6. Na sobrevivência, o Titã também atira quando vê o jogador enquanto recua, sem a luta completa da missão. O dano é ajustado para não ficar mais difícil.
 
 ## Parte 1: faca
 
-1. Tecla F no computador. No toque, um botão acima do direcional, longe da mira, do tiro e da munição.
+1. Tecla F no computador. No toque, dois botões iguais: acima do direcional e no lugar do botão de recarregar.
 2. Só aparece com inimigo vivo a até 2,5 m, na frente e sem parede no meio.
 3. O golpe dá um passo à frente, sem atravessar parede nem móvel. Funciona sem munição e durante a recarga. Intervalo de 1,2 s.
 4. Mata soldado comum. No Titã, no Martelo e no Raio, tira o mesmo que uns 3 tiros de rifle no peito (perto de 80).
@@ -41,8 +41,8 @@ O teste do Titã no iPhone: o dono disse que ele melhorou. Não há conserto del
 - **A faca pode aparecer pouco.** Em teste com o jogador parado, só 32 de 252 inimigos chegaram a 2,5 m (galpão 15, rua 11, garagem 6, de 84 em cada). Quem anda até eles vai usar mais. Fazer os inimigos chegarem mais perto não está no plano.
 - **Classificação 12 anos.** O PEGI 12 aceita violência não realista contra personagens com forma humana. O golpe precisa ser simples, sem sangue e sem cena de execução.
 - **A passagem pode demorar** em internet lenta ou iPhone antigo. Se o próximo local não estiver pronto, aparece a barra de carregamento.
-- **Três locais na memória** pesam mais no iPhone. Os testes automáticos não provam isso, só o aparelho.
-- **Dois Titãs em ondas seguidas** (8 e 9) podem criar um pico de dificuldade. A medição mostra se muita gente cai ali.
+- **Memória do iPhone.** Ficam no máximo dois locais. O teste automático confere que nada se acumula, mas só o aparelho prova que ele aguenta.
+- **Dois Titãs em ondas seguidas** (8 e 9) podem criar um pico de dificuldade. A medição mostra se muita gente cai ali. Se cair, o Titã sai da 9.
 
 ## Medida de antes
 
