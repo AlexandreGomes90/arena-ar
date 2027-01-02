@@ -4,6 +4,34 @@ Jogo de tiro no navegador do celular, em JavaScript puro com three.js 0.160. Qua
 
 No ar em https://alexandregomes90.github.io/arena-ar/. O GitHub Pages publica o que estiver no `main`.
 
+## Situação do Visor Down (versão do portal), 01/01/2027
+
+Visor Down é a versão sem câmera, para o CrazyGames. Trabalhe no ramo `visual`. O `portal` é a versão oficial para envio e só recebe o `visual` com o OK do dono. `main` e `proxima` são do jogo com câmera: não mexer.
+
+- Prontas: etapas 1 a 4 (sem câmera, PEGI 12, computador e celular, inglês e português com SDK), correções do teste no iPhone, troca rápida de arma e segunda versão do Titã (`portal/tita.js`).
+- No ar na página de teste (https://alexandrebg-visor-down.static.hf.space): `8eeb8a7`.
+- Para atualizar a página de teste (liberado pelo dono): commit, `git push origin visual`, `node ferramentas/teste/publica.mjs` e copiar `index.html` e `manifest.json` de `dist/teste/` para o Space `AlexandreBG/visor-down`, no Hugging Face (conector da conta dele).
+
+Próximos passos, nesta ordem:
+1. O dono joga a missão do Titã no iPhone e diz se ele fica.
+2. Teste das 10 pessoas. A dificuldade geral só se acerta com esse teste, nunca pelo teste do dono.
+3. O dono joga no computador. Sem esse teste, não envia.
+4. OK do dono para juntar `visual` ao `portal`.
+5. Etapa 5: testes finais, pacote, conferência das regras lidas no site do CrazyGames (docs.crazygames.com), textos em inglês, 3 capas (1920x1080, 800x1200, 800x800, só com o título) e 2 vídeos (15 a 20 s, 16:9 e 2:3, sem som, até 50 MB, começando pela capa).
+6. O dono cria a conta e envia. Nada vai ao CrazyGames sem o sim dele.
+
+Decisões do dono:
+- Nada de modo novo, fase nova ou melhoria visual que ele não pedir.
+- Titã: nunca some; se esconde atrás de peça e nunca apanha sem responder. Mais vida, não.
+- Se a revisão reprovar algo, parar e avisar.
+- Vídeo dele: analisar e apagar a cópia.
+
+Proposta ainda sem resposta: o rifle inicial é o melhor do jogo (dano por segundo no peito, calculado: rifle 225, submetralhadora 185, pistola 148, escopeta 140, precisão 88), e por isso liberar arma vale pouco.
+
+Medidas do Titã: `ferramentas/medida/titan.mjs` (a luta) e `PAGINA=/dist/portal/index.html node ferramentas/equilibrio/simula.mjs 200 2 0` (vitórias; com `MOUSE=1`, computador). Metas de vitória: Recruta 80% ou mais, Soldado perto de 55%, Veterano perto de 37%.
+
+Porta 8765 presa: sobrou um `node testes/servidor.js` de teste interrompido. Encerre só esse e rode um teste por vez.
+
 ## Mapa
 
 | Arquivo | O que faz |
