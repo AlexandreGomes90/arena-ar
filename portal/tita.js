@@ -15,14 +15,17 @@ import {TX} from './textos.js?v=24';
 
 export const TITA = {
   marcas: [0.75, 0.5, 0.25], // partes da vida em que ele se esconde
-  reforco: [2, 3, 3], // soldados que entram em cada uma
+  reforco: [2, 3, 3], // soldados que entram em cada uma; no toque, no Veterano, um a menos
+  menos: 1,
   escolta: [0, 1, 1, 1], // soldado comum ao lado dele, quando sai do esconderijo
   cabeca: 2.5 / 4.5, // capacete: 10 tiros de rifle em vez de 6
   peito: 1 / 1.35, // placa: 24 em vez de 18
   tiros: 10, // por rajada
-  pausa: 1, // vezes a pausa entre rajadas
+  pausa: 0.6, // vezes a pausa entre rajadas
+  cobra: 4, // segundos que ele vai atrás de quem o acertou sem ele ver, e a que velocidade
+  vem: 2.6,
   // Vezes o dano da bala dele, por nível. Ele agora atira quase sempre que vê o jogador: cada bala precisa valer menos
-  fere: {toque: [0.35, 0.28, 0.33], mouse: [0.3, 0.17, 0.23]},
+  fere: {toque: [0.35, 0.25, 0.4], mouse: [0.3, 0.17, 0.23]},
   reage: 0.4, // vezes o tempo de reação do nível
   lembra: 2, // segundos sem ver o jogador até precisar reagir de novo
   tatica: 0.8, // o menos esperto que ele fica, seja qual for a patente
@@ -46,7 +49,7 @@ E.car.tita = (J, m, dt, vivos, {spawn, barra, limite}) => {
     if (J.wait > 0) return;
     b = J.chefe = spawn('chefe');
     if (!b) return;
-    Object.assign(b, {ato: J.fase, marca: b.max * (TITA.marcas[J.fase] || 0), refugio: 0, toca: null, inv: null, proxInv: 0, proxG: 0});
+    Object.assign(b, {ato: J.fase, marca: b.max * (TITA.marcas[J.fase] || 0), refugio: 0, toca: null, inv: null, proxInv: 0, proxG: 0, cobra: 0});
     J.wait = 5;
     tone(90, 50, 1.2, 'sawtooth', 0.12);
     return;
@@ -74,7 +77,7 @@ E.car.tita = (J, m, dt, vivos, {spawn, barra, limite}) => {
   if (b.marca && b.hp <= b.marca) {
     J.fase++;
     Object.assign(b, {ato: J.fase, marca: b.max * (TITA.marcas[J.fase] || 0), refugio: TITA.esconde, toca: null, exposto: 0, chegou: 0, fuga: 0, achado: false, inv: null});
-    J.ref = (J.ref || 0) + TITA.reforco[J.fase - 1];
+    J.ref = (J.ref || 0) + TITA.reforco[J.fase - 1] - (E.entrada !== 'mouse' && E.car.S.nivel === 2 ? TITA.menos : 0);
     J.wait = 0.8;
     // Entre os dois, mas nunca em cima do jogador: de perto, a nuvem tapava a tela inteira
     const d = Math.hypot(P.p.x - b.p.x, P.p.z - b.p.z) || 1,
@@ -178,7 +181,20 @@ liga.tita = {
     }
     if (b.exposto > 0.8) b.achado = true;
   },
-  destino: b => (b.toca && Math.hypot(b.toca.x - b.p.x, b.toca.z - b.p.z) > 0.35 ? b.toca : null),
+  // Levou tiro sem ver o jogador: a armadura sobra de peça fina. Não espera calado: larga o esconderijo e vai atrás dele
+  cobra(b) {
+    // Fumaça no meio, ou o próprio tiro que o fez recuar: não conta
+    if (clear(eye(b), P.p) || b.refugio > TITA.esconde - 0.6) return;
+    if (b.refugio > 0) b.achado = true;
+    b.cobra = E.time + TITA.cobra;
+    b.esc = 0;
+    b.see = Math.max(b.see, 1);
+    b.viuEm = E.time; // já sabe onde ele está: atira assim que o vir
+    b.cool = Math.min(b.cool, 0);
+    b.go = b.rota = null;
+    b.gt = 0;
+  },
+  destino: b => b.cobra > E.time && !(b.refugio > 0) ? (clear(eye(b), P.p) && Math.hypot(P.p.x - b.p.x, P.p.z - b.p.z) < 1.6 ? null : V(P.p.x, 0, P.p.z)) : (b.toca && Math.hypot(b.toca.x - b.p.x, b.toca.z - b.p.z) > 0.35 ? b.toca : null),
   // Do esconderijo, uma granada por cima de vez em quando
   porCima(b, dist) {
     if (!(b.refugio > 0) || b.chegou < 1.2 || clear(eye(b), P.p) || dist < 4 || dist > 11 || P.dead || E.time < b.proxG || things.some(o => o.k === 'gb')) return false;

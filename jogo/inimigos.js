@@ -695,6 +695,7 @@ export function stepBots(dt) {
       b.reagiu = b.ferido;
       b.bravo = E.time + 5;
       if (!b.dead && !t.base && Math.random() < b.tat + 0.1) recua(b, 1 + Math.random() * 1.2);
+      if (TT && !ve && !P.dead) TT.cobra(b);
     }
     // Distraído no meio da investida: desiste dela. Sem isso, retomava a corrida depois, sem aviso novo
     if (TT && b.inv && (d || b.blind)) {
@@ -706,6 +707,7 @@ export function stepBots(dt) {
       sp = TT.T.foge;
       if (!ve && b.toca && Math.hypot(b.v.x, b.v.z) > 1.5) look = b.toca; // corre olhando para onde vai; se vê o jogador, corre de frente para ele, atirando
     }
+    if (TT && !ve && b.cobra > E.time && !(b.refugio > 0)) sp = TT.T.vem;
     if (b.guarda) {
       b.esc = Math.max(b.esc, 0.2);
       b.rest = b.mira = 0; // para a rajada no meio: a vez é do outro
@@ -842,9 +844,9 @@ export function stepBots(dt) {
     }
     if (!d && (b.gt <= 0 || (go && Math.hypot(go.x - b.p.x, go.z - b.p.z) < 0.25))) {
       const chega = b.go && b.gt > 0;
-      b.go = go = TT && b.refugio > 0 ? TT.destino(b) : chega ? null : goal(b);
+      b.go = go = TT && (b.refugio > 0 || b.cobra > E.time) ? TT.destino(b) : chega ? null : goal(b);
       b.gt = chega ? 0.6 + Math.random() * 1.4 : 3 + Math.random() * 2;
-      if (!chega && Math.random() < 0.25 && !(E.semCamera && !b.viu)) b.go = go = null;
+      if (!chega && !(TT && (b.refugio > 0 || b.cobra > E.time)) && Math.random() < 0.25 && !(E.semCamera && !b.viu)) b.go = go = null;
       b.rota = null;
       if (go && E.semCamera && E.lugar && E.mode === 'sala' && !passa([b.p.x, b.p.z], [go.x, go.z])) {
         b.rota = caminho(b.p, go);
