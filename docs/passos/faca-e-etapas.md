@@ -1,6 +1,41 @@
 # Faca e sobrevivência por etapas
 
-Situação em 02/01/2027: **plano aprovado pelo dono, com os ajustes abaixo.** Vale só para o portal, no ramo `visual`. Base: `b044fee`.
+Situação em 02/01/2027: **plano aprovado pelo dono. Parte 1 feita, mas reprovada pelo juiz.** Vale só para o portal, no ramo `visual`. Base: `b044fee`.
+
+## Parte 1 reprovada pelo juiz, em 02/01/2027: esperando a decisão do dono
+
+O código da faca **não foi enviado**. Neste ramo só mudou este documento.
+
+**O problema:** em Munição contada, no toque, dá para vencer sem dar um tiro. Basta correr até cada inimigo e usar a faca. Isso quebra o ajuste 2.
+
+Vitória de quem corre e só usa a faca, sem atirar, no nível Soldado. De 40 a 100 partidas em cada número: erro de até 8 pontos para mais ou para menos no toque.
+
+| Missão | Toque: só faca | Toque: jogador comum | Mouse: só faca |
+| --- | --- | --- | --- |
+| Primeiro contato | 45% | 62% | 3% |
+| Cerco | 43% | 47% | 3% |
+| Titã | 85% | 53% | 45% |
+| Munição contada | 100% | 58% | 15% |
+| Proteja o ponto | 23% | 58% | 10% |
+| Dupla de elite | 56% | 54% | 28% |
+
+No Titã, no toque, correr com a faca também ganha de atirar.
+
+**Por que a medição de antes não mostrou:** o jogador simulado só andava de lado e esperava o inimigo chegar. Ninguém corria para cima. O erro foi da medição, e a conclusão "a munição continua necessária" estava errada.
+
+**Opções**
+
+| | O que muda | Só com faca, no toque, Soldado |
+| --- | --- | --- |
+| 1. Recomendada | Intervalo de 3 s entre golpes, em vez de 1,2 s. Em Munição contada, 2 golpes para derrubar | Munição 26%, Titã 14%, Dupla 0%, Cerco 11%, Primeiro contato 28% |
+| 2. Só em Munição contada | Lá, 3 s e 2 golpes. No resto, fica como está | Munição 26%. Titã continua em 85% |
+| 3. Deixar assim | Nada | Munição 100% |
+
+Limite da opção 1: no Recruta, Munição contada ainda se vence só com a faca (98%). Nesse nível a missão já é vencida em 96% das vezes atirando. Com a opção 1 ou 2, a tabela de vitórias abaixo precisa ser medida de novo.
+
+**Defeitos pequenos, para corrigir junto:** quem golpeia e cai vê o resto do gesto depois; com a luneta da arma de precisão, a mão da faca não aparece.
+
+**Testes:** dos 303, 301 passam. Dois do modo em grupo ("Um fica bloqueado...") falham, e falham igual no código de antes da faca.
 
 ## Ajustes do dono (valem no lugar de qualquer resposta anterior)
 
@@ -54,6 +89,36 @@ Situação em 02/01/2027: **plano aprovado pelo dono, com os ajustes abaixo.** V
 | Mouse | 6,2 min | 13 | 3,8 a 9,2 min |
 
 Meta: mediana perto de 10 min nos dois. O ajuste é na pontaria, no dano e no ritmo dos inimigos, nunca na vida. O simulador precisa aprender a ir até a porta, e esse tempo entra na conta. Ele joga como um jogador suposto, não como gente: o teste das 10 pessoas é que confirma.
+
+## Parte 1: a faca nas missões, medida antes e depois (código ainda não enviado)
+
+Vitória do jogador simulado, que golpeia sempre que o botão aparece. De 400 a 1.400 partidas em cada número. Diferença de até 3 pontos pode ser só sorteio.
+
+| Missão e nível | Toque: antes | Com a faca | Ajustado | Mouse: antes | Com a faca | Ajustado |
+| --- | --- | --- | --- | --- | --- | --- |
+| Primeiro contato, Recruta | 100% | 100% | não precisou | 100% | 100% | não precisou |
+| Primeiro contato, Soldado | 62% | 66% | 63% | 60% | 67% | 60% |
+| Primeiro contato, Veterano | 32% | 34% | não precisou | 36% | 43% | 36% |
+| Cerco, Recruta | 95% | 96% | não precisou | 96% | 98% | não precisou |
+| Cerco, Soldado | 47% | 56% | 49% | 54% | 60% | 52% |
+| Cerco, Veterano | 29% | 28% | não precisou | 34% | 41% | 34% |
+| Titã, Recruta | 89% | 94% | 85% | 96% | 96% | não precisou |
+| Titã, Soldado | 53% | 60% | 52% | 59% | 58% | não precisou |
+| Titã, Veterano | 37% | 38% | não precisou | 39% | 36% | não precisou |
+| Munição contada, Recruta | 96% | 100% | não precisou | 100% | 100% | não precisou |
+| Munição contada, Soldado | 58% | 62% | não precisou | 66% | 67% | não precisou |
+| Munição contada, Veterano | 28% | 32% | não precisou | 38% | 40% | não precisou |
+| Proteja o ponto, Recruta | 90% | 91% | não precisou | 92% | 91% | não precisou |
+| Proteja o ponto, Soldado | 58% | 58% | não precisou | 58% | 60% | não precisou |
+| Proteja o ponto, Veterano | 32% | 30% | não precisou | 38% | 41% | não precisou |
+| Dupla de elite, Recruta | 98% | 98% | não precisou | 96% | 96% | não precisou |
+| Dupla de elite, Soldado | 54% | 63% | 54% | 59% | 65% | 57% |
+| Dupla de elite, Veterano | 30% | 43% | 27% | 37% | 48% | 36% |
+
+- A faca facilitou 12 dos 36 casos em perto de 5 pontos ou mais, até 13 (Dupla de elite no Veterano, no toque).
+- Nesses 12, os inimigos ganharam um pouco de reação, pontaria e dano, em `portal/dificuldade.js`. Nenhuma vida mudou. No fim, todos ficaram a menos de 4 pontos do que eram.
+- Munição contada: este jogador simulado não corre até o inimigo, então esta tabela não prova que a munição continua necessária. Ver o topo do documento.
+- Quem joga sem usar a faca encontra esses 12 casos um pouco mais difíceis do que antes.
 
 ## Ordem, depois do sim
 
